@@ -77,6 +77,8 @@ return [
         'owner_app_install', 'tenant_app_invite', 'pg_not_listed', 'vacant_room_alert', 'owner_daily_lead_count',
         // "account created": Meta turned two wordings down as not utility, and the OTP at signup already tells the person
         'account_create',
+        // owner "welcome": Meta made it a marketing template, and the owner already sees everything in the app
+        'pg_owner_welcome',
     ],
 
     // For the admin page: what each template is for. kind: utility (a bill, a payment, an account update),
