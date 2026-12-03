@@ -22,17 +22,17 @@ return [
         'account_create'    => ['name' => env('WHATSAPP_TEMPLATE_ACCOUNT_CREATE',    'pizi_account_created_v2'),   'lang' => 'en'],
         'pg_owner_welcome'  => ['name' => env('WHATSAPP_TEMPLATE_PG_OWNER_WELCOME',  'pg_owner_welcome_v2'),    'lang' => 'en'],
         'pg_not_listed'     => ['name' => env('WHATSAPP_TEMPLATE_PG_NOT_LISTED',     'owner_signup_but_pg_not_regesterd_'), 'lang' => 'en'],
-        'new_lead_alert'    => ['name' => env('WHATSAPP_TEMPLATE_NEW_LEAD_ALERT',    'new_lead_alert_v3'), 'fallback' => 'new_lead_alert_v2', 'lang' => 'en'],
+        'new_lead_alert'    => ['name' => env('WHATSAPP_TEMPLATE_NEW_LEAD_ALERT',    'new_lead_alert_v3'), 'lang' => 'en'],
 
         // Approved 2026-09-01 — new round
         'vacant_room_alert'                => ['name' => 'vacant_room_alert_v2', 'lang' => 'en'],
-        'property_verified_alert'          => ['name' => 'property_verified_alert_v2', 'fallback' => 'property_verified_alert', 'lang' => 'en'],
+        'property_verified_alert'          => ['name' => 'property_verified_alert_v2', 'lang' => 'en'],
         'tenant_rent_overdue_owner_alert'  => ['name' => 'tenant_rent_overdue_owner_alert_v2', 'lang' => 'en'],
         'wallet_low_balance'               => ['name' => 'wallet_low_balance_v2', 'lang' => 'en'],
         'complaint_resolved'               => ['name' => 'complaint_resolved_v2', 'lang' => 'en'],
         'agreement_renewal_reminder'       => ['name' => 'agreement_renewal_reminder_v2', 'lang' => 'en'],
         'move_out_refund_status'           => ['name' => 'move_out_refund_status_v2', 'lang' => 'en'],
-        'admin_daily_summary'              => ['name' => 'admin_daily_summary_v2', 'fallback' => 'admin_daily_summary', 'lang' => 'en'],
+        'admin_daily_summary'              => ['name' => 'admin_daily_summary_v2', 'lang' => 'en'],
         'payment_gateway_failure_alert'    => ['name' => 'payment_gateway_failure_alert_v2', 'lang' => 'en'],
 
         // "Download the Pizi Owner app" (Play Store button) for owners who never installed it. Submit with:
@@ -49,7 +49,7 @@ return [
 
         // Sent when admin manually credits an owner's wallet (e.g. the
         // one-time 500-credit free bonus rollout).
-        'free_credit_bonus'                => ['name' => 'credit_wallet_update_v2', 'fallback' => 'credit_wallet_update', 'lang' => 'en'],
+        'free_credit_bonus'                => ['name' => 'credit_wallet_update_v2', 'lang' => 'en'],
 
         // Daily end-of-day count of leads an owner received — only sent to
         // owners who got at least 1 lead that day (see SendOwnerDailyLeadCount).
