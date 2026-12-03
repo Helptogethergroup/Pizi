@@ -20,20 +20,20 @@ return [
         'payment_confirmed' => ['name' => env('WHATSAPP_TEMPLATE_PAYMENT_CONFIRMED', 'rent_payment_confirmed'), 'lang' => 'en'],
         'kyc_reminder'      => ['name' => env('WHATSAPP_TEMPLATE_KYC_REMINDER',      'tenant_kyc_reminder'),    'lang' => 'en'],
         'account_create'    => ['name' => env('WHATSAPP_TEMPLATE_ACCOUNT_CREATE',    'pizi_account_created'),   'lang' => 'en'],
-        'pg_owner_welcome'  => ['name' => env('WHATSAPP_TEMPLATE_PG_OWNER_WELCOME',  'pg_owner_welcome_v2'),    'fallback' => 'pg_owenr_welcome', 'lang' => 'en'],
+        'pg_owner_welcome'  => ['name' => env('WHATSAPP_TEMPLATE_PG_OWNER_WELCOME',  'pg_owner_welcome_v2'),    'lang' => 'en'],
         'pg_not_listed'     => ['name' => env('WHATSAPP_TEMPLATE_PG_NOT_LISTED',     'owner_signup_but_pg_not_regesterd_'), 'lang' => 'en'],
         'new_lead_alert'    => ['name' => env('WHATSAPP_TEMPLATE_NEW_LEAD_ALERT',    'new_lead_alert_v3'), 'fallback' => 'new_lead_alert_v2', 'lang' => 'en'],
 
         // Approved 2026-09-01 — new round
         'vacant_room_alert'                => ['name' => 'vacant_room_alert', 'lang' => 'en'],
         'property_verified_alert'          => ['name' => 'property_verified_alert_v2', 'fallback' => 'property_verified_alert', 'lang' => 'en'],
-        'tenant_rent_overdue_owner_alert'  => ['name' => 'tenant_rent_overdue_owner_alert', 'lang' => 'en'],
-        'wallet_low_balance'               => ['name' => 'wallet_low_balance_v2', 'fallback' => 'wallet_low_balance', 'lang' => 'en'],
-        'complaint_resolved'               => ['name' => 'complaint_resolved', 'lang' => 'en'],
-        'agreement_renewal_reminder'       => ['name' => 'agreement_renewal_reminder', 'lang' => 'en'],
-        'move_out_refund_status'           => ['name' => 'move_out_refund_status', 'lang' => 'en'],
+        'tenant_rent_overdue_owner_alert'  => ['name' => 'tenant_rent_overdue_owner_alert_v2', 'lang' => 'en'],
+        'wallet_low_balance'               => ['name' => 'wallet_low_balance_v2', 'lang' => 'en'],
+        'complaint_resolved'               => ['name' => 'complaint_resolved_v2', 'lang' => 'en'],
+        'agreement_renewal_reminder'       => ['name' => 'agreement_renewal_reminder_v2', 'lang' => 'en'],
+        'move_out_refund_status'           => ['name' => 'move_out_refund_status_v2', 'lang' => 'en'],
         'admin_daily_summary'              => ['name' => 'admin_daily_summary_v2', 'fallback' => 'admin_daily_summary', 'lang' => 'en'],
-        'payment_gateway_failure_alert'    => ['name' => 'payment_gateway_failure_alert', 'lang' => 'en'],
+        'payment_gateway_failure_alert'    => ['name' => 'payment_gateway_failure_alert_v2', 'lang' => 'en'],
 
         // "Download the Pizi Owner app" (Play Store button) for owners who never installed it. Submit with:
         //   php artisan whatsapp:submit-templates --send --only=owner_app_install

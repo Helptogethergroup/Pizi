@@ -53,6 +53,27 @@ class WhatsAppSubmitUtilityTemplates extends Command
                 'Pizi daily summary for {{1}}: new signups {{2}}, new leads {{3}}, payments received Rs {{4}}.',
                 ['1 Dec 2026', '5', '23', '48000'],
             ],
+            // The older versions of these five were written in Hinglish; every message must be plain English.
+            'tenant_rent_overdue_owner_alert_v2' => [
+                'Hi {{1}}, your tenant {{2}} (Room {{3}}) has a pending rent of Rs {{4}}, overdue by {{5}} days. Open the Pizi Owner app to follow up.',
+                ['Rajesh', 'Amit Kumar', '204', '8500', '5'],
+            ],
+            'complaint_resolved_v2' => [
+                'Hi {{1}}, your complaint "{{2}}" has been resolved. If the issue continues, you can raise it again from your dashboard.',
+                ['Amit', 'Water leakage in bathroom'],
+            ],
+            'agreement_renewal_reminder_v2' => [
+                'Hi {{1}}, your rent agreement is expiring on {{2}}. Please contact your PG owner to get it renewed.',
+                ['Amit', '15 Oct 2026'],
+            ],
+            'move_out_refund_status_v2' => [
+                'Hi {{1}}, we have received your move-out request. Your security deposit of Rs {{2}} will be refunded within {{3}} days.',
+                ['Amit', '10000', '7'],
+            ],
+            'payment_gateway_failure_alert_v2' => [
+                'Alert: {{2}} payments have failed in the last {{1}} hours (gateway: {{3}}). Please check immediately.',
+                ['6', '2', 'Razorpay'],
+            ],
             // the invoice goes as a PDF: the template has a document header, which needs a sample PDF
             'invoice_ready_v2' => [
                 'Hi {{1}}, your Pizi invoice {{2}} for Rs {{3}} is attached.',
