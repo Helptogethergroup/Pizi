@@ -25,7 +25,7 @@ return [
         'new_lead_alert'    => ['name' => env('WHATSAPP_TEMPLATE_NEW_LEAD_ALERT',    'new_lead_alert_v3'), 'fallback' => 'new_lead_alert_v2', 'lang' => 'en'],
 
         // Approved 2026-09-01 — new round
-        'vacant_room_alert'                => ['name' => 'vacant_room_alert', 'lang' => 'en'],
+        'vacant_room_alert'                => ['name' => 'vacant_room_alert_v2', 'lang' => 'en'],
         'property_verified_alert'          => ['name' => 'property_verified_alert_v2', 'fallback' => 'property_verified_alert', 'lang' => 'en'],
         'tenant_rent_overdue_owner_alert'  => ['name' => 'tenant_rent_overdue_owner_alert_v2', 'lang' => 'en'],
         'wallet_low_balance'               => ['name' => 'wallet_low_balance_v2', 'lang' => 'en'],
@@ -41,7 +41,7 @@ return [
 
         // "Download the Pizi app" for a tenant the owner just added (tenant app Play Store button). Submit with:
         //   php artisan whatsapp:submit-templates --send --only=tenant_app_invite
-        'tenant_app_invite'                => ['name' => env('WHATSAPP_TEMPLATE_TENANT_APP_INVITE', 'tenant_app_invite'), 'lang' => 'en'],
+        'tenant_app_invite'                => ['name' => env('WHATSAPP_TEMPLATE_TENANT_APP_INVITE', 'tenant_app_invite_v2'), 'lang' => 'en'],
 
         // Document-header template for auto-emailed/WhatsApp'd invoices.
         // Must be submitted+approved in Meta with a DOCUMENT header component.
@@ -57,7 +57,7 @@ return [
         // (the later "category"/"already exists" errors were just Meta
         // rejecting duplicate re-submissions of this same, already-created
         // template) — it's APPROVED under this exact name, no _v2 needed.
-        'owner_daily_lead_count'           => ['name' => 'owner_daily_lead_count', 'lang' => 'en'],
+        'owner_daily_lead_count'           => ['name' => 'owner_daily_lead_count_v2', 'lang' => 'en'],
     ],
 
     // ── what goes out, and how often ────────────────────────────────────────

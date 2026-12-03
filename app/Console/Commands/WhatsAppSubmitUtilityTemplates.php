@@ -74,6 +74,20 @@ class WhatsAppSubmitUtilityTemplates extends Command
                 'Alert: {{2}} payments have failed in the last {{1}} hours (gateway: {{3}}). Please check immediately.',
                 ['6', '2', 'Razorpay'],
             ],
+            // Three that used to be marketing. Written as plain facts about the person's own account, each sent after
+            // something happened; Meta decides the category, and if it still says marketing the message stays switched off.
+            'tenant_app_invite_v2' => [
+                'Hi {{1}}, your PG owner has added you as a tenant on Pizi. You can see your rent bills and payments in the Pizi app: https://play.google.com/store/apps/details?id=com.pizi.india',
+                ['Rahul'],
+            ],
+            'owner_daily_lead_count_v2' => [
+                'Hi {{1}}, {{2}} new enquiries were received for your properties on {{3}}. Open the Pizi Owner app to see them.',
+                ['Rajesh', '5', '3 Dec 2026'],
+            ],
+            'vacant_room_alert_v2' => [
+                'Hi {{1}}, your property "{{2}}" has {{3}} room(s) marked vacant, and its details were last updated {{4}} days ago. You can update them in the Pizi Owner app.',
+                ['Rajesh', 'Sunrise PG', '2', '18'],
+            ],
             // the invoice goes as a PDF: the template has a document header, which needs a sample PDF
             'invoice_ready_v2' => [
                 'Hi {{1}}, your Pizi invoice {{2}} for Rs {{3}} is attached.',
