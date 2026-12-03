@@ -25,8 +25,8 @@ class WhatsAppSubmitUtilityTemplates extends Command
     public function templates(): array
     {
         return [
-            'pizi_account_created' => [
-                'Hi {{1}}, your Pizi account has been created with the mobile number {{2}}. You can sign in to the Pizi app or website with this number.',
+            'pizi_account_created_v2' => [
+                'Hi {{1}}, a Pizi account has been created using the mobile number {{2}}. If this was not you, please contact Pizi support.',
                 ['Rajesh', '9876543210'],
             ],
             'pg_owner_welcome_v2' => [
@@ -46,11 +46,11 @@ class WhatsAppSubmitUtilityTemplates extends Command
                 ['Rajesh', '500'],
             ],
             'property_verified_alert_v2' => [
-                'Hi {{1}}, your property "{{2}}" has been verified and is now live on Pizi. Link: {{3}}',
+                'Hi {{1}}, your property "{{2}}" has been verified and is now live on Pizi. You can view it here: {{3}} Please check that all the details are correct.',
                 ['Rajesh', 'Sunrise PG', 'https://pizi.in/pg/sunrise-pg'],
             ],
             'admin_daily_summary_v2' => [
-                'Pizi daily summary for {{1}}: new signups {{2}}, new leads {{3}}, payments received Rs {{4}}.',
+                'Pizi daily summary for {{1}}: new signups {{2}}, new leads {{3}}, payments received Rs {{4}}. This is the end of the summary.',
                 ['1 Dec 2026', '5', '23', '48000'],
             ],
             // The older versions of these five were written in Hinglish; every message must be plain English.

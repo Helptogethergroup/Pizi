@@ -19,7 +19,7 @@ return [
         'due_reminder'      => ['name' => env('WHATSAPP_TEMPLATE_DUE_REMINDER',      'rent_due_reminder'),      'lang' => 'en'],
         'payment_confirmed' => ['name' => env('WHATSAPP_TEMPLATE_PAYMENT_CONFIRMED', 'rent_payment_confirmed'), 'lang' => 'en'],
         'kyc_reminder'      => ['name' => env('WHATSAPP_TEMPLATE_KYC_REMINDER',      'tenant_kyc_reminder'),    'lang' => 'en'],
-        'account_create'    => ['name' => env('WHATSAPP_TEMPLATE_ACCOUNT_CREATE',    'pizi_account_created'),   'lang' => 'en'],
+        'account_create'    => ['name' => env('WHATSAPP_TEMPLATE_ACCOUNT_CREATE',    'pizi_account_created_v2'),   'lang' => 'en'],
         'pg_owner_welcome'  => ['name' => env('WHATSAPP_TEMPLATE_PG_OWNER_WELCOME',  'pg_owner_welcome_v2'),    'lang' => 'en'],
         'pg_not_listed'     => ['name' => env('WHATSAPP_TEMPLATE_PG_NOT_LISTED',     'owner_signup_but_pg_not_regesterd_'), 'lang' => 'en'],
         'new_lead_alert'    => ['name' => env('WHATSAPP_TEMPLATE_NEW_LEAD_ALERT',    'new_lead_alert_v3'), 'fallback' => 'new_lead_alert_v2', 'lang' => 'en'],
