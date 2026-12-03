@@ -436,7 +436,7 @@
                         class="w-8 h-8 rounded-full border border-ink-900/15 text-ink-900 hover:border-coral-500 hover:text-coral-600 transition"><i class="fa-solid fa-chevron-right text-xs"></i></button>
             </div>
         </div>
-        <div id="pzCityRow" class="scrollbar-hide flex gap-3 overflow-x-auto pt-3 pb-2 lg:grid lg:grid-cols-10 lg:justify-items-center lg:gap-y-3 lg:overflow-visible">
+        <div id="pzCityRow" class="scrollbar-hide flex gap-3 overflow-x-auto pt-3 pb-2 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(max(5.5rem,calc(10%_-_1rem)),1fr))] lg:justify-items-center lg:gap-y-3 lg:overflow-visible">
             {{-- cities with PGs come first, then the rest in their set order --}}
             @foreach($cities->sortBy(fn ($c) => [empty($cityCounts[$c->slug]) ? 1 : 0, $c->display_order, $c->id]) as $city)
                 <a href="{{ route('city.show', $city->slug) }}" class="group relative flex-shrink-0"
