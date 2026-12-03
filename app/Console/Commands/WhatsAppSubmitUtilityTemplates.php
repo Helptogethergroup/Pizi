@@ -1,0 +1,155 @@
+<?php
+
+namespace App\Console\Commands;
+
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Http;
+
+/**
+ * Submits plain, transactional versions of the WhatsApp templates that Meta turned into costly MARKETING ones, plus
+ * the signup and invoice templates that were rejected or could not be copied. Each says only what happened (no
+ * thanks, no "recharge now", no emoji), which is what Meta needs to accept it as UTILITY. They are submitted with
+ * category UTILITY and no automatic category change: if Meta still sees marketing, it rejects instead of billing more.
+ *
+ * Until Meta approves a new one, config/whatsapp.php falls back to the older template, so nothing stops meanwhile.
+ */
+class WhatsAppSubmitUtilityTemplates extends Command
+{
+    protected $signature = 'whatsapp:submit-utility
+                            {waba : The WhatsApp Business Account ID the number belongs to}
+                            {--send : Really submit them to Meta (without it, only a list is shown)}';
+    protected $description = 'Submit transactional (utility) versions of the marketing, rejected and missing WhatsApp templates';
+
+    /** name => [body text, example values (in order of {{1}}...), kind] */
+    public function templates(): array
+    {
+        return [
+            'pizi_account_created' => [
+                'Hi {{1}}, your Pizi account has been created with the mobile number {{2}}. You can sign in to the Pizi app or website with this number.',
+                ['Rajesh', '9876543210'],
+            ],
+            'pg_owner_welcome_v2' => [
+                'Your Pizi owner account is ready. To list your PG, open the Pizi Owner app and add your property details.',
+                [],
+            ],
+            'new_lead_alert_v3' => [
+                'Hi {{1}}, a new enquiry has been received for your property "{{2}}" from {{3}} (budget: {{4}}). Open the Pizi Owner app to see the lead.',
+                ['Rajesh', 'Sunrise PG', 'Amit', 'Rs 8,000'],
+            ],
+            'wallet_low_balance_v2' => [
+                'Hi {{1}}, your Pizi wallet balance is now {{2}} credits.',
+                ['Rajesh', '30'],
+            ],
+            'credit_wallet_update_v2' => [
+                'Hi {{1}}, {{2}} credits have been added to your Pizi wallet.',
+                ['Rajesh', '500'],
+            ],
+            'property_verified_alert_v2' => [
+                'Hi {{1}}, your property "{{2}}" has been verified and is now live on Pizi. Link: {{3}}',
+                ['Rajesh', 'Sunrise PG', 'https://pizi.in/pg/sunrise-pg'],
+            ],
+            'admin_daily_summary_v2' => [
+                'Pizi daily summary for {{1}}: new signups {{2}}, new leads {{3}}, payments received Rs {{4}}.',
+                ['1 Dec 2026', '5', '23', '48000'],
+            ],
+            // the invoice goes as a PDF: the template has a document header, which needs a sample PDF
+            'invoice_ready_v2' => [
+                'Hi {{1}}, your Pizi invoice {{2}} for Rs {{3}} is attached.',
+                ['Rajesh', 'INV-1001', '2360.00'],
+                'document',
+            ],
+        ];
+    }
+
+    public function handle(): int
+    {
+        $token = config('whatsapp.access_token');
+        $waba = (string) $this->argument('waba');
+        if (!$token || !$waba) {
+            $this->error('Need WHATSAPP_ACCESS_TOKEN and the account ID.');
+
+            return self::FAILURE;
+        }
+        $base = 'https://graph.facebook.com/' . config('whatsapp.api_version', 'v20.0') . '/';
+
+        $existing = Http::withToken($token)->timeout(30)->get($base . $waba . '/message_templates', ['fields' => 'name', 'limit' => 200]);
+        if (!$existing->successful()) {
+            $this->error('Meta said: ' . ($existing->json('error.message') ?: $existing->body()));
+
+            return self::FAILURE;
+        }
+        $have = collect($existing->json('data', []))->pluck('name')->flip();
+
+        $todo = [];
+        foreach ($this->templates() as $name => $t) {
+            if ($have->has($name)) {
+                $this->line("  already there: {$name}");
+                continue;
+            }
+            $todo[$name] = $t;
+        }
+
+        $this->info('To submit (' . count($todo) . '):');
+        foreach ($todo as $name => $t) {
+            $this->line("  {$name}\n      " . $t[0]);
+        }
+        if (!$this->option('send')) {
+            $this->warn('Nothing was sent to Meta. Add --send to submit these for real.');
+
+            return self::SUCCESS;
+        }
+
+        $failed = 0;
+        foreach ($todo as $name => $t) {
+            $components = [];
+            if (($t[2] ?? null) === 'document') {
+                $handle = $this->sampleHandle($token, $base);
+                if (!$handle) {
+                    $this->line("  FAIL  {$name}  -> could not upload the sample PDF");
+                    $failed++;
+                    continue;
+                }
+                $components[] = ['type' => 'HEADER', 'format' => 'DOCUMENT', 'example' => ['header_handle' => [$handle]]];
+            }
+            $body = ['type' => 'BODY', 'text' => $t[0]];
+            if ($t[1]) {
+                $body['example'] = ['body_text' => [$t[1]]];
+            }
+            $components[] = $body;
+
+            $response = Http::withToken($token)->timeout(30)->post($base . $waba . '/message_templates', [
+                'name' => $name, 'language' => 'en', 'category' => 'UTILITY',
+                'allow_category_change' => false, 'components' => $components,
+            ]);
+            if ($response->successful()) {
+                $this->line("  OK    {$name}  -> " . ($response->json('status') ?? 'submitted') . ' (' . ($response->json('category') ?? 'UTILITY') . ')');
+            } else {
+                $failed++;
+                $this->line("  FAIL  {$name}  -> " . ($response->json('error.error_user_msg') ?: $response->json('error.message') ?: $response->body()));
+            }
+        }
+        $this->info(count($todo) - $failed . ' submitted, ' . $failed . ' failed. Meta now reviews them (minutes to a day).');
+
+        return self::SUCCESS;
+    }
+
+    /** Uploads a small sample PDF to Meta (their "resumable upload") and returns the handle a document header needs. */
+    private function sampleHandle(string $token, string $base): ?string
+    {
+        $pdf = Pdf::loadHTML('<h2>Sample invoice</h2><p>INV-1001</p><p>Total: Rs 2360.00</p>')->output();
+        $appId = Http::get($base . 'debug_token', ['input_token' => $token, 'access_token' => $token])->json('data.app_id');
+        if (!$appId) {
+            return null;
+        }
+        $session = Http::withToken($token)->asForm()->post($base . $appId . '/uploads', [
+            'file_length' => strlen($pdf), 'file_type' => 'application/pdf', 'file_name' => 'sample-invoice.pdf',
+        ])->json('id');
+        if (!$session) {
+            return null;
+        }
+
+        return Http::withHeaders(['Authorization' => 'OAuth ' . $token, 'file_offset' => '0'])
+            ->withBody($pdf, 'application/pdf')->post($base . $session)->json('h');
+    }
+}

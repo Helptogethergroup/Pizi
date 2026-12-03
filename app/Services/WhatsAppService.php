@@ -177,18 +177,27 @@ class WhatsAppService
         ]);
 
         try {
-            $response = Http::withToken($this->accessToken)->timeout(20)->post($url, $payload);
+            // A newer version of a template may not be approved by Meta yet ("template does not exist", 132001):
+            // then the older one named as 'fallback' in config/whatsapp.php is used, so nothing stops meanwhile.
+            $names = array_values(array_filter([$templateName, is_array($templateConfig) ? ($templateConfig['fallback'] ?? null) : null]));
+            foreach ($names as $i => $tryName) {
+                $payload['template']['name'] = $tryName;
+                $response = Http::withToken($this->accessToken)->timeout(20)->post($url, $payload);
 
-            Log::info('WhatsApp send attempt', [
-                'phone'    => $phone,
-                'template' => $templateName,
-                'lang'     => $langCode,
-                'status'   => $response->status(),
-                'body'     => $response->body(),
-            ]);
+                Log::info('WhatsApp send attempt', [
+                    'phone'    => $phone,
+                    'template' => $tryName,
+                    'lang'     => $langCode,
+                    'status'   => $response->status(),
+                    'body'     => $response->body(),
+                ]);
 
-            if ($response->successful()) {
-                return ['ok' => true, 'response' => $response->json()];
+                if ($response->successful()) {
+                    return ['ok' => true, 'response' => $response->json()];
+                }
+                if ((int) $response->json('error.code') !== 132001 || !isset($names[$i + 1])) {
+                    break;
+                }
             }
 
             $this->releaseToday($phone, $templateKey, $params);

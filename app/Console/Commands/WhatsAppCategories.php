@@ -39,6 +39,9 @@ class WhatsAppCategories extends Command
         $keys = [];
         foreach ((array) config('whatsapp.templates') as $key => $cfg) {
             $keys[is_array($cfg) ? $cfg['name'] : $cfg] = $key;
+            if (is_array($cfg) && !empty($cfg['fallback'])) {
+                $keys[$cfg['fallback']] = $key; // the older version used until the new one is approved
+            }
         }
         $off = WhatsAppService::offList();
 
