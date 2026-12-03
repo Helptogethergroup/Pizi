@@ -221,7 +221,7 @@
         $heroSelect = 'w-full min-w-0 h-10 px-2 text-xs font-semibold text-ink-900 border border-ink-900/10 rounded-xl bg-cream outline-none cursor-pointer hover:border-coral-500 focus:border-coral-500';
         // only cities and universities that have a PG on the website (the university list also feeds the campus
         // strip below); a newly added one appears as soon as a live PG is linked to it
-        $cityCounts = \Illuminate\Support\Facades\Cache::remember('home_city_pg_counts', 120, fn () => \DB::table('properties')
+        $cityCounts = \Illuminate\Support\Facades\Cache::remember('home_city_pg_counts', 60, fn () => \DB::table('properties')
             ->join('cities', 'cities.id', '=', 'properties.city_id')
             ->where('properties.is_active', 1)->whereNull('properties.deleted_at')
             ->selectRaw('cities.slug as slug, count(*) as c')->groupBy('cities.slug')->pluck('c', 'slug')->toArray());
@@ -1036,7 +1036,7 @@
                     <label for="pzVisitCity" class="block text-xs font-bold uppercase tracking-wide text-ink-900/60 mb-1">Preferred city</label>
                     <select id="pzVisitCity" name="city" class="w-full px-3 py-2.5 text-sm border border-ink-900/15 rounded-xl bg-white focus:outline-none focus:border-coral-500">
                         <option value="">Select a city</option>
-                        <option>Delhi</option><option>Noida</option><option>Gurgaon</option><option>Ghaziabad</option><option>Faridabad</option>
+                        @foreach(($cities ?? collect()) as $visitCity)<option>{{ $visitCity->name }}</option>@endforeach
                     </select>
                 </div>
                 <div>

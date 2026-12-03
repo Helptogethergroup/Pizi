@@ -30,6 +30,17 @@ class City extends Model
         return $this->hasManyThrough(Property::class, Locality::class);
     }
 
+    /**
+     * Only cities that have at least one live PG. The website lists a city (menus, home page, search, sitemap) the
+     * moment its first PG goes live, and drops it again if its last one is paused or deleted.
+     */
+    public function scopeWithListings($query)
+    {
+        return $query->whereExists(fn ($p) => $p->selectRaw('1')->from('properties')
+            ->whereColumn('properties.city_id', 'cities.id')
+            ->where('properties.is_active', 1)->whereNull('properties.deleted_at'));
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';

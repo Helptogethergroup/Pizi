@@ -214,8 +214,11 @@ class PropertyController extends Controller
      */
     public function sitemap()
     {
-        $cities = City::where('is_active', true)->get();
-        $localities = Locality::where('is_active', true)->with('city')->get();
+        // only cities and areas that have a live PG: empty pages stay out of Google's list
+        $cities = City::where('is_active', true)->withListings()->get();
+        $localities = Locality::where('is_active', true)
+            ->whereHas('properties', fn ($p) => $p->where('properties.is_active', true))
+            ->with('city')->get();
         $properties = Property::active()->select('slug', 'updated_at')->get();
         $blogs = \App\Models\Blog::published()->select('slug', 'updated_at')->get();
         $landmarks = \App\Models\Landmark::where('is_active', true)->select('slug', 'updated_at')->get();

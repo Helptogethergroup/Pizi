@@ -144,9 +144,12 @@ class PgFilter
         $live = fn () => Property::active()->when($f['city'], fn ($q) => $q->whereHas('city', fn ($c) => $c->where('slug', $f['city'])));
 
         $cityCounts = Property::active()->selectRaw('city_id, COUNT(*) as n')->groupBy('city_id')->pluck('n', 'city_id');
-        $cities = City::where('is_active', true)->orderBy('name')->get(['id', 'name', 'slug'])
+        // only cities with a live PG (the one in the address stays, so its filter chip still reads properly)
+        $cities = City::where('is_active', true)
+            ->where(fn ($q) => $q->withListings()->orWhere('slug', (string) $f['city']))
+            ->orderBy('name')->get(['id', 'name', 'slug'])
             ->each(fn ($c) => $c->setAttribute('n', (int) ($cityCounts[$c->id] ?? 0)))
-            ->sortBy(fn ($c) => [$c->n ? 0 : 1, $c->name])->values();
+            ->values();
 
         $localities = collect();
         if ($f['city']) {

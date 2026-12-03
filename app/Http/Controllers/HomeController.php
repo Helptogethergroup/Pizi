@@ -11,15 +11,14 @@ class HomeController extends Controller
 {
 public function index()
 {
- $cities = \App\Models\City::where('is_active', true)
+ // only cities that have a live PG: a city appears here as soon as its first PG goes live
+ $cities = \App\Models\City::where('is_active', true)->withListings()
     ->withCount(['properties' => fn ($q) => $q->where('properties.is_active', true)->where('properties.is_verified', true)])
     ->orderBy('name')
     ->get();
 
-    // Total active cities we operate in — matches the "Cities" nav dropdown,
-    // not just cities that happen to have a verified listing right now
-    // (e.g. Ghaziabad still counts even before its first listing goes live).
- $citiesWithListings = \App\Models\City::where('cities.is_active', true)->count();
+    // The "Cities" number on the home page: cities with a live PG, same as the Cities menu.
+ $citiesWithListings = \App\Models\City::where('cities.is_active', true)->withListings()->count();
 
 // Price-diverse featured selection — har budget-band se ek property uthao
     $priceBands = [

@@ -3,6 +3,11 @@
 @section('title', ($city->meta_title ?: 'PG in ' . $city->name . ' – Verified Boys & Girls PGs | Pizi'))
 @section('meta_description', $city->meta_description ?: 'Find verified PGs in ' . $city->name . ' for boys, girls and working professionals. Compare rents, amenities and locations with zero brokerage and free site visits on Pizi.')
 
+@if($properties->total() === 0)
+    {{-- a city with no live PG is not linked or listed anywhere, and is kept out of Google --}}
+    @push('head')<meta name="robots" content="noindex, follow">@endpush
+@endif
+
 @section('content')
 <section class="bg-cream grain border-b border-ink-900/10">
     <div class="max-w-7xl mx-auto px-4 lg:px-8 py-16">

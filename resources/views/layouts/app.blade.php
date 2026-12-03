@@ -1,7 +1,7 @@
 
 @php
-    // every active city, for the Cities menu, the phone menu and the footer
-    $navCities = \Illuminate\Support\Facades\Cache::remember('nav_cities', 600, fn () => \App\Models\City::where('is_active', true)
+    // the cities that have a live PG, for the Cities menu, the phone menu and the footer (a new city shows within a minute)
+    $navCities = \Illuminate\Support\Facades\Cache::remember('nav_cities_with_pgs', 60, fn () => \App\Models\City::where('is_active', true)->withListings()
         ->orderBy('display_order')->orderBy('id')->get(['name', 'slug'])->map(fn ($c) => ['name' => $c->name, 'slug' => $c->slug])->all());
 @endphp
 
