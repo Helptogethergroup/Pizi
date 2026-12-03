@@ -59,4 +59,48 @@ return [
         // template) — it's APPROVED under this exact name, no _v2 needed.
         'owner_daily_lead_count'           => ['name' => 'owner_daily_lead_count', 'lang' => 'en'],
     ],
+
+    // ── what goes out, and how often ────────────────────────────────────────
+
+    // These go to a number at most ONCE A DAY, whatever the message says (reminders and nudges). Every other
+    // template is a single event (a bill, a payment...): the same message to the same number is never sent twice
+    // in a day, but two different bills on one day both go.
+    'once_a_day' => [
+        'due_reminder', 'kyc_reminder', 'pg_not_listed', 'vacant_room_alert', 'tenant_rent_overdue_owner_alert',
+        'wallet_low_balance', 'agreement_renewal_reminder', 'admin_daily_summary', 'owner_daily_lead_count',
+        'owner_app_install', 'tenant_app_invite',
+    ],
+
+    // Switched OFF until the admin turns them on (App Messages page): promotions and nudges. Meta bills these
+    // as marketing messages, which cost much more than utility messages.
+    'default_off' => [
+        'owner_app_install', 'tenant_app_invite', 'pg_not_listed', 'vacant_room_alert', 'owner_daily_lead_count',
+    ],
+
+    // For the admin page: what each template is for. kind: utility (a bill, a payment, an account update),
+    // reminder, internal (to the Pizi team) or promo (asks someone to do something for us).
+    'catalog' => [
+        'bill_generated'                  => ['Rent bill ready', 'Tenant', 'utility'],
+        'due_reminder'                    => ['Rent due reminder', 'Tenant', 'reminder'],
+        'payment_confirmed'               => ['Rent payment received', 'Tenant', 'utility'],
+        'kyc_reminder'                    => ['KYC still pending', 'Tenant', 'reminder'],
+        'agreement_renewal_reminder'      => ['Rent agreement ending soon', 'Tenant', 'reminder'],
+        'complaint_resolved'              => ['Complaint resolved', 'Tenant', 'utility'],
+        'move_out_refund_status'          => ['Move-out and deposit refund', 'Tenant', 'utility'],
+        'invoice_ready'                   => ['Invoice (PDF)', 'Owner', 'utility'],
+        'account_create'                  => ['Account created', 'New user', 'utility'],
+        'pg_owner_welcome'                => ['Welcome', 'New owner', 'utility'],
+        'property_verified_alert'         => ['Your PG is verified', 'Owner', 'utility'],
+        'new_lead_alert'                  => ['New lead for your PG', 'Owner', 'utility'],
+        'free_credit_bonus'               => ['Credits added to wallet', 'Owner', 'utility'],
+        'wallet_low_balance'              => ['Wallet balance is low', 'Owner', 'reminder'],
+        'tenant_rent_overdue_owner_alert' => ['A tenant\'s rent is overdue', 'Owner', 'reminder'],
+        'admin_daily_summary'             => ['Daily summary', 'Pizi team', 'internal'],
+        'payment_gateway_failure_alert'   => ['Payment gateway failing', 'Pizi team', 'internal'],
+        'pg_not_listed'                   => ['"List your PG" nudge (every day)', 'Owner with no PG', 'promo'],
+        'vacant_room_alert'               => ['Vacant rooms nudge', 'Owner', 'promo'],
+        'owner_daily_lead_count'          => ['Leads received today', 'Owner', 'promo'],
+        'owner_app_install'               => ['Download the owner app', 'Owner without the app', 'promo'],
+        'tenant_app_invite'               => ['Download the tenant app', 'New tenant', 'promo'],
+    ],
 ];

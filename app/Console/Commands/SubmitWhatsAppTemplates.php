@@ -177,7 +177,7 @@ class SubmitWhatsAppTemplates extends Command
                 ->post("https://graph.facebook.com/" . config('whatsapp.api_version', 'v20.0') . "/{$wabaId}/message_templates", [
                     'name' => $name,
                     'category' => $tpl['category'],
-                    'allow_category_change' => true,
+                    'allow_category_change' => false, // if Meta thinks it is marketing, refuse it instead of quietly making it a costly marketing template
                     'language' => 'en',
                     'components' => $components,
                 ]);

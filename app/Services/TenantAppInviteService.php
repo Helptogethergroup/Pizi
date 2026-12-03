@@ -103,8 +103,8 @@ class TenantAppInviteService
     public function send(int $tenantId): string
     {
         try {
-            if (!self::enabled()) {
-                return 'off';
+            if (!self::enabled() || app(WhatsAppService::class)->isOff(self::TEMPLATE)) {
+                return 'off'; // nothing is recorded, so the tenant is still invited if it is switched on later
             }
             $tenant = DB::table('tenants')->where('id', $tenantId)->first();
             if (!$tenant || !$tenant->phone) {

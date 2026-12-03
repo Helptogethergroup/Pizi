@@ -2,11 +2,81 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class WhatsAppService
 {
+    // ── what may go out (every WhatsApp template message passes through here) ────────
+
+    /** Template keys the admin has switched off (App Messages page). Until the admin saves a list, the defaults. */
+    public static function offList(): array
+    {
+        return Cache::remember('whatsapp_off_templates', 60, function () {
+            try {
+                $raw = DB::table('app_settings')->where('key', 'whatsapp_off_templates')->value('value');
+            } catch (\Throwable $e) {
+                $raw = null;
+            }
+            if ($raw === null) {
+                return array_values((array) config('whatsapp.default_off', []));
+            }
+
+            return array_values(array_filter(array_map('trim', explode(',', (string) $raw))));
+        });
+    }
+
+    public static function saveOffList(array $keys): void
+    {
+        DB::table('app_settings')->updateOrInsert(
+            ['key' => 'whatsapp_off_templates'],
+            ['value' => implode(',', $keys), 'updated_at' => now(), 'created_at' => now()]
+        );
+        Cache::forget('whatsapp_off_templates');
+    }
+
+    public function isOff(string $templateKey): bool
+    {
+        return in_array($templateKey, self::offList(), true);
+    }
+
+    /**
+     * Reserve "this message, to this number, today". False when it already went out today. A reminder-type template
+     * is once a day whatever it says; any other is held back only when the message is identical. If the table is
+     * not there yet the message is simply allowed (a missing table must never stop a bill).
+     */
+    private function claimToday(string $phone, string $templateKey, array $params): bool
+    {
+        try {
+            $once = in_array($templateKey, (array) config('whatsapp.once_a_day', []), true);
+
+            return DB::table('whatsapp_daily_sends')->insertOrIgnore([
+                'phone' => substr($phone, -15),
+                'template' => $templateKey,
+                'params_hash' => $once ? '' : md5(json_encode($params)),
+                'sent_on' => now()->toDateString(),
+                'created_at' => now(),
+            ]) === 1;
+        } catch (\Throwable $e) {
+            return true;
+        }
+    }
+
+    /** The send did not go through, so it may be tried again today. */
+    private function releaseToday(string $phone, string $templateKey, array $params): void
+    {
+        try {
+            $once = in_array($templateKey, (array) config('whatsapp.once_a_day', []), true);
+            DB::table('whatsapp_daily_sends')->where([
+                'phone' => substr($phone, -15), 'template' => $templateKey,
+                'params_hash' => $once ? '' : md5(json_encode($params)), 'sent_on' => now()->toDateString(),
+            ])->delete();
+        } catch (\Throwable $e) {
+        }
+    }
+
     protected string $accessToken;
     protected string $phoneNumberId;
     protected string $apiVersion;
@@ -46,6 +116,14 @@ class WhatsAppService
         $langCode     = is_array($templateConfig) ? ($templateConfig['lang'] ?? 'en') : 'en';
 
         $phone = $this->normalizePhone($phone);
+
+        if ($this->isOff($templateKey)) {
+            return ['ok' => false, 'skipped' => true, 'message' => "WhatsApp template {$templateKey} is switched off."];
+        }
+        if (!$this->claimToday($phone, $templateKey, $params)) {
+            return ['ok' => false, 'skipped' => true, 'message' => 'The same message already went to this number today.'];
+        }
+
         $url = "https://graph.facebook.com/{$this->apiVersion}/{$this->phoneNumberId}/messages";
 
         // Build parameters — support named (associative) and positional (numeric) arrays
@@ -113,9 +191,12 @@ class WhatsAppService
                 return ['ok' => true, 'response' => $response->json()];
             }
 
+            $this->releaseToday($phone, $templateKey, $params);
+
             return ['ok' => false, 'message' => $response->body()];
 
         } catch (\Exception $e) {
+            $this->releaseToday($phone, $templateKey, $params);
             Log::error('WhatsApp send exception', ['error' => $e->getMessage()]);
             return ['ok' => false, 'message' => $e->getMessage()];
         }
@@ -149,6 +230,15 @@ class WhatsAppService
         $langCode     = is_array($templateConfig) ? ($templateConfig['lang'] ?? 'en') : 'en';
 
         $phone = $this->normalizePhone($phone);
+
+        if ($this->isOff($templateKey)) {
+            return ['ok' => false, 'skipped' => true, 'message' => "WhatsApp template {$templateKey} is switched off."];
+        }
+        $claim = array_merge($bodyParams, [$documentLink]);
+        if (!$this->claimToday($phone, $templateKey, $claim)) {
+            return ['ok' => false, 'skipped' => true, 'message' => 'The same message already went to this number today.'];
+        }
+
         $url = "https://graph.facebook.com/{$this->apiVersion}/{$this->phoneNumberId}/messages";
 
         $bodyParameters = array_map(fn ($v) => ['type' => 'text', 'text' => (string) $v], $bodyParams);
@@ -194,8 +284,11 @@ class WhatsAppService
                 return ['ok' => true, 'response' => $response->json()];
             }
 
+            $this->releaseToday($phone, $templateKey, $claim);
+
             return ['ok' => false, 'message' => $response->body()];
         } catch (\Exception $e) {
+            $this->releaseToday($phone, $templateKey, $claim);
             Log::error('WhatsApp document send exception', ['error' => $e->getMessage()]);
             return ['ok' => false, 'message' => $e->getMessage()];
         }

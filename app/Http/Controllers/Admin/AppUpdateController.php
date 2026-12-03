@@ -16,7 +16,22 @@ class AppUpdateController extends Controller
 
     public function index()
     {
+        $catalog = (array) config('whatsapp.catalog');
+        $since = now()->subDays(6)->toDateString();
+        $sentToday = [];
+        $sentWeek = [];
+        try {
+            $sentToday = DB::table('whatsapp_daily_sends')->where('sent_on', today()->toDateString())->selectRaw('template, count(*) as n')->groupBy('template')->pluck('n', 'template')->all();
+            $sentWeek = DB::table('whatsapp_daily_sends')->where('sent_on', '>=', $since)->selectRaw('template, count(*) as n')->groupBy('template')->pluck('n', 'template')->all();
+        } catch (\Throwable $e) {
+            // the table is created by a migration: nothing to show before it runs
+        }
+
         return view('admin.app-updates', [
+            'waCatalog' => $catalog,
+            'waOff' => \App\Services\WhatsAppService::offList(),
+            'waToday' => $sentToday,
+            'waWeek' => $sentWeek,
             'counts' => $this->updates->counts(),
             'tenantInviteOn' => \App\Services\TenantAppInviteService::enabled(),
             'tenantInvitesSent' => (int) DB::table('tenant_app_invites')->where('status', 'sent')->count(),
@@ -33,6 +48,17 @@ class AppUpdateController extends Controller
                 ->orderByDesc('r.id')->limit(20)
                 ->get(['u.name', 'u.phone', 'r.sent_at']),
         ]);
+    }
+
+    /** Which WhatsApp messages the website may send at all: the ticked ones go, the rest are held back. */
+    public function saveMessages(Request $request)
+    {
+        $all = array_keys((array) config('whatsapp.catalog'));
+        $on = array_intersect($all, (array) $request->input('on', []));
+        $off = array_values(array_diff($all, $on));
+        \App\Services\WhatsAppService::saveOffList($off);
+
+        return back()->with('success', 'Saved. ' . count($on) . ' kinds of WhatsApp message are ON, ' . count($off) . ' are OFF.');
     }
 
     public function saveTenantInvite(Request $request)

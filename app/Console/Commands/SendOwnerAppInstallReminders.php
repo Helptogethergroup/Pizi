@@ -21,7 +21,7 @@ class SendOwnerAppInstallReminders extends Command
 
     public function handle(OwnerAppUpdateService $service, WhatsAppService $whatsapp): int
     {
-        if (!$service->installEnabled()) {
+        if (!$service->installEnabled() || $whatsapp->isOff('owner_app_install')) {
             $this->info('Download reminders are switched off. Nothing to do.');
 
             return self::SUCCESS;

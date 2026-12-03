@@ -9,6 +9,35 @@
     <div class="mt-4 bg-rose-50 border border-rose-200 text-rose-900 px-4 py-3 rounded-xl text-sm">{{ session('error') }}</div>
 @endif
 
+<h2 class="font-display font-black text-2xl mt-10 mb-1">All WhatsApp messages: on or off</h2>
+<p class="text-ink-900/60 text-sm">Only the ticked messages are sent. A message that is <strong>off</strong> is never sent, from anywhere in the website or the apps. Whatever is on goes to a person <strong>at most once a day</strong>: a reminder or nudge once a day whatever it says, any other message never twice if it says the same thing.</p>
+
+<form method="POST" action="{{ route('admin.app-updates.save-messages') }}" class="mt-6 bg-white rounded-2xl border border-ink-900/10 overflow-hidden">
+    @csrf
+    <table class="w-full text-sm">
+        <thead class="bg-ink-900/5 text-left text-ink-900/60 text-xs uppercase">
+            <tr><th class="px-5 py-3 w-16">Send</th><th>Message</th><th>Goes to</th><th>Kind</th><th class="text-right">Today</th><th class="text-right pr-5">7 days</th></tr>
+        </thead>
+        <tbody>
+        @foreach($waCatalog as $key => [$label, $who, $kind])
+            @php $kindStyle = ['utility' => 'bg-emerald-100 text-emerald-800', 'reminder' => 'bg-sky-100 text-sky-800', 'internal' => 'bg-ink-900/10 text-ink-900', 'promo' => 'bg-amber-100 text-amber-900'][$kind] ?? 'bg-ink-900/10'; @endphp
+            <tr class="border-t border-ink-900/5">
+                <td class="px-5 py-3"><input type="checkbox" name="on[]" value="{{ $key }}" @checked(!in_array($key, $waOff, true)) class="w-5 h-5 rounded"></td>
+                <td><div class="font-semibold">{{ $label }}</div><div class="text-xs text-ink-900/40">{{ $key }}</div></td>
+                <td>{{ $who }}</td>
+                <td><span class="px-2 py-0.5 rounded-full text-xs font-bold {{ $kindStyle }}">{{ $kind === 'promo' ? 'promotion' : $kind }}</span></td>
+                <td class="text-right">{{ $waToday[$key] ?? 0 }}</td>
+                <td class="text-right pr-5">{{ $waWeek[$key] ?? 0 }}</td>
+            </tr>
+        @endforeach
+        </tbody>
+    </table>
+    <div class="p-5 border-t border-ink-900/10 flex flex-wrap items-center gap-4">
+        <button class="px-5 py-2.5 bg-coral-500 hover:bg-coral-600 text-white rounded-xl font-bold text-sm">Save</button>
+        <span class="text-xs text-ink-900/50">The counts are messages sent since this list was added. A <em>promotion</em> asks someone to do something for us; Meta charges these as costly marketing messages, so they start switched off.</span>
+    </div>
+</form>
+
 <h2 class="font-display font-black text-2xl mt-12 mb-1">Owners who have not installed the app</h2>
 <p class="text-ink-900/60 text-sm">Every day, owners who have never signed in to the Pizi Owner app get a WhatsApp message with the Play Store download link. It stops by itself for an owner the moment they install and sign in. Owners who sign up later are added automatically.</p>
 
