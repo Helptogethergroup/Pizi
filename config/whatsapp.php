@@ -21,7 +21,7 @@ return [
         'kyc_reminder'      => ['name' => env('WHATSAPP_TEMPLATE_KYC_REMINDER',      'tenant_kyc_reminder'),    'lang' => 'en'],
         'account_create'    => ['name' => env('WHATSAPP_TEMPLATE_ACCOUNT_CREATE',    'pizi_account_created_v2'),   'lang' => 'en'],
         'pg_owner_welcome'  => ['name' => env('WHATSAPP_TEMPLATE_PG_OWNER_WELCOME',  'pg_owner_welcome_v2'),    'lang' => 'en'],
-        'pg_not_listed'     => ['name' => env('WHATSAPP_TEMPLATE_PG_NOT_LISTED',     'owner_signup_but_pg_not_regesterd_'), 'lang' => 'en'],
+        'pg_not_listed'     => ['name' => env('WHATSAPP_TEMPLATE_PG_NOT_LISTED',     'pg_not_listed_v2'), 'lang' => 'en'],
         'new_lead_alert'    => ['name' => env('WHATSAPP_TEMPLATE_NEW_LEAD_ALERT',    'new_lead_alert_v3'), 'lang' => 'en'],
 
         // Approved 2026-09-01 — new round
@@ -37,7 +37,7 @@ return [
 
         // "Download the Pizi Owner app" (Play Store button) for owners who never installed it. Submit with:
         //   php artisan whatsapp:submit-templates --send --only=owner_app_install
-        'owner_app_install'                => ['name' => env('WHATSAPP_TEMPLATE_OWNER_APP_INSTALL', 'owner_app_install'), 'lang' => 'en'],
+        'owner_app_install'                => ['name' => env('WHATSAPP_TEMPLATE_OWNER_APP_INSTALL', 'owner_app_install_v2'), 'lang' => 'en'],
 
         // "Download the Pizi app" for a tenant the owner just added (tenant app Play Store button). Submit with:
         //   php artisan whatsapp:submit-templates --send --only=tenant_app_invite

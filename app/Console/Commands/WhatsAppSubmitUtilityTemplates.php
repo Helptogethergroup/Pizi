@@ -88,6 +88,16 @@ class WhatsAppSubmitUtilityTemplates extends Command
                 'Hi {{1}}, your property "{{2}}" has {{3}} room(s) marked vacant, and its details were last updated {{4}} days ago. You can update them in the Pizi Owner app.',
                 ['Rajesh', 'Sunrise PG', '2', '18'],
             ],
+            // The last two promotions, worded as plain facts about the owner's own account. Meta decides; if it still says
+            // marketing they stay switched off.
+            'owner_app_install_v2' => [
+                'Hi {{1}}, the enquiries and rent details of your PG on Pizi are available in your Pizi Owner account. You can view and manage them in the Pizi Owner app: https://play.google.com/store/apps/details?id=com.pizi_owner.india',
+                ['Rajesh'],
+            ],
+            'pg_not_listed_v2' => [
+                'Hi {{1}}, your Pizi owner account does not have a property added yet. You can add your PG from the Pizi Owner app to complete your account setup.',
+                ['Rajesh'],
+            ],
             // the invoice goes as a PDF: the template has a document header, which needs a sample PDF
             'invoice_ready_v2' => [
                 'Hi {{1}}, your Pizi invoice {{2}} for Rs {{3}} is attached.',
