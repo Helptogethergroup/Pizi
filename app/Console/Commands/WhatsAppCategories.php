@@ -12,12 +12,12 @@ use Illuminate\Support\Facades\Http;
  */
 class WhatsAppCategories extends Command
 {
-    protected $signature = 'whatsapp:categories';
+    protected $signature = 'whatsapp:categories {waba? : The WhatsApp account to look at (default: WHATSAPP_WABA_ID)} {--text : Also show each message text and flag any that is not plain English}';
     protected $description = 'Show each WhatsApp template with its Meta category (utility / marketing), status, and whether it is switched on here';
 
     public function handle(): int
     {
-        $wabaId = config('whatsapp.waba_id');
+        $wabaId = $this->argument('waba') ?: config('whatsapp.waba_id');
         $token = config('whatsapp.access_token');
         if (!$wabaId || !$token) {
             $this->error('WHATSAPP_WABA_ID or WHATSAPP_ACCESS_TOKEN is missing.');
@@ -27,7 +27,7 @@ class WhatsAppCategories extends Command
 
         $response = Http::withToken($token)->timeout(30)->get(
             'https://graph.facebook.com/' . config('whatsapp.api_version', 'v20.0') . "/{$wabaId}/message_templates",
-            ['fields' => 'name,language,category,status', 'limit' => 200]
+            ['fields' => 'name,language,category,status,components', 'limit' => 200]
         );
         if (!$response->successful()) {
             $this->error('Meta said: ' . $response->body());
@@ -55,9 +55,25 @@ class WhatsAppCategories extends Command
             }
             $rows[] = [$t['name'], $t['language'] ?? '', $t['category'] ?? '', $t['status'] ?? '', $state];
         }
+        $notEnglish = [];
+        foreach ($response->json('data', []) as $t) {
+            $body = collect($t['components'] ?? [])->firstWhere('type', 'BODY')['text'] ?? '';
+            $bad = preg_match('/\p{Devanagari}/u', $body) || preg_match('/\b(aap|aapka|aapki|aapke|hai|hain|kripya|kijiye|karein|kare|rupaye|bhugtan|kiraya|dhanyavad|namaste|liye|abhi|jaldi)\b/i', $body);
+            if ($bad) {
+                $notEnglish[] = $t['name'];
+            }
+            if ($this->option('text')) {
+                $this->line("
+[" . ($t['status'] ?? '') . ' ' . ($t['category'] ?? '') . "] {$t['name']} ({$t['language']})" . ($bad ? '   <== NOT PLAIN ENGLISH?' : ''));
+                $this->line('  ' . str_replace("
+", "
+  ", $body));
+            }
+        }
         usort($rows, fn ($a, $b) => [$a[4] === 'ON' ? 0 : 1, $a[2], $a[0]] <=> [$b[4] === 'ON' ? 0 : 1, $b[2], $b[0]]);
 
         $this->table(['Template', 'Lang', 'Category', 'Status', 'Used here'], $rows);
+        $this->info($notEnglish ? 'Not plain English: ' . implode(', ', $notEnglish) : 'Every template text is plain English.');
         $this->info($marketingInUse
             ? "{$marketingInUse} template(s) that are switched ON are MARKETING (the costly kind)."
             : 'No marketing template is switched on.');
