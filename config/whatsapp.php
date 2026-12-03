@@ -75,6 +75,8 @@ return [
     // as marketing messages, which cost much more than utility messages.
     'default_off' => [
         'owner_app_install', 'tenant_app_invite', 'pg_not_listed', 'vacant_room_alert', 'owner_daily_lead_count',
+        // "account created": Meta turned two wordings down as not utility, and the OTP at signup already tells the person
+        'account_create',
     ],
 
     // For the admin page: what each template is for. kind: utility (a bill, a payment, an account update),
