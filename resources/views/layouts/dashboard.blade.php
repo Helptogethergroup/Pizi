@@ -143,6 +143,9 @@
                 @if(auth()->user()->hasFeature('rooms'))
                 <a href="{{ route('owner.rooms.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.rooms.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-bed fa-fw"></i> Rooms & Beds</a>
                 @endif
+                @if(auth()->user()->role === 'owner')
+                <a href="{{ route('owner.electricity.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.electricity.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-bolt fa-fw"></i> Electricity</a>
+                @endif
                 @if(auth()->user()->hasFeature('agreements'))
                 <a href="{{ route('owner.agreements.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.agreements.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-file-lines fa-fw"></i> Agreements</a>
                 @endif

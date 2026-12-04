@@ -1077,3 +1077,4 @@ require __DIR__ . '/bed_wallet.php';
 
 // Owner app update reminders (admin)
 require __DIR__ . '/app_update.php';
+require __DIR__ . '/electricity.php';

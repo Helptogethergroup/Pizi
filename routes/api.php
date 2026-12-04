@@ -337,6 +337,14 @@ Route::prefix('owner')->middleware(['role:owner,admin,pg_manager', 'manager.api'
 
     // Rooms
     Route::get('/rooms',          [OwnerController::class, 'rooms']);
+
+    // Electricity meters (Frontier prepaid), owners only
+    Route::get('/electricity',                       [\App\Http\Controllers\Api\OwnerElectricityController::class, 'index']);
+    Route::post('/electricity/connect',              [\App\Http\Controllers\Api\OwnerElectricityController::class, 'connect']);
+    Route::post('/electricity/{id}/sync',            [\App\Http\Controllers\Api\OwnerElectricityController::class, 'sync'])->whereNumber('id');
+    Route::delete('/electricity/{id}',               [\App\Http\Controllers\Api\OwnerElectricityController::class, 'disconnect'])->whereNumber('id');
+    Route::post('/electricity/properties/{id}/map',  [\App\Http\Controllers\Api\OwnerElectricityController::class, 'mapProperty'])->whereNumber('id');
+    Route::post('/electricity/meters/{id}/map',      [\App\Http\Controllers\Api\OwnerElectricityController::class, 'mapMeter'])->whereNumber('id');
     Route::get('/rooms/{id}',     [OwnerController::class, 'roomShow']);
     Route::post('/rooms',         [OwnerController::class, 'roomStore']);
     Route::post('/rooms/{id}',    [OwnerController::class, 'roomUpdate']);
