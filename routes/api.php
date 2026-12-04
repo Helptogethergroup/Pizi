@@ -345,6 +345,8 @@ Route::prefix('owner')->middleware(['role:owner,admin,pg_manager', 'manager.api'
     Route::delete('/electricity/{id}',               [\App\Http\Controllers\Api\OwnerElectricityController::class, 'disconnect'])->whereNumber('id');
     Route::post('/electricity/properties/{id}/map',  [\App\Http\Controllers\Api\OwnerElectricityController::class, 'mapProperty'])->whereNumber('id');
     Route::post('/electricity/meters/{id}/map',      [\App\Http\Controllers\Api\OwnerElectricityController::class, 'mapMeter'])->whereNumber('id');
+    Route::post('/electricity/meters/{id}/recharge', [\App\Http\Controllers\Api\OwnerElectricityController::class, 'recharge'])->whereNumber('id');
+    Route::post('/electricity/meters/{id}/supply',   [\App\Http\Controllers\Api\OwnerElectricityController::class, 'supply'])->whereNumber('id');
     Route::get('/rooms/{id}',     [OwnerController::class, 'roomShow']);
     Route::post('/rooms',         [OwnerController::class, 'roomStore']);
     Route::post('/rooms/{id}',    [OwnerController::class, 'roomUpdate']);

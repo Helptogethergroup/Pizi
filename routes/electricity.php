@@ -11,4 +11,6 @@ Route::middleware(['auth', 'role:owner', 'owner.paid'])->prefix('owner')->name('
     Route::delete('/electricity/{account}', [ElectricityController::class, 'disconnect'])->name('electricity.disconnect');
     Route::patch('/electricity/properties/{fproperty}', [ElectricityController::class, 'mapProperty'])->name('electricity.properties.map');
     Route::patch('/electricity/meters/{fmeter}', [ElectricityController::class, 'mapMeter'])->name('electricity.meters.map');
+    Route::post('/electricity/meters/{fmeter}/recharge', [ElectricityController::class, 'recharge'])->name('electricity.meters.recharge');
+    Route::post('/electricity/meters/{fmeter}/supply', [ElectricityController::class, 'supply'])->name('electricity.meters.supply');
 });

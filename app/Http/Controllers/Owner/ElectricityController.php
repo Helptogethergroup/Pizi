@@ -32,7 +32,9 @@ class ElectricityController extends Controller
         $pgs = Property::where('owner_id', $ownerId)->orderBy('name')->get(['id', 'name']);
         $rooms = Room::where('owner_id', $ownerId)->orderBy('room_number')->get(['id', 'property_id', 'room_number'])->groupBy('property_id');
 
-        return view('owner.electricity.index', compact('accounts', 'pgs', 'rooms'));
+        $actionsEnabled = $this->frontier->actionsEnabled();
+
+        return view('owner.electricity.index', compact('accounts', 'pgs', 'rooms', 'actionsEnabled'));
     }
 
     public function connect(Request $request)
@@ -83,6 +85,32 @@ class ElectricityController extends Controller
         abort_unless($done, 404);
 
         return back()->with('success', 'Saved.');
+    }
+
+    public function recharge(Request $request, FrontierMeter $fmeter)
+    {
+        $ownerId = $this->owner();
+        $data = $request->validate(['amount' => 'required|numeric']);
+        try {
+            $log = $this->frontier->recharge($ownerId, auth()->id(), $fmeter->id, (float) $data['amount']);
+        } catch (\InvalidArgumentException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with($log->status === 'failed' ? 'error' : 'success', $log->message);
+    }
+
+    public function supply(Request $request, FrontierMeter $fmeter)
+    {
+        $ownerId = $this->owner();
+        $data = $request->validate(['action' => 'required|in:on,off']);
+        try {
+            $log = $this->frontier->supply($ownerId, auth()->id(), $fmeter->id, $data['action']);
+        } catch (\InvalidArgumentException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with($log->status === 'failed' ? 'error' : 'success', $log->message);
     }
 
     public function mapMeter(Request $request, FrontierMeter $fmeter)

@@ -42,6 +42,7 @@ class OwnerElectricityController extends Controller
 
         return response()->json(['success' => true, 'data' => [
             'accounts' => $this->frontier->overview($owner),
+            'actions_enabled' => $this->frontier->actionsEnabled(),
             // what the owner can choose from when mapping
             'pgs' => Property::where('owner_id', $owner)->orderBy('name')->get(['id', 'name']),
             'rooms' => Room::where('owner_id', $owner)->orderBy('room_number')->get(['id', 'property_id', 'room_number']),
@@ -108,6 +109,36 @@ class OwnerElectricityController extends Controller
         }
 
         return $done ? response()->json(['success' => true, 'data' => ['accounts' => $this->frontier->overview($owner)]]) : $this->fail('Not found.', 404);
+    }
+
+    public function recharge(Request $request, int $id)
+    {
+        if (!($owner = $this->ownerId($request))) {
+            return $this->deny();
+        }
+        $data = $request->validate(['amount' => 'required|numeric']);
+        try {
+            $log = $this->frontier->recharge($owner, $request->user()->id, $id, (float) $data['amount']);
+        } catch (\InvalidArgumentException $e) {
+            return $this->fail($e->getMessage());
+        }
+
+        return response()->json(['success' => $log->status !== 'failed', 'message' => $log->message, 'data' => ['status' => $log->status, 'accounts' => $this->frontier->overview($owner)]], $log->status === 'failed' ? 422 : 200);
+    }
+
+    public function supply(Request $request, int $id)
+    {
+        if (!($owner = $this->ownerId($request))) {
+            return $this->deny();
+        }
+        $data = $request->validate(['action' => 'required|in:on,off']);
+        try {
+            $log = $this->frontier->supply($owner, $request->user()->id, $id, $data['action']);
+        } catch (\InvalidArgumentException $e) {
+            return $this->fail($e->getMessage());
+        }
+
+        return response()->json(['success' => $log->status !== 'failed', 'message' => $log->message, 'data' => ['status' => $log->status, 'accounts' => $this->frontier->overview($owner)]], $log->status === 'failed' ? 422 : 200);
     }
 
     public function mapMeter(Request $request, int $id)

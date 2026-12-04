@@ -3,6 +3,7 @@
 namespace App\Services\Frontier;
 
 use App\Models\FrontierAccount;
+use App\Models\FrontierAction;
 use App\Models\FrontierMeter;
 use App\Models\FrontierProperty;
 use App\Models\Room;
@@ -157,6 +158,79 @@ class FrontierManager
         return $meter->refresh();
     }
 
+    // ── recharge and power on/off (act on a real meter; switched on in config/frontier.php) ──
+
+    public function actionsEnabled(): bool
+    {
+        return (bool) config('frontier.actions_enabled');
+    }
+
+    /**
+     * Puts money on a meter. The owner has collected it from the tenant: Pizi never holds the money.
+     *
+     * @throws \InvalidArgumentException when it must not be tried (switched off, bad amount, not the owner's meter)
+     */
+    public function recharge(int $ownerId, ?int $userId, int $meterId, float $amount): FrontierAction
+    {
+        $min = (float) config('frontier.recharge_min', 50);
+        $max = (float) config('frontier.recharge_max', 20000);
+        if ($amount < $min || $amount > $max) {
+            throw new \InvalidArgumentException('The amount must be between ₹' . number_format($min) . ' and ₹' . number_format($max) . '.');
+        }
+
+        return $this->act($ownerId, $userId, $meterId, 'recharge', $amount);
+    }
+
+    /** @param string $onOrOff 'on' or 'off' @throws \InvalidArgumentException */
+    public function supply(int $ownerId, ?int $userId, int $meterId, string $onOrOff): FrontierAction
+    {
+        if (!in_array($onOrOff, ['on', 'off'], true)) {
+            throw new \InvalidArgumentException('Choose on or off.');
+        }
+
+        return $this->act($ownerId, $userId, $meterId, 'supply_' . $onOrOff, null);
+    }
+
+    private function act(int $ownerId, ?int $userId, int $meterId, string $type, ?float $amount): FrontierAction
+    {
+        if (!$this->actionsEnabled()) {
+            throw new \InvalidArgumentException('Recharge and power on/off are not switched on yet.');
+        }
+        $meter = FrontierMeter::whereKey($meterId)->whereHas('account', fn ($q) => $q->where('owner_id', $ownerId))
+            ->with(['account', 'frontierProperty'])->first();
+        if (!$meter) {
+            throw new \InvalidArgumentException('This meter was not found.');
+        }
+        // a double tap must not send the same thing twice
+        if (FrontierAction::where('frontier_meter_id', $meter->id)->where('created_at', '>=', now()->subSeconds(20))->exists()) {
+            throw new \InvalidArgumentException('Please wait a few seconds: something was just sent to this meter.');
+        }
+
+        $requestId = 'PZ' . strtoupper(base_convert((string) now()->getTimestamp(), 10, 36)) . strtoupper(bin2hex(random_bytes(4)));
+        $log = FrontierAction::create([
+            'frontier_account_id' => $meter->frontier_account_id, 'frontier_meter_id' => $meter->id, 'user_id' => $userId,
+            'type' => $type, 'amount' => $amount, 'request_id' => $requestId, 'status' => 'pending',
+        ]);
+
+        try {
+            $client = $this->client($meter->account);
+            $answer = $type === 'recharge'
+                ? $client->recharge($meter->frontierProperty->frontier_id, $meter->frontier_id, $requestId, (float) $amount)
+                : $client->supply(substr($type, 7), $meter->frontierProperty->frontier_id, $meter->frontier_id, $requestId);
+            $log->update([
+                'status' => $answer['ok'] ? 'success' : ($answer['pending'] ? 'initiated' : 'failed'),
+                'reply_code' => $answer['code'], 'message' => $answer['message'],
+            ]);
+            if ($answer['ok'] || $answer['pending']) {
+                $this->sync($meter->account); // the balance and the power state have changed
+            }
+        } catch (FrontierException $e) {
+            $log->update(['status' => 'failed', 'message' => mb_substr($e->getMessage(), 0, 250)]);
+        }
+
+        return $log->refresh();
+    }
+
     /** What the screens show: the owner's accounts, their properties and meters. */
     public function overview(int $ownerId): array
     {
@@ -168,6 +242,10 @@ class FrontierManager
                 'status' => $a->status,
                 'last_error' => $a->last_error,
                 'last_synced_at' => $a->last_synced_at?->toIso8601String(),
+                'recent_actions' => FrontierAction::where('frontier_account_id', $a->id)->with(['meter:id,display_name', 'user:id,name'])->latest()->limit(10)->get()->map(fn ($x) => [
+                    'id' => $x->id, 'type' => $x->type, 'amount' => $x->amount, 'status' => $x->status, 'message' => $x->message,
+                    'meter' => $x->meter?->display_name, 'by' => $x->user?->name, 'at' => $x->created_at->toIso8601String(),
+                ])->all(),
                 'properties' => $a->properties->map(fn (FrontierProperty $p) => [
                     'id' => $p->id,
                     'name' => $p->display_name,
