@@ -364,7 +364,7 @@
         const url = vacantBedsUrlTemplate.replace('__PROP_ID__', propertyId);
 
         fetch(url, { headers: { 'Accept': 'application/json' } })
-            .then(res => res.json())
+            .then(res => { if (!res.ok) { throw new Error('HTTP ' + res.status); } return res.json(); })
             .then(beds => {
                 if (!beds.length) {
                     bedSelect.innerHTML = '<option value="">No vacant beds — set up rooms first</option>';

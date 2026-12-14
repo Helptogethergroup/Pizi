@@ -336,7 +336,7 @@ Route::middleware(['auth', 'role:owner,admin,pg_manager', 'owner.paid'])->prefix
     Route::get('/tenants/{tenant}/edit', [\App\Http\Controllers\Owner\TenantController::class, 'edit'])->name('tenants.edit');
     Route::patch('/tenants/{tenant}', [\App\Http\Controllers\Owner\TenantController::class, 'update'])->name('tenants.update');
     Route::post('/tenants/{tenant}/claim', [\App\Http\Controllers\Owner\TenantController::class, 'claim'])->name('tenants.claim');
-    Route::get('/tenants/vacant-beds/{property}', [\App\Http\Controllers\Owner\TenantController::class, 'vacantBeds'])->name('tenants.vacant-beds');
+    Route::get('/tenants/vacant-beds/{property:id}', [\App\Http\Controllers\Owner\TenantController::class, 'vacantBeds'])->name('tenants.vacant-beds');
     Route::post('/tenants/aadhaar/start', [\App\Http\Controllers\Owner\TenantController::class, 'aadhaarStart'])->name('tenants.aadhaar.start');
     Route::post('/tenants/aadhaar/verify-captcha', [\App\Http\Controllers\Owner\TenantController::class, 'aadhaarVerifyCaptcha'])->name('tenants.aadhaar.verifycaptcha');
     Route::post('/tenants/aadhaar/verify-otp', [\App\Http\Controllers\Owner\TenantController::class, 'aadhaarVerifyOtp'])->name('tenants.aadhaar.verifyotp');
