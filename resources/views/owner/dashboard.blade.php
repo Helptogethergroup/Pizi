@@ -32,7 +32,7 @@
     <div class="lg:col-span-3 bg-white p-6 rounded-2xl border border-ink-900/10">
         <div class="flex justify-between items-center mb-4">
             <h2 class="font-display font-bold text-xl">Your properties</h2>
-            <a href="{{ route('owner.properties.create') }}" class="px-4 py-2 bg-coral-500 text-white rounded-lg font-semibold text-sm">+ Add new</a>
+            <a href="{{ route('owner.properties.create') }}" class="px-4 py-2 bg-coral-500 text-white rounded-lg font-semibold text-sm">+ List new property</a>
         </div>
         @forelse($properties as $p)
             <div class="flex items-center justify-between py-3 border-t border-ink-900/5">

@@ -3,7 +3,7 @@
 @section('content')
 <div class="flex items-center justify-between mb-6">
     <h1 class="font-display font-black text-3xl">My properties</h1>
-    <a href="{{ route('owner.properties.create') }}" class="px-4 py-2 bg-coral-500 text-white rounded-lg font-semibold">+ Add new</a>
+    <a href="{{ route('owner.properties.create') }}" class="px-4 py-2 bg-coral-500 text-white rounded-lg font-semibold">+ List new property</a>
 </div>
 
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
