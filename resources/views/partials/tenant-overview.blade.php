@@ -11,6 +11,8 @@
     $police = $tenant->police_verification_status ?: 'pending';
     $aadhaarOk = !empty($tenant->aadhaar_verified_at);
     $agreementOk = !empty($tenant->agreement_signed_at);
+    // both hand-drawn signatures were taken when the tenant was added (this is not the e-signed rent agreement)
+    $signaturesTaken = $tenant->documents->where('document_type', 'tenant_signature')->isNotEmpty() && $tenant->documents->where('document_type', 'owner_signature')->isNotEmpty();
     $policeDoc = $tenant->documents->firstWhere('document_type', 'police_verification');
 
     $pill = function (string $text, string $tone) {
@@ -37,7 +39,7 @@
                 {!! $pill($kyc === 'approved' ? 'KYC approved' : 'KYC ' . $kyc, $kyc === 'approved' ? 'good' : ($kyc === 'rejected' ? 'bad' : 'warn')) !!}
                 {!! $pill($aadhaarOk ? 'Aadhaar verified' : 'Aadhaar not verified', $aadhaarOk ? 'good' : 'mute') !!}
                 {!! $pill($police === 'done' ? 'Police verification done' : 'Police verification pending', $police === 'done' ? 'good' : 'warn') !!}
-                {!! $pill($agreementOk ? 'Agreement signed' : 'Agreement not signed', $agreementOk ? 'good' : 'mute') !!}
+                {!! $pill($agreementOk ? 'Agreement signed' : ($signaturesTaken ? 'Signatures taken' : 'Agreement not signed'), $agreementOk || $signaturesTaken ? 'good' : 'mute') !!}
             </div>
         </div>
     </div>
