@@ -217,13 +217,16 @@
                 <h3 class="font-display font-bold mb-3">Change Status</h3>
                 <form method="POST" action="{{ route('owner.tenants.status', $tenant) }}">
                     @csrf @method('PATCH')
-                    <select name="status" onchange="this.form.submit()" class="w-full px-3 py-2.5 rounded-lg border border-ink-200 text-sm">
+                    <select name="status" onchange="if (this.value === 'left' && {{ $tenant->forfeitsDepositIfLeaves() ? 'true' : 'false' }} && !confirm('Lock-in is not over yet. If this tenant leaves now, the security deposit is not returned. Mark as Left?')) { this.value = '{{ $tenant->status }}'; return; } this.form.submit()" class="w-full px-3 py-2.5 rounded-lg border border-ink-200 text-sm">
                         <option value="active" @selected($tenant->status==='active')>✓ Active</option>
                         <option value="notice_period" @selected($tenant->status==='notice_period')>Notice Period</option>
                         <option value="left" @selected($tenant->status==='left')>Left</option>
                         <option value="blacklisted" @selected($tenant->status==='blacklisted')>Blacklisted</option>
                     </select>
                 </form>
+                @if($tenant->lockInEndsOn() && $tenant->status !== 'left')
+                    <p class="mt-3 text-xs {{ $tenant->forfeitsDepositIfLeaves() ? 'text-amber-700' : 'text-ink-900/50' }}"><i class="fa-solid fa-lock fa-fw"></i> Lock-in {{ $tenant->forfeitsDepositIfLeaves() ? 'ends' : 'ended' }} on <b>{{ $tenant->lockInEndsOn()->format('d M Y') }}</b>.{{ $tenant->forfeitsDepositIfLeaves() ? ' If the tenant leaves before this, the security deposit is not returned.' : '' }}</p>
+                @endif
             </div>
 
             <form method="POST" action="{{ route('owner.tenants.destroy', $tenant) }}" onsubmit="return confirm('Delete this tenant permanently?')">

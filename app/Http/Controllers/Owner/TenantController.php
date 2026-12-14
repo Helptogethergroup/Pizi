@@ -550,6 +550,9 @@ class TenantController extends Controller
         $request->validate(['status' => 'required|in:active,notice_period,left,blacklisted']);
         $update = ['status' => $request->status];
 
+        // Leaving before the lock-in ends: the security deposit is not returned
+        $forfeits = $request->status === 'left' && $tenant->forfeitsDepositIfLeaves();
+
         if ($request->status === 'left') {
             $update['move_out_date'] = now();
 
@@ -564,7 +567,7 @@ class TenantController extends Controller
 
         $tenant->update($update);
 
-        if ($request->status === 'left' && $tenant->phone) {
+        if ($request->status === 'left' && $tenant->phone && !$forfeits) {
             try {
                 app(\App\Services\WhatsAppService::class)->sendTemplate(
                     $tenant->phone,
@@ -577,7 +580,8 @@ class TenantController extends Controller
         }
 
         $bedFreedNote = $request->status === 'left' ? ' Bed automatically freed up.' : '';
-        return back()->with('success', '✓ Status updated.' . $bedFreedNote);
+        $lockInNote = $forfeits ? ' Left before the lock-in ended on ' . $tenant->lockInEndsOn()->format('d M Y') . ', so the security deposit of ₹' . number_format((float) $tenant->security_deposit) . ' is not returned.' : '';
+        return back()->with('success', '✓ Status updated.' . $bedFreedNote . $lockInNote);
     }
 
 

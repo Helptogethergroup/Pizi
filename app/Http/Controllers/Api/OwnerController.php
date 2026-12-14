@@ -2219,10 +2219,19 @@ class OwnerController extends Controller
                 return response()->json(['success' => false, 'message' => 'Choose Active, On notice or Moved out.'], 422);
             }
         }
+        // Leaving before the lock-in ends: the security deposit is not returned (said in the reply)
+        $forfeits = false;
+        if (($data['status'] ?? null) === 'left' && $tenant->status !== 'left') {
+            $forfeits = (bool) \App\Models\Tenant::find($id)?->forfeitsDepositIfLeaves();
+        }
+
         $data['updated_at'] = now();
         DB::table('tenants')->where('id', $id)->update($data);
 
-        return $this->ok(['message' => 'Updated']);
+        return $this->ok([
+            'message' => $forfeits ? 'Updated. Left before the lock-in ended, so the security deposit is not returned.' : 'Updated',
+            'deposit_forfeited' => $forfeits,
+        ]);
     }
 
     public function tenantDelete(Request $request, $id)

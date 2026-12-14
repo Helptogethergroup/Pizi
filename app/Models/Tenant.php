@@ -34,6 +34,24 @@ class Tenant extends Model
         'kyc_reminder_sent_at' => 'datetime',
     ];
 
+    /** The day the lock-in period ends (move-in date + the lock-in months), or null when there is no lock-in. */
+    public function lockInEndsOn(): ?\Carbon\Carbon
+    {
+        if (!$this->lock_in_months || !$this->move_in_date) {
+            return null;
+        }
+
+        return $this->move_in_date->copy()->addMonthsNoOverflow((int) $this->lock_in_months);
+    }
+
+    /** True when leaving on this day (today by default) is before the lock-in ends: the security deposit is then not returned. */
+    public function forfeitsDepositIfLeaves(?\Carbon\Carbon $on = null): bool
+    {
+        $end = $this->lockInEndsOn();
+
+        return $end !== null && ($on ?? now())->startOfDay()->lt($end->startOfDay()) && (float) $this->security_deposit > 0;
+    }
+
     public function property(): BelongsTo
     {
         return $this->belongsTo(Property::class);
