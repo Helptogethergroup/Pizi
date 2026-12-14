@@ -308,7 +308,7 @@
     </div>
 
     <div class="bg-white p-6 rounded-2xl border border-ink-100" id="signatureBox">
-        <h2 class="font-display font-bold text-lg mb-1"><i class="fa-solid fa-signature fa-fw"></i> Signatures</h2>
+        <h2 class="font-display font-bold text-lg mb-1"><i class="fa-solid fa-signature fa-fw"></i> Signatures <span class="text-xs font-semibold text-ink-900/40 normal-case">(optional)</span></h2>
         <p class="text-xs text-ink-900/50 mb-4">The tenant and the owner each sign here with a finger, a stylus or the mouse. Both are optional and are saved with the tenant.</p>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             @foreach(['tenant' => 'Tenant signature', 'owner' => 'Owner signature'] as $who => $label)
