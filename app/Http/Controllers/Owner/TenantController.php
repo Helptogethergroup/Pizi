@@ -310,7 +310,7 @@ class TenantController extends Controller
                     $data['bed_id'], $data['security_deposit_status'], $data['deposit_mode'], $data['advance_rent_months'],
                     $data['advance_mode'], $data['advance_rent_collected'],
                     $data['advance_rent_amount'], $data['aadhaar_verified'], $data['aadhaar_photo_base64'],
-                    $data['police_verification'], $data['police_document']
+                    $data['police_verification'], $data['police_document'], $data['tenant_photo'], $data['photo_mode']
                 );
 
                 $tenant = Tenant::create($data);
@@ -326,6 +326,17 @@ class TenantController extends Controller
                         'file_name' => mb_substr(preg_replace('/[^\w.\- ]+/u', '_', $file->getClientOriginalName()), 0, 120),
                     ]);
                     $tenant->forceFill(['police_verification_status' => 'done'])->save();
+                }
+
+                // The tenant's photo (live camera or uploaded by hand): saved as the tenant's "photo" document.
+                if ($request->hasFile('tenant_photo')) {
+                    $photo = $request->file('tenant_photo');
+                    TenantDocument::create([
+                        'tenant_id' => $tenant->id,
+                        'document_type' => 'photo',
+                        'file_path' => $photo->store('tenants/' . $tenant->id, 'public'),
+                        'file_name' => $request->input('photo_mode') === 'live' ? 'Live photo' : mb_substr(preg_replace('/[^\w.\- ]+/u', '_', $photo->getClientOriginalName()), 0, 120),
+                    ]);
                 }
 
                 // Aadhaar photo (base64 from Setu) — save it the same way a
@@ -658,6 +669,9 @@ class TenantController extends Controller
             'aadhaar_name' => 'nullable|string|max:200',
             'aadhaar_photo_base64' => 'nullable|string',
             // police verification: "yes" needs the document, "no" leaves it pending
+            // the tenant's photo: taken live with the camera or picked by hand, up to 10 MB
+            'tenant_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:10240',
+            'photo_mode' => 'nullable|in:live,upload',
             'police_verification' => 'nullable|in:yes,no',
             'police_document' => 'nullable|required_if:police_verification,yes|file|mimes:jpg,jpeg,png,pdf|max:30720',
         ]);

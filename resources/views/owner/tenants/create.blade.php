@@ -240,6 +240,43 @@
         </div>
     </div>
 
+    <div class="bg-white p-6 rounded-2xl border border-ink-100" id="photoBox">
+        <h2 class="font-display font-bold text-lg mb-1"><i class="fa-solid fa-camera fa-fw"></i> Tenant Photo</h2>
+        <p class="text-xs text-ink-900/50 mb-4">Take a live photo with the camera, or upload one (JPG, PNG or WEBP, up to 10 MB).</p>
+        <div class="flex flex-wrap gap-3">
+            <label class="flex items-center gap-2 px-4 py-3 rounded-xl border border-ink-200 cursor-pointer">
+                <input type="radio" name="photo_mode" value="live" class="w-4 h-4 photo-mode" checked>
+                <span class="font-bold text-sm">Live photo (camera)</span>
+            </label>
+            <label class="flex items-center gap-2 px-4 py-3 rounded-xl border border-ink-200 cursor-pointer">
+                <input type="radio" name="photo_mode" value="upload" class="w-4 h-4 photo-mode">
+                <span class="font-bold text-sm">Upload manually</span>
+            </label>
+        </div>
+
+        {{-- the one file that is sent with the form, whichever way the photo was taken --}}
+        <input type="file" name="tenant_photo" id="tenantPhotoInput" accept="image/jpeg,image/png,image/webp" class="hidden">
+
+        <div id="photoLive" class="mt-4">
+            <div class="relative w-full max-w-sm aspect-[4/3] bg-ink-950 rounded-2xl overflow-hidden">
+                <video id="photoVideo" class="w-full h-full object-cover hidden" autoplay playsinline muted></video>
+                <img id="photoShot" alt="Captured photo" class="w-full h-full object-cover hidden">
+                <div id="photoIdle" class="absolute inset-0 flex items-center justify-center text-cream/70 text-sm px-6 text-center">Camera is off</div>
+            </div>
+            <div class="mt-3 flex flex-wrap gap-2">
+                <button type="button" id="photoOpenBtn" class="px-5 py-2.5 bg-ink-900 text-white rounded-xl text-sm font-bold">Open camera</button>
+                <button type="button" id="photoSnapBtn" class="hidden px-5 py-2.5 bg-coral-500 hover:bg-coral-600 text-white rounded-xl text-sm font-bold">Take photo</button>
+                <button type="button" id="photoRetakeBtn" class="hidden px-5 py-2.5 border border-ink-200 rounded-xl text-sm font-bold">Retake</button>
+            </div>
+        </div>
+
+        <div id="photoUpload" class="hidden mt-4">
+            <input type="file" id="photoManualInput" accept="image/jpeg,image/png,image/webp" class="w-full text-sm">
+            <img id="photoManualPreview" alt="Selected photo" class="hidden mt-3 w-40 h-40 object-cover rounded-2xl border border-ink-200">
+        </div>
+        <p id="photoMsg" class="text-xs mt-3 h-4"></p>
+    </div>
+
     <div class="bg-white p-6 rounded-2xl border border-ink-100" id="policeBox">
         <h2 class="font-display font-bold text-lg mb-1"><i class="fa-solid fa-shield-halved fa-fw"></i> Police Verification</h2>
         <p class="text-xs text-ink-900/50 mb-4">Has the tenant's police verification been done?</p>
@@ -397,6 +434,99 @@
     advanceAmountInput.addEventListener('input', showAdvancePending);
     advanceCollectedInput.addEventListener('input', showAdvancePending);
     toggleAdvance();
+
+    // Tenant photo: a live camera shot, or a file picked by hand (max 10 MB). Either way it ends up in the one hidden
+    // file input that is sent with the form.
+    (function () {
+        const MAX = 10 * 1024 * 1024;
+        const out = document.getElementById('tenantPhotoInput');
+        const live = document.getElementById('photoLive');
+        const upload = document.getElementById('photoUpload');
+        const video = document.getElementById('photoVideo');
+        const shot = document.getElementById('photoShot');
+        const idle = document.getElementById('photoIdle');
+        const openBtn = document.getElementById('photoOpenBtn');
+        const snapBtn = document.getElementById('photoSnapBtn');
+        const retakeBtn = document.getElementById('photoRetakeBtn');
+        const manual = document.getElementById('photoManualInput');
+        const manualPreview = document.getElementById('photoManualPreview');
+        const msg = document.getElementById('photoMsg');
+        let stream = null;
+
+        function say(text, bad) { msg.textContent = text || ''; msg.className = 'text-xs mt-3 h-4 font-semibold ' + (bad ? 'text-rose-600' : 'text-emerald-700'); }
+        function setFile(file) {
+            const dt = new DataTransfer();
+            if (file) dt.items.add(file);
+            out.files = dt.files;
+        }
+        function stopCamera() {
+            if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+            video.classList.add('hidden');
+        }
+        function resetLive() {
+            stopCamera();
+            shot.classList.add('hidden'); shot.removeAttribute('src');
+            idle.classList.remove('hidden'); idle.textContent = 'Camera is off';
+            openBtn.classList.remove('hidden'); snapBtn.classList.add('hidden'); retakeBtn.classList.add('hidden');
+        }
+
+        document.querySelectorAll('.photo-mode').forEach(r => r.addEventListener('change', function () {
+            const isLive = document.querySelector('.photo-mode:checked').value === 'live';
+            live.classList.toggle('hidden', !isLive);
+            upload.classList.toggle('hidden', isLive);
+            setFile(null); say('');
+            resetLive(); manual.value = ''; manualPreview.classList.add('hidden');
+        }));
+
+        openBtn.addEventListener('click', async function () {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                say('This browser cannot open the camera here. Choose "Upload manually" instead.', true); return;
+            }
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+            } catch (e) {
+                say('Camera is blocked or not found. Allow the camera for this site, or choose "Upload manually".', true); return;
+            }
+            video.srcObject = stream;
+            video.classList.remove('hidden'); idle.classList.add('hidden');
+            openBtn.classList.add('hidden'); snapBtn.classList.remove('hidden');
+            say('');
+        });
+
+        snapBtn.addEventListener('click', function () {
+            if (!video.videoWidth) { say('The camera is still starting, try again in a second.', true); return; }
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            canvas.toBlob(function (blob) {
+                if (!blob) { say('Could not take the photo. Try again.', true); return; }
+                setFile(new File([blob], 'tenant-live-photo.jpg', { type: 'image/jpeg' }));
+                shot.src = URL.createObjectURL(blob);
+                shot.classList.remove('hidden');
+                stopCamera();
+                snapBtn.classList.add('hidden'); retakeBtn.classList.remove('hidden');
+                say('Photo taken ✓');
+            }, 'image/jpeg', 0.9);
+        });
+
+        retakeBtn.addEventListener('click', function () {
+            setFile(null); shot.classList.add('hidden'); shot.removeAttribute('src');
+            retakeBtn.classList.add('hidden'); say('');
+            openBtn.click();
+        });
+
+        manual.addEventListener('change', function () {
+            const f = manual.files[0];
+            if (!f) { setFile(null); manualPreview.classList.add('hidden'); say(''); return; }
+            if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { manual.value = ''; setFile(null); manualPreview.classList.add('hidden'); say('Please choose a JPG, PNG or WEBP photo.', true); return; }
+            if (f.size > MAX) { manual.value = ''; setFile(null); manualPreview.classList.add('hidden'); say('This photo is ' + (f.size / 1048576).toFixed(1) + ' MB. The limit is 10 MB.', true); return; }
+            setFile(f);
+            manualPreview.src = URL.createObjectURL(f); manualPreview.classList.remove('hidden');
+            say('Photo selected ✓');
+        });
+
+        window.addEventListener('pagehide', stopCamera);
+    })();
 
     // Security deposit: amount, what the tenant has paid, and what is still pending; hidden for "without security"
     (function () {
