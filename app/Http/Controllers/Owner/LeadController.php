@@ -49,7 +49,9 @@ class LeadController extends Controller
 
         // NEW: Status filter (only meaningful for unlocked leads)
         if ($request->filled('status')) {
-            $filtered = $filtered->where('status', $request->status);
+            // a lead with no status yet counts as a new lead (the same as the New card)
+            $wanted = $request->status;
+            $filtered = $filtered->filter(fn ($l) => ($l->status ?: 'new_lead') === $wanted);
         }
 
         // NEW: Date filter
@@ -148,14 +150,15 @@ class LeadController extends Controller
 
         // NEW: Status counts — sirf unlocked leads pe (locked lead ka status track karne ka koi matlab nahi)
         $unlockedLeads = $allMatched->where('is_unlocked', true);
-        $statusCounts = [
-            'new_lead' => $unlockedLeads->filter(fn($l) => !$l->status || $l->status === 'new_lead')->count(),
-            'open' => $unlockedLeads->where('status', 'open')->count(),
-            'connected' => $unlockedLeads->where('status', 'connected')->count(),
-            'follow_up' => $unlockedLeads->where('status', 'follow_up')->count(),
-            'deal_closed' => $unlockedLeads->where('status', 'deal_closed')->count(),
-            'lost' => $unlockedLeads->where('status', 'lost')->count(),
-        ];
+        // One count for every status a lead can have (the same list the status filter and the status change use),
+        // so the cards on the page follow the real statuses instead of a fixed six.
+        $statusCounts = [];
+        foreach (self::VALID_STATUSES as $st) {
+            $statusCounts[$st] = $st === 'new_lead'
+                ? $unlockedLeads->filter(fn($l) => !$l->status || $l->status === 'new_lead')->count()
+                : $unlockedLeads->where('status', $st)->count();
+        }
+        $statusLabels = collect(self::VALID_STATUSES)->mapWithKeys(fn($st) => [$st => ucwords(str_replace('_', ' ', $st))])->all();
 
         // NEW: Dropdown data for filters
         $properties = \App\Models\Property::where('owner_id', $owner->id)->get(['id', 'name']);
@@ -183,7 +186,7 @@ class LeadController extends Controller
 
         return view('owner.leads', compact(
             'paginated', 'wallet', 'tab', 'counts', 'pricing',
-            'statusCounts', 'properties', 'telecallers', 'sources', 'localities',
+            'statusCounts', 'statusLabels', 'properties', 'telecallers', 'sources', 'localities',
             'propertyLeadCounts', 'reportStatuses', 'reportableIds'
         ));
     }

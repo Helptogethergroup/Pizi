@@ -30,21 +30,29 @@
 {{-- Status Summary Cards (clickable) --}}
 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
     @php
-        $statusCards = [
-            'new_lead' => ['label' => 'New', 'color' => 'bg-blue-50 text-blue-700 border-blue-200'],
-            'open' => ['label' => 'Open', 'color' => 'bg-sky-50 text-sky-700 border-sky-200'],
-            'connected' => ['label' => 'Connected', 'color' => 'bg-teal-50 text-teal-700 border-teal-200'],
-            'follow_up' => ['label' => 'Follow Up', 'color' => 'bg-purple-50 text-purple-700 border-purple-200'],
-            'deal_closed' => ['label' => 'Closed', 'color' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
-            'lost' => ['label' => 'Lost', 'color' => 'bg-rose-50 text-rose-700 border-rose-200'],
+        // a card for every status that has leads, plus the six main ones even when they are at zero
+        $mainStatuses = ['new_lead', 'open', 'connected', 'follow_up', 'deal_closed', 'lost'];
+        $cardColors = [
+            'new_lead' => 'bg-blue-50 text-blue-700 border-blue-200',
+            'open' => 'bg-sky-50 text-sky-700 border-sky-200',
+            'contacted' => 'bg-cyan-50 text-cyan-700 border-cyan-200',
+            'connected' => 'bg-teal-50 text-teal-700 border-teal-200',
+            'not_connected' => 'bg-orange-50 text-orange-700 border-orange-200',
+            'follow_up' => 'bg-purple-50 text-purple-700 border-purple-200',
+            'visit_scheduled' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+            'visit_completed' => 'bg-violet-50 text-violet-700 border-violet-200',
+            'deal_closed' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            'lost' => 'bg-rose-50 text-rose-700 border-rose-200',
+            'cancelled' => 'bg-slate-50 text-slate-600 border-slate-200',
         ];
         $currentParams = request()->except(['status', 'page']);
     @endphp
-    @foreach($statusCards as $key => $card)
+    @foreach($statusLabels as $key => $label)
+        @continue(($statusCounts[$key] ?? 0) === 0 && !in_array($key, $mainStatuses, true))
         <a href="?{{ http_build_query(array_merge($currentParams, ['status' => $key])) }}"
-           class="p-4 rounded-xl border-2 {{ $card['color'] }} {{ request('status') === $key ? 'ring-2 ring-offset-1 ring-ink-900' : '' }} transition hover:shadow-md">
-            <div class="text-xs font-bold uppercase opacity-70">{{ $card['label'] }}</div>
-            <div class="text-2xl font-black mt-1">{{ $statusCounts[$key] }}</div>
+           class="p-4 rounded-xl border-2 {{ $cardColors[$key] ?? 'bg-slate-50 text-slate-600 border-slate-200' }} {{ request('status') === $key ? 'ring-2 ring-offset-1 ring-ink-900' : '' }} transition hover:shadow-md">
+            <div class="text-xs font-bold uppercase opacity-70">{{ $label }}</div>
+            <div class="text-2xl font-black mt-1">{{ $statusCounts[$key] ?? 0 }}</div>
         </a>
     @endforeach
 </div>
@@ -66,7 +74,7 @@
             <label class="block text-xs font-bold text-ink-900/50 uppercase mb-1">Status</label>
             <select name="status" class="px-3 py-2 border border-ink-900/15 rounded-lg text-sm">
                 <option value="">All statuses</option>
-                @foreach(['new_lead'=>'New Lead','open'=>'Open','contacted'=>'Contacted','connected'=>'Connected','not_connected'=>'Not Connected','follow_up'=>'Follow Up','visit_scheduled'=>'Visit Scheduled','visit_completed'=>'Visit Completed','deal_closed'=>'Deal Closed','lost'=>'Lost','cancelled'=>'Cancelled'] as $val => $label)
+                @foreach($statusLabels as $val => $label)
                     <option value="{{ $val }}" @selected(request('status') === $val)>{{ $label }}</option>
                 @endforeach
             </select>
