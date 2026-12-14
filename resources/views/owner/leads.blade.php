@@ -27,7 +27,29 @@
     <span class="px-3 py-1 rounded-full bg-cream"><strong>Converted:</strong> {{ $pricing['converted']->credit_cost ?? 0 }} credits</span>
 </div>
 
-{{-- Status Summary Cards (clickable) --}}
+{{-- Lead summary: what the owner can act on now (each card opens that list) --}}
+@php
+    $summaryCards = [
+        ['label' => 'Total matched', 'count' => $counts['all'], 'href' => '?tab=all', 'icon' => 'fa-bullseye', 'color' => 'bg-blue-50 text-blue-700 border-blue-200'],
+        ['label' => 'Hot matches', 'count' => $counts['hot'], 'href' => '?tab=hot', 'icon' => 'fa-fire', 'color' => 'bg-orange-50 text-orange-700 border-orange-200'],
+        ['label' => 'You can unlock now', 'count' => $counts['affordable'], 'href' => '?tab=affordable', 'icon' => 'fa-unlock', 'color' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+        ['label' => 'Verified leads', 'count' => $counts['verified'], 'href' => '?tab=verified', 'icon' => 'fa-circle-check', 'color' => 'bg-teal-50 text-teal-700 border-teal-200'],
+        ['label' => 'In your area', 'count' => $counts['area'], 'href' => '?area_only=1', 'icon' => 'fa-location-dot', 'color' => 'bg-purple-50 text-purple-700 border-purple-200'],
+        ['label' => 'Unlocked by you', 'count' => $counts['unlocked'], 'href' => '?tab=unlocked', 'icon' => 'fa-lock-open', 'color' => 'bg-sky-50 text-sky-700 border-sky-200'],
+    ];
+@endphp
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
+    @foreach($summaryCards as $card)
+        <a href="{{ $card['href'] }}" class="p-4 rounded-xl border-2 {{ $card['color'] }} transition hover:shadow-md">
+            <div class="text-xs font-bold uppercase opacity-70"><i class="fa-solid {{ $card['icon'] }} fa-fw"></i> {{ $card['label'] }}</div>
+            <div class="text-2xl font-black mt-1">{{ $card['count'] }}</div>
+        </a>
+    @endforeach
+</div>
+
+{{-- Follow-up pipeline of the leads the owner has unlocked: only once there is something to follow up --}}
+@if(array_sum($statusCounts) > 0)
+<div class="text-xs font-bold text-ink-900/50 uppercase mb-2">Your unlocked leads by status</div>
 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
     @php
         // a card for every status that has leads, plus the six main ones even when they are at zero
@@ -56,6 +78,7 @@
         </a>
     @endforeach
 </div>
+@endif
 
 {{-- Filter Panel — pick everything, then hit Filter once. Nothing
      auto-submits, so you can set 3-4 filters together without the page

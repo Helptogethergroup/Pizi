@@ -33,6 +33,9 @@ class LeadController extends Controller
         // NEW: "Only my area" quick toggle — leads whose locality/city
         // already matches one of the owner's own properties (same signal
         // the +15/+5 score bonus uses), one click instead of the dropdown.
+        // counted before the toggle narrows the list, so the card always shows how many leads are in the owner's area
+        $everyMatched = $allMatched; // the counts on the cards and tabs always cover every matched lead, not only the area-only view
+        $areaCount = $allMatched->where('area_match', true)->count();
         if ($request->boolean('area_only')) {
             $allMatched = $allMatched->where('area_match', true);
         }
@@ -140,16 +143,17 @@ class LeadController extends Controller
 
         // Tab counts (lead-type based, unchanged)
         $counts = [
-            'all' => $allMatched->count(),
-            'hot' => $allMatched->where('match_score', '>=', 70)->count(),
-            'verified' => $allMatched->where('lead_type', 'verified')->count(),
-            'manual' => $allMatched->where('lead_type', 'manual')->count(),
-            'affordable' => $allMatched->filter(fn($l) => $l->affordable && !$l->is_unlocked)->count(),
-            'unlocked' => $allMatched->where('is_unlocked', true)->count(),
+            'all' => $everyMatched->count(),
+            'hot' => $everyMatched->where('match_score', '>=', 70)->count(),
+            'verified' => $everyMatched->where('lead_type', 'verified')->count(),
+            'manual' => $everyMatched->where('lead_type', 'manual')->count(),
+            'affordable' => $everyMatched->filter(fn($l) => $l->affordable && !$l->is_unlocked)->count(),
+            'unlocked' => $everyMatched->where('is_unlocked', true)->count(),
+            'area' => $areaCount,
         ];
 
         // NEW: Status counts — sirf unlocked leads pe (locked lead ka status track karne ka koi matlab nahi)
-        $unlockedLeads = $allMatched->where('is_unlocked', true);
+        $unlockedLeads = $everyMatched->where('is_unlocked', true);
         // One count for every status a lead can have (the same list the status filter and the status change use),
         // so the cards on the page follow the real statuses instead of a fixed six.
         $statusCounts = [];
