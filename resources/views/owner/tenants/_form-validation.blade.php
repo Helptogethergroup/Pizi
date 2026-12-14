@@ -62,7 +62,7 @@
 
     const labels = { property_id: 'PG', name: 'Name', phone: 'Phone', monthly_rent: 'Monthly rent', move_in_date: 'Move-in date',
         security_deposit: 'Security deposit', security_deposit_paid: 'Deposit paid', advance_rent_amount: 'Advance amount',
-        advance_rent_collected: 'Advance paid', email: 'Email', dob: 'Date of birth', pincode: 'Pincode', emergency_phone: 'Emergency phone',
+        advance_rent_collected: 'Advance paid', notice_days: 'Notice days', email: 'Email', dob: 'Date of birth', pincode: 'Pincode', emergency_phone: 'Emergency phone',
         police_document: 'Police document', tenant_photo: 'Photo', tenant_signature: 'Tenant signature', owner_signature: 'Owner signature' };
 
     function showProblems(list, extraNote) {
@@ -111,6 +111,11 @@
         if (document.querySelector('.advance-mode:checked')?.value === 'with' && visible($('advance_rent_amount'))) {
             if (!(num('advance_rent_amount') > 0)) bad('advance_rent_amount', 'Enter the advance rent amount, or choose "Without advance".');
             else if (num('advance_rent_collected') > num('advance_rent_amount')) bad('advance_rent_collected', 'Paid amount cannot be more than the advance.');
+        }
+
+        if (document.querySelector('.notice-mode:checked')?.value === 'with' && val('notice_unit') === 'days' && visible($('notice_days'))) {
+            const d = num('notice_days');
+            if (!(d >= 1 && d <= 365) || !Number.isInteger(d)) bad('notice_days', 'Enter the notice in whole days (1 to 365), or pick months.');
         }
 
         if (val('email') && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('email'))) bad('email', 'Enter a valid email like name@example.com.');

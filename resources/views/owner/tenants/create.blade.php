@@ -147,6 +147,45 @@
             </select>
         </div>
     </div>
+    <div class="bg-white p-6 rounded-2xl border border-ink-100" id="noticeBox">
+        <h2 class="font-display font-bold text-lg mb-1"><i class="fa-solid fa-bell fa-fw"></i> Notice Period <span class="text-xs font-semibold text-ink-900/40 normal-case">(optional)</span></h2>
+        <p class="text-xs text-ink-900/50 mb-4"><b>Notice period</b> is how long before leaving the tenant must tell you.</p>
+        <div class="flex flex-wrap items-center gap-3">
+            <label class="flex items-center gap-2 px-4 py-3 rounded-xl border border-ink-200 cursor-pointer">
+                <input type="radio" name="notice_mode" value="without" class="notice-mode"> <span class="font-semibold text-sm">Without notice period</span>
+            </label>
+            <label class="flex items-center gap-2 px-4 py-3 rounded-xl border border-ink-200 cursor-pointer">
+                <input type="radio" name="notice_mode" value="with" checked class="notice-mode"> <span class="font-semibold text-sm">With notice period</span>
+            </label>
+        </div>
+        <p id="noticeWithLine" class="mt-3 text-sm text-ink-900/70"><i class="fa-solid fa-circle-info fa-fw"></i> The tenant must give this much notice before leaving the PG.</p>
+        <p id="noticeWithoutLine" class="hidden mt-3 text-sm text-ink-900/70"><i class="fa-solid fa-circle-info fa-fw"></i> The tenant can leave without giving any notice.</p>
+        <div id="noticeFields" class="mt-3 flex flex-wrap items-end gap-4">
+            <div>
+                <label class="text-xs font-bold uppercase text-ink-900/60">Notice</label>
+                <select name="notice_unit" id="noticeUnit" class="block mt-1 px-4 py-3 rounded-xl border border-ink-200">
+                    <option value="months">In months</option>
+                    <option value="days">In days (type it)</option>
+                </select>
+            </div>
+            <div id="noticeMonthsWrap">
+                <label class="text-xs font-bold uppercase text-ink-900/60">Months</label>
+                <select name="notice_months" id="noticeMonths" class="block mt-1 px-4 py-3 rounded-xl border border-ink-200">
+                    @for($m = 1; $m <= 11; $m++)
+                        <option value="{{ $m }}">{{ $m }} {{ $m === 1 ? 'month' : 'months' }}</option>
+                    @endfor
+                </select>
+            </div>
+            <div id="noticeDaysWrap" class="hidden">
+                <label class="text-xs font-bold uppercase text-ink-900/60">Days</label>
+                <input name="notice_days" id="noticeDays" type="number" min="1" max="365" placeholder="15" class="block mt-1 w-32 px-4 py-3 rounded-xl border border-ink-200">
+            </div>
+        </div>
+        <div class="mt-4">
+            <label class="text-xs font-bold uppercase text-ink-900/60">Remark <span class="normal-case font-semibold text-ink-900/40">(optional)</span></label>
+            <textarea name="notice_remark" rows="2" maxlength="500" placeholder="e.g. Owner has agreed the notice can be 15 days" class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-200"></textarea>
+        </div>
+    </div>
     <div class="bg-white p-6 rounded-2xl border-2 border-emerald-200 relative overflow-hidden">
         <h2 class="font-display font-bold text-lg mb-1"><i class="fa-solid fa-id-badge fa-fw"></i> Aadhaar Verification (Instant KYC)</h2>
         <p class="text-xs text-ink-900/50 mb-4">Through DigiLocker: press Start, the tenant opens the link on their own phone and taps Allow. Name, date of birth, gender and address fill in below by themselves. No document upload needed.</p>
@@ -498,6 +537,24 @@
             sel.classList.toggle('hidden', !on);
             sel.disabled = !on;
         }));
+    })();
+
+    // Notice period: the choice (months or typed days) shows only for 'With notice period'
+    (function () {
+        const unit = document.getElementById('noticeUnit');
+        const fields = document.getElementById('noticeFields');
+        function sync() {
+            const on = document.querySelector('.notice-mode:checked').value === 'with';
+            fields.classList.toggle('hidden', !on);
+            document.getElementById('noticeWithLine').classList.toggle('hidden', !on);
+            document.getElementById('noticeWithoutLine').classList.toggle('hidden', on);
+            const days = unit.value === 'days';
+            document.getElementById('noticeMonthsWrap').classList.toggle('hidden', days);
+            document.getElementById('noticeDaysWrap').classList.toggle('hidden', !days);
+        }
+        document.querySelectorAll('.notice-mode').forEach(r => r.addEventListener('change', sync));
+        unit.addEventListener('change', sync);
+        sync();
     })();
 
     // Signatures: drawn with a finger, stylus or mouse on a canvas; sent as a PNG (empty pad = nothing sent)

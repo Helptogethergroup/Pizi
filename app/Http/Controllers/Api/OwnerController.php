@@ -2018,6 +2018,9 @@ class OwnerController extends Controller
             'advance_rent_collected'  => 'nullable|numeric|min:0',
             'advance_mode'            => 'nullable|in:with,without',
             'lock_in_mode'            => 'nullable|in:with,without',
+            'notice_mode'             => 'nullable|in:with,without',
+            'notice_period_days'      => 'nullable|integer|min:1|max:365',
+            'notice_remark'           => 'nullable|string|max:500',
             'lock_in_months'          => 'nullable|integer|min:1|max:11',
             'move_in_date'            => 'nullable|date',
             'notes'                   => 'nullable|string',
@@ -2110,6 +2113,10 @@ class OwnerController extends Controller
         // Lock-in period in months (1 to 11); none when 'without lock-in' (or nothing) was sent
         $fields['lock_in_months'] = $request->input('lock_in_mode') === 'with'
             ? max(1, min(11, (int) $request->input('lock_in_months', 0))) : null;
+
+        // Notice period in days (1 to 365); none when 'without notice period' (or nothing) was sent
+        $fields['notice_period_days'] = $request->input('notice_mode') === 'with' ? (int) $request->input('notice_period_days', 0) ?: null : null;
+        $fields['notice_remark'] = filled($request->input('notice_remark')) ? trim($request->input('notice_remark')) : null;
 
         // KYC: approved at once when Aadhaar was verified, or the owner says they checked the
         // documents themselves (walk-in) - the same two ways the website form has.

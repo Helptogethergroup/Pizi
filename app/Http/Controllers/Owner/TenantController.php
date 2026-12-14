@@ -310,7 +310,19 @@ class TenantController extends Controller
                 // lock-in: only when 'with lock-in' was chosen, 1 to 11 months
                 $data['lock_in_months'] = ($data['lock_in_mode'] ?? null) === 'with' ? max(1, min(11, (int) ($data['lock_in_months'] ?? 0))) : null;
 
+                // notice period: none for 'without'; otherwise months (1 to 11, 30 days each) or a number of days typed by hand
+                if (($data['notice_mode'] ?? null) === 'with') {
+                    $noticeDays = ($data['notice_unit'] ?? 'months') === 'days'
+                        ? (int) ($data['notice_days'] ?? 0)
+                        : max(1, min(11, (int) ($data['notice_months'] ?? 1))) * 30;
+                    $data['notice_period_days'] = $noticeDays > 0 ? min(365, $noticeDays) : null;
+                } else {
+                    $data['notice_period_days'] = null;
+                }
+                $data['notice_remark'] = filled($data['notice_remark'] ?? null) ? trim($data['notice_remark']) : null;
+
                 unset(
+                    $data['notice_mode'], $data['notice_unit'], $data['notice_months'], $data['notice_days'],
                     $data['lock_in_mode'], $data['bed_id'], $data['security_deposit_status'], $data['deposit_mode'], $data['advance_rent_months'],
                     $data['advance_mode'], $data['advance_rent_collected'],
                     $data['advance_rent_amount'], $data['aadhaar_verified'], $data['aadhaar_photo_base64'],
@@ -698,6 +710,11 @@ class TenantController extends Controller
             'advance_rent_collected' => 'nullable|numeric|min:0',
             'advance_mode' => 'nullable|in:with,without',
             'lock_in_mode' => 'nullable|in:with,without',
+            'notice_mode' => 'nullable|in:with,without',
+            'notice_unit' => 'nullable|in:months,days',
+            'notice_months' => 'nullable|integer|min:1|max:11',
+            'notice_days' => 'nullable|integer|min:1|max:365',
+            'notice_remark' => 'nullable|string|max:500',
             'lock_in_months' => 'nullable|integer|min:1|max:11',
             'move_in_date' => 'nullable|date',
             'notes' => 'nullable|string',

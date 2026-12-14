@@ -14,7 +14,7 @@ class Tenant extends Model
         'address_line', 'city', 'state', 'pincode',
         'emergency_name', 'emergency_phone', 'emergency_relation',
         'room_number', 'bed_number',
-        'monthly_rent', 'security_deposit', 'security_deposit_paid', 'lock_in_months',
+        'monthly_rent', 'security_deposit', 'security_deposit_paid', 'lock_in_months', 'notice_period_days', 'notice_remark',
         'move_in_date', 'move_out_date',
         'kyc_status', 'kyc_remarks', 'kyc_reminder_sent_at', 'onboarding_source',
         'aadhaar_number_masked', 'aadhaar_name', 'aadhaar_verified_at',
@@ -50,6 +50,22 @@ class Tenant extends Model
         $end = $this->lockInEndsOn();
 
         return $end !== null && ($on ?? now())->startOfDay()->lt($end->startOfDay()) && (float) $this->security_deposit > 0;
+    }
+
+    /** The notice period in words ("1 month", "15 days"), or null when there is none. */
+    public function noticePeriodLabel(): ?string
+    {
+        $d = (int) $this->notice_period_days;
+        if ($d <= 0) {
+            return null;
+        }
+        if ($d % 30 === 0 && $d <= 330) {
+            $m = intdiv($d, 30);
+
+            return $m . ($m === 1 ? ' month' : ' months');
+        }
+
+        return $d . ($d === 1 ? ' day' : ' days');
     }
 
     public function property(): BelongsTo

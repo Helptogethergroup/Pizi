@@ -90,6 +90,10 @@
                     <div class="flex justify-between gap-4"><dt class="text-ink-900/60">Security deposit</dt><dd class="font-semibold text-right">None (without security)</dd></div>
                 @endif
                 <div class="flex justify-between gap-4"><dt class="text-ink-900/60">Lock-in period</dt><dd class="font-semibold text-right">{{ $tenant->lock_in_months ? $tenant->lock_in_months.' '.($tenant->lock_in_months === 1 ? 'month' : 'months').($tenant->lockInEndsOn() ? ' (till '.$tenant->lockInEndsOn()->format('d M Y').')' : '') : 'None' }}</dd></div>
+                <div class="flex justify-between gap-4"><dt class="text-ink-900/60">Notice period</dt><dd class="font-semibold text-right">{{ $tenant->noticePeriodLabel() ?? 'None' }}</dd></div>
+                @if(!empty($forOwner) && filled($tenant->notice_remark))
+                    <div class="text-xs text-ink-900/60 text-right">{{ $tenant->notice_remark }}</div>
+                @endif
                 <div class="flex justify-between gap-4"><dt class="text-ink-900/60">Move-in date</dt><dd class="font-semibold text-right">{!! $show($date($tenant->move_in_date)) !!}</dd></div>
                 <div class="flex justify-between gap-4"><dt class="text-ink-900/60">Status</dt><dd class="font-semibold text-right">{!! $show(ucfirst(str_replace('_', ' ', (string) $tenant->status))) !!}</dd></div>
                 @if(!empty($forOwner) && filled($tenant->notes))
