@@ -258,40 +258,60 @@
     </div>
 
     <div class="bg-white p-6 rounded-2xl border border-ink-100" id="photoBox">
-        <h2 class="font-display font-bold text-lg mb-1"><i class="fa-solid fa-camera fa-fw"></i> Tenant Photo</h2>
-        <p class="text-xs text-ink-900/50 mb-4">Take a live photo with the camera, or upload one (JPG, PNG or WEBP, up to 10 MB).</p>
-        <div class="flex flex-wrap gap-3">
-            <label class="flex items-center gap-2 px-4 py-3 rounded-xl border border-ink-200 cursor-pointer">
-                <input type="radio" name="photo_mode" value="live" class="w-4 h-4 photo-mode" checked>
-                <span class="font-bold text-sm">Live photo (camera)</span>
-            </label>
-            <label class="flex items-center gap-2 px-4 py-3 rounded-xl border border-ink-200 cursor-pointer">
-                <input type="radio" name="photo_mode" value="upload" class="w-4 h-4 photo-mode">
-                <span class="font-bold text-sm">Upload manually</span>
-            </label>
+        <style>
+            @keyframes pzPop { 0% { transform: scale(.4); opacity: 0 } 60% { transform: scale(1.08); opacity: 1 } 100% { transform: scale(1); opacity: 1 } }
+            @keyframes pzRing { to { stroke-dashoffset: 0 } }
+            @keyframes pzTick { to { stroke-dashoffset: 0 } }
+            @keyframes pzFade { 0%, 70% { opacity: 1 } 100% { opacity: 0 } }
+            .pz-done { animation: pzPop .45s ease-out both, pzFade 2.2s ease-in .3s forwards; }
+            .pz-done .pz-ring { stroke-dasharray: 189; stroke-dashoffset: 189; animation: pzRing .6s ease-out .1s forwards; }
+            .pz-done .pz-tick { stroke-dasharray: 40; stroke-dashoffset: 40; animation: pzTick .35s ease-out .6s forwards; }
+            @media (prefers-reduced-motion: reduce) { .pz-done, .pz-done .pz-ring, .pz-done .pz-tick { animation-duration: .01s; animation-delay: 0s } }
+        </style>
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+            <div>
+                <h2 class="font-display font-bold text-lg"><i class="fa-solid fa-camera fa-fw"></i> Tenant Photo <span class="text-xs font-semibold text-ink-900/40 normal-case">(optional)</span></h2>
+                <p class="text-xs text-ink-900/50 mt-1">JPG, PNG or WEBP, up to 10 MB.</p>
+            </div>
+            <div class="inline-flex p-1 rounded-xl bg-ink-900/5 text-sm font-bold">
+                <label class="cursor-pointer"><input type="radio" name="photo_mode" value="live" class="sr-only peer photo-mode" checked><span class="block px-4 py-2 rounded-lg text-ink-900/60 peer-checked:bg-ink-900 peer-checked:text-white transition"><i class="fa-solid fa-video fa-fw"></i> Camera</span></label>
+                <label class="cursor-pointer"><input type="radio" name="photo_mode" value="upload" class="sr-only peer photo-mode"><span class="block px-4 py-2 rounded-lg text-ink-900/60 peer-checked:bg-ink-900 peer-checked:text-white transition"><i class="fa-solid fa-upload fa-fw"></i> Upload</span></label>
+            </div>
         </div>
 
         {{-- the one file that is sent with the form, whichever way the photo was taken --}}
         <input type="file" name="tenant_photo" id="tenantPhotoInput" accept="image/jpeg,image/png,image/webp" class="hidden">
 
-        <div id="photoLive" class="mt-4">
-            <div class="relative w-full max-w-sm aspect-[4/3] bg-ink-950 rounded-2xl overflow-hidden">
-                <video id="photoVideo" class="w-full h-full object-cover hidden" autoplay playsinline muted></video>
-                <img id="photoShot" alt="Captured photo" class="w-full h-full object-cover hidden">
-                <div id="photoIdle" class="absolute inset-0 flex items-center justify-center text-cream/70 text-sm px-6 text-center">Camera is off</div>
+        <div class="flex flex-wrap items-center gap-6">
+            <div id="photoFrame" class="relative w-48 h-48 sm:w-56 sm:h-56 rounded-2xl overflow-hidden bg-ink-950 ring-2 ring-ink-900/10 shrink-0">
+                <video id="photoVideo" class="w-full h-full object-cover hidden -scale-x-100" autoplay playsinline muted></video>
+                <img id="photoShot" alt="Tenant photo" class="w-full h-full object-cover hidden">
+                <div id="photoIdle" class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-cream/60 text-sm px-4 text-center">
+                    <i class="fa-solid fa-user text-4xl"></i><span id="photoIdleText">No photo yet</span>
+                </div>
+                <div id="photoDone" class="hidden absolute inset-0 items-center justify-center bg-white/75 backdrop-blur-sm">
+                    <svg viewBox="0 0 72 72" class="w-20 h-20" aria-hidden="true">
+                        <circle class="pz-ring" cx="36" cy="36" r="30" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round" transform="rotate(-90 36 36)"/>
+                        <path class="pz-tick" d="M22 37 L32 47 L51 26" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <span id="photoBadge" class="hidden absolute bottom-2 right-2 w-8 h-8 rounded-full bg-emerald-500 text-white items-center justify-center shadow"><i class="fa-solid fa-check"></i></span>
             </div>
-            <div class="mt-3 flex flex-wrap gap-2">
-                <button type="button" id="photoOpenBtn" class="px-5 py-2.5 bg-ink-900 text-white rounded-xl text-sm font-bold">Open camera</button>
-                <button type="button" id="photoSnapBtn" class="hidden px-5 py-2.5 bg-coral-500 hover:bg-coral-600 text-white rounded-xl text-sm font-bold">Take photo</button>
-                <button type="button" id="photoRetakeBtn" class="hidden px-5 py-2.5 border border-ink-200 rounded-xl text-sm font-bold">Retake</button>
-            </div>
-        </div>
 
-        <div id="photoUpload" class="hidden mt-4">
-            <input type="file" id="photoManualInput" accept="image/jpeg,image/png,image/webp" class="w-full text-sm">
-            <img id="photoManualPreview" alt="Selected photo" class="hidden mt-3 w-40 h-40 object-cover rounded-2xl border border-ink-200">
+            <div class="min-w-[14rem] space-y-3">
+                <div id="photoLive" class="flex flex-wrap gap-2">
+                    <button type="button" id="photoOpenBtn" class="px-5 py-2.5 bg-ink-900 text-white rounded-xl text-sm font-bold"><i class="fa-solid fa-camera fa-fw"></i> Open camera</button>
+                    <button type="button" id="photoSnapBtn" class="hidden px-5 py-2.5 bg-coral-500 hover:bg-coral-600 text-white rounded-xl text-sm font-bold"><i class="fa-solid fa-circle-dot fa-fw"></i> Take photo</button>
+                    <button type="button" id="photoRetakeBtn" class="hidden px-5 py-2.5 border border-ink-200 rounded-xl text-sm font-bold"><i class="fa-solid fa-rotate-left fa-fw"></i> Retake</button>
+                </div>
+                <div id="photoUpload" class="hidden">
+                    <label class="inline-flex items-center gap-2 px-5 py-2.5 bg-ink-900 text-white rounded-xl text-sm font-bold cursor-pointer"><i class="fa-solid fa-folder-open fa-fw"></i> <span id="photoChooseText">Choose photo</span>
+                        <input type="file" id="photoManualInput" accept="image/jpeg,image/png,image/webp" class="hidden">
+                    </label>
+                </div>
+                <p id="photoMsg" class="text-sm min-h-[1.25rem]" role="status" aria-live="polite"></p>
+            </div>
         </div>
-        <p id="photoMsg" class="text-xs mt-3 h-4"></p>
     </div>
 
     <div class="bg-white p-6 rounded-2xl border border-ink-100" id="policeBox">
@@ -533,7 +553,7 @@
     })();
 
     // Tenant photo: a live camera shot, or a file picked by hand (max 10 MB). Either way it ends up in the one hidden
-    // file input that is sent with the form.
+    // file input that is sent with the form, and the green tick plays when the photo is in.
     (function () {
         const MAX = 10 * 1024 * 1024;
         const out = document.getElementById('tenantPhotoInput');
@@ -542,15 +562,21 @@
         const video = document.getElementById('photoVideo');
         const shot = document.getElementById('photoShot');
         const idle = document.getElementById('photoIdle');
+        const idleText = document.getElementById('photoIdleText');
+        const done = document.getElementById('photoDone');
+        const badge = document.getElementById('photoBadge');
         const openBtn = document.getElementById('photoOpenBtn');
         const snapBtn = document.getElementById('photoSnapBtn');
         const retakeBtn = document.getElementById('photoRetakeBtn');
         const manual = document.getElementById('photoManualInput');
-        const manualPreview = document.getElementById('photoManualPreview');
+        const chooseText = document.getElementById('photoChooseText');
         const msg = document.getElementById('photoMsg');
-        let stream = null;
+        let stream = null, doneTimer = null;
 
-        function say(text, bad) { msg.textContent = text || ''; msg.className = 'text-xs mt-3 h-4 font-semibold ' + (bad ? 'text-rose-600' : 'text-emerald-700'); }
+        function say(text, bad) {
+            msg.textContent = text || '';
+            msg.className = 'text-sm min-h-[1.25rem] font-semibold ' + (bad ? 'text-rose-600' : 'text-emerald-700');
+        }
         function setFile(file) {
             const dt = new DataTransfer();
             if (file) dt.items.add(file);
@@ -560,10 +586,30 @@
             if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
             video.classList.add('hidden');
         }
-        function resetLive() {
-            stopCamera();
+        // the animated green circle and tick over the photo, then a small tick badge stays on it
+        function playDone() {
+            clearTimeout(doneTimer);
+            done.classList.remove('hidden'); done.classList.add('flex');
+            done.classList.remove('pz-done'); void done.offsetWidth; done.classList.add('pz-done');
+            badge.classList.remove('hidden'); badge.classList.add('flex');
+            doneTimer = setTimeout(() => { done.classList.add('hidden'); done.classList.remove('flex', 'pz-done'); }, 2600);
+        }
+        function clearDone() {
+            clearTimeout(doneTimer);
+            done.classList.add('hidden'); done.classList.remove('flex', 'pz-done');
+            badge.classList.add('hidden'); badge.classList.remove('flex');
+        }
+        function showPhoto(src) {
+            shot.src = src; shot.classList.remove('hidden'); idle.classList.add('hidden');
+            playDone();
+        }
+        function clearPhoto(text) {
+            setFile(null); clearDone();
             shot.classList.add('hidden'); shot.removeAttribute('src');
-            idle.classList.remove('hidden'); idle.textContent = 'Camera is off';
+            idle.classList.remove('hidden'); idleText.textContent = text || 'No photo yet';
+        }
+        function resetLive() {
+            stopCamera(); clearPhoto('Camera is off');
             openBtn.classList.remove('hidden'); snapBtn.classList.add('hidden'); retakeBtn.classList.add('hidden');
         }
 
@@ -571,18 +617,18 @@
             const isLive = document.querySelector('.photo-mode:checked').value === 'live';
             live.classList.toggle('hidden', !isLive);
             upload.classList.toggle('hidden', isLive);
-            setFile(null); say('');
-            resetLive(); manual.value = ''; manualPreview.classList.add('hidden');
+            say(''); resetLive(); manual.value = ''; chooseText.textContent = 'Choose photo';
+            if (!isLive) idleText.textContent = 'No photo yet';
         }));
 
         openBtn.addEventListener('click', async function () {
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                say('This browser cannot open the camera here. Choose "Upload manually" instead.', true); return;
+                say('This browser cannot open the camera here. Use Upload instead.', true); return;
             }
             try {
                 stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
             } catch (e) {
-                say('Camera is blocked or not found. Allow the camera for this site, or choose "Upload manually".', true); return;
+                say('Camera is blocked or not found. Allow the camera for this site, or use Upload.', true); return;
             }
             video.srcObject = stream;
             video.classList.remove('hidden'); idle.classList.add('hidden');
@@ -598,28 +644,27 @@
             canvas.toBlob(function (blob) {
                 if (!blob) { say('Could not take the photo. Try again.', true); return; }
                 setFile(new File([blob], 'tenant-live-photo.jpg', { type: 'image/jpeg' }));
-                shot.src = URL.createObjectURL(blob);
-                shot.classList.remove('hidden');
                 stopCamera();
+                showPhoto(URL.createObjectURL(blob));
                 snapBtn.classList.add('hidden'); retakeBtn.classList.remove('hidden');
-                say('Photo taken ✓');
+                say('Photo added');
             }, 'image/jpeg', 0.9);
         });
 
         retakeBtn.addEventListener('click', function () {
-            setFile(null); shot.classList.add('hidden'); shot.removeAttribute('src');
-            retakeBtn.classList.add('hidden'); say('');
+            clearPhoto('Camera is off'); retakeBtn.classList.add('hidden'); say('');
             openBtn.click();
         });
 
         manual.addEventListener('change', function () {
             const f = manual.files[0];
-            if (!f) { setFile(null); manualPreview.classList.add('hidden'); say(''); return; }
-            if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { manual.value = ''; setFile(null); manualPreview.classList.add('hidden'); say('Please choose a JPG, PNG or WEBP photo.', true); return; }
-            if (f.size > MAX) { manual.value = ''; setFile(null); manualPreview.classList.add('hidden'); say('This photo is ' + (f.size / 1048576).toFixed(1) + ' MB. The limit is 10 MB.', true); return; }
+            if (!f) { clearPhoto(); chooseText.textContent = 'Choose photo'; say(''); return; }
+            if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { manual.value = ''; clearPhoto(); chooseText.textContent = 'Choose photo'; say('Please choose a JPG, PNG or WEBP photo.', true); return; }
+            if (f.size > MAX) { manual.value = ''; clearPhoto(); chooseText.textContent = 'Choose photo'; say('This photo is ' + (f.size / 1048576).toFixed(1) + ' MB. The limit is 10 MB.', true); return; }
             setFile(f);
-            manualPreview.src = URL.createObjectURL(f); manualPreview.classList.remove('hidden');
-            say('Photo selected ✓');
+            showPhoto(URL.createObjectURL(f));
+            chooseText.textContent = 'Change photo';
+            say('Photo added');
         });
 
         window.addEventListener('pagehide', stopCamera);
