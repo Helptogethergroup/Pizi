@@ -300,9 +300,9 @@
         <h2 class="font-display font-bold text-lg mb-4"><i class="fa-solid fa-circle-check fa-fw"></i> KYC (Walk-in Verification)</h2>
         <label class="flex items-start gap-3 cursor-pointer">
             <input type="checkbox" name="kyc_verified_now" value="1" id="kycCheckbox" class="mt-1 w-5 h-5">
-            <span class="text-sm text-ink-900/80">
-                Main (owner) ne is tenant ka Aadhaar/PAN abhi khud verify kar liya hai.
-                <span class="block text-ink-900/50 text-xs mt-0.5">KYC status turant "Approved" ho jaayega. Documents baad mein bhi upload kar sakte ho tenant profile page se.</span>
+            <span class="text-base font-semibold text-ink-900">
+                I have verified this tenant's Aadhaar/PAN myself.
+                <span class="block text-ink-900/60 text-sm font-normal mt-0.5">KYC will be marked Approved. You can upload documents later.</span>
             </span>
         </label>
     </div>
