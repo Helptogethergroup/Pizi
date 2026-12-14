@@ -5,7 +5,7 @@
 <div class="mb-6">
     <a href="{{ route('owner.tenants.index') }}" class="text-coral-500 font-bold">← Back to tenants</a>
     <h1 class="font-display font-black text-3xl mt-2">Add New Tenant</h1>
-    <p class="text-ink-900/60 mt-1">Fill basic details. KYC documents can be uploaded next.</p>
+    <p class="text-ink-900/60 mt-1">Fill basic details. KYC documents can be uploaded next. Fields marked <span class="text-rose-500 font-bold">*</span> are required.</p>
 </div>
 
 <form method="POST" action="{{ route('owner.tenants.store') }}" class="space-y-5 max-w-4xl" id="tenantForm" enctype="multipart/form-data">
@@ -15,7 +15,7 @@
         <h2 class="font-display font-bold text-lg mb-4"><i class="fa-solid fa-house fa-fw"></i> Property &amp; Room Assignment</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="md:col-span-3">
-                <label class="text-xs font-bold uppercase text-ink-900/60">Select PG *</label>
+                <label class="text-xs font-bold uppercase text-ink-900/60">Select PG <span class="text-rose-500">*</span></label>
                 <select name="property_id" id="propertySelect" required class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-200">
                     <option value="">— Select property —</option>
                     @foreach($properties as $p)
@@ -54,7 +54,7 @@
             </div>
 
             <div>
-                <label class="text-xs font-bold uppercase text-ink-900/60">Monthly Rent (₹)</label>
+                <label class="text-xs font-bold uppercase text-ink-900/60">Monthly Rent (₹) <span class="text-rose-500">*</span></label>
                 <input name="monthly_rent" id="monthlyRentInput" type="number" min="0" placeholder="8000" class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-200">
             </div>
             <div class="md:col-span-3">
@@ -86,7 +86,7 @@
                 </div>
             </div>
             <div>
-                <label class="text-xs font-bold uppercase text-ink-900/60">Move-in Date</label>
+                <label class="text-xs font-bold uppercase text-ink-900/60">Move-in Date <span class="text-rose-500">*</span></label>
                 <input name="move_in_date" type="date" value="{{ date('Y-m-d') }}" class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-200">
             </div>
 
@@ -182,11 +182,11 @@
         <h2 class="font-display font-bold text-lg mb-4"><i class="fa-solid fa-user fa-fw"></i> Personal Details</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-                <label class="text-xs font-bold uppercase text-ink-900/60">Full Name *</label>
+                <label class="text-xs font-bold uppercase text-ink-900/60">Full Name <span class="text-rose-500">*</span></label>
                 <input name="name" required class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-200">
             </div>
             <div>
-                <label class="text-xs font-bold uppercase text-ink-900/60">Phone Number *</label>
+                <label class="text-xs font-bold uppercase text-ink-900/60">Phone Number <span class="text-rose-500">*</span></label>
                 <input name="phone" required class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-200" placeholder="10-digit mobile — used for tenant's OTP login">
             </div>
             <div>
@@ -828,5 +828,7 @@
         sync();
     })();
 </script>
+
+@include('owner.tenants._form-validation')
 
 @endsection
