@@ -24,6 +24,9 @@
             <input name="bed_number" value="{{ $tenant->bed_number }}" placeholder="Bed" class="px-4 py-3 rounded-xl border border-ink-200">
             <input name="monthly_rent" type="number" value="{{ $tenant->monthly_rent }}" placeholder="Rent" class="px-4 py-3 rounded-xl border border-ink-200">
             <input name="security_deposit" type="number" value="{{ $tenant->security_deposit }}" placeholder="Deposit" class="px-4 py-3 rounded-xl border border-ink-200">
+            <label class="text-xs font-bold uppercase text-ink-900/60">Deposit paid so far (₹)
+                <input name="security_deposit_paid" type="number" min="0" value="{{ $tenant->security_deposit_paid }}" placeholder="Paid so far" class="mt-1 w-full px-4 py-3 rounded-xl border border-ink-200 normal-case font-normal">
+            </label>
             <input name="move_in_date" type="date" value="{{ $tenant->move_in_date?->format('Y-m-d') }}" class="px-4 py-3 rounded-xl border border-ink-200">
         </div>
     </div>

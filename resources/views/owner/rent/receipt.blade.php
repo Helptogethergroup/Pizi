@@ -85,6 +85,16 @@
             </div>
         </div>
 
+        @php $pendingItems = $payment->tenant->pendingItems(); @endphp
+        @if($pendingItems)
+            <div class="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-xl text-sm">
+                <div class="text-xs text-amber-800 uppercase font-bold mb-2">Still pending from the tenant</div>
+                @foreach($pendingItems as $item)
+                    <div class="flex justify-between"><span>{{ $item['label'] }}</span><span class="font-bold">₹{{ number_format($item['amount'], 0) }}</span></div>
+                @endforeach
+            </div>
+        @endif
+
         @if($payment->notes)
             <div class="mt-6 p-3 bg-cream rounded-xl text-sm">
                 <strong>Notes:</strong> {{ $payment->notes }}

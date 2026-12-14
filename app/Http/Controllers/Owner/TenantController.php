@@ -395,6 +395,8 @@ class TenantController extends Controller
 
         // the tenant gets the "download the Pizi app" WhatsApp (after this response, never blocks adding the tenant)
         \App\Services\TenantAppInviteService::queue($tenant->id);
+        // what is still pending of the deposit and the advance rent (nothing is sent when nothing is pending)
+        \App\Services\TenantPendingNoticeService::queue($tenant->id);
 
         // the one-view page: everything entered in the form, laid out as the tenant's record
         return redirect()->route('owner.tenants.overview', $tenant)
@@ -421,6 +423,10 @@ class TenantController extends Controller
     {
         $this->authorize_owner($tenant);
         $data = $this->validateTenant($request);
+        // the paid part of the deposit can never be more than the deposit
+        if (array_key_exists('security_deposit_paid', $data) && $data['security_deposit_paid'] !== null) {
+            $data['security_deposit_paid'] = min((float) $data['security_deposit_paid'], (float) ($data['security_deposit'] ?? $tenant->security_deposit));
+        }
         $tenant->update($data);
         return redirect()->route('owner.tenants.show', $tenant)->with('success', '✓ Tenant updated.');
     }

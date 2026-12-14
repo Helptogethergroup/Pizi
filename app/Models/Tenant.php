@@ -57,6 +57,32 @@ class Tenant extends Model
         return (int) (($done / count($required)) * 100);
     }
     
+    /**
+     * What this tenant has still not paid of the two amounts taken at move-in: the security deposit (the part not yet
+     * paid) and the advance rent (the due amount of the advance bill). Empty when nothing is pending.
+     *
+     * @return array<int, array{label: string, amount: float}>
+     */
+    public function pendingItems(): array
+    {
+        $items = [];
+
+        if ($this->security_deposit_paid !== null) {
+            $left = (float) $this->security_deposit - (float) $this->security_deposit_paid;
+            if ($left > 0) {
+                $items[] = ['label' => 'Security deposit', 'amount' => $left];
+            }
+        }
+
+        $advance = (float) \App\Models\RentBill::where('tenant_id', $this->id)
+            ->where('notes', 'like', 'Advance rent%')->sum('due_amount');
+        if ($advance > 0) {
+            $items[] = ['label' => 'Advance rent', 'amount' => $advance];
+        }
+
+        return $items;
+    }
+
     public function bills()
     {
         return $this->hasMany(RentBill::class)->orderBy('month', 'desc');

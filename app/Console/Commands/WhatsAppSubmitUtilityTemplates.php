@@ -80,6 +80,11 @@ class WhatsAppSubmitUtilityTemplates extends Command
                 'Hi {{1}}, your PG owner has added you as a tenant on Pizi. You can see your rent bills and payments in the Pizi app: https://play.google.com/store/apps/details?id=com.pizi.india',
                 ['Rahul'],
             ],
+            // After an owner adds a tenant: thanks, and the part of the deposit / advance rent still to be paid.
+            'tenant_pending_notice_v1' => [
+                'Hi {{1}}, thank you for being part of Pizi. You have been added as a tenant at {{2}}. These amounts are still pending with your PG owner: {{3}}. Please pay them to your PG owner. If you have already paid, you can ignore this message.',
+                ['Rahul', 'Sunrise PG', 'Security deposit ₹9,000 and advance rent ₹6,000'],
+            ],
             'owner_daily_lead_count_v2' => [
                 'Hi {{1}}, {{2}} new enquiries were received for your properties on {{3}}. Open the Pizi Owner app to see them.',
                 ['Rajesh', '5', '3 Dec 2026'],

@@ -43,6 +43,10 @@ return [
         //   php artisan whatsapp:submit-templates --send --only=tenant_app_invite
         'tenant_app_invite'                => ['name' => env('WHATSAPP_TEMPLATE_TENANT_APP_INVITE', 'tenant_app_invite_v2'), 'lang' => 'en'],
 
+        // Sent once when an owner adds a tenant who still has a security deposit or advance rent to pay. Submit with:
+        //   php artisan whatsapp:submit-utility <waba id> --send  (templates that already exist are just refused again)
+        'tenant_pending_notice'            => ['name' => env('WHATSAPP_TEMPLATE_TENANT_PENDING_NOTICE', 'tenant_pending_notice_v1'), 'lang' => 'en'],
+
         // Document-header template for auto-emailed/WhatsApp'd invoices.
         // Must be submitted+approved in Meta with a DOCUMENT header component.
         'invoice_ready'                    => ['name' => 'invoice_ready_v2', 'lang' => 'en'],
@@ -106,5 +110,6 @@ return [
         'owner_daily_lead_count'          => ['Leads received today', 'Owner', 'promo'],
         'owner_app_install'               => ['Download the owner app', 'Owner without the app', 'promo'],
         'tenant_app_invite'               => ['Download the tenant app', 'New tenant', 'promo'],
+        'tenant_pending_notice'           => ['Pending deposit / advance rent', 'New tenant', 'utility'],
     ],
 ];
