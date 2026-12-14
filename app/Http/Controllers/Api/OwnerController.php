@@ -2312,13 +2312,37 @@ class OwnerController extends Controller
     public function tenantDocumentStore(Request $request, $id)
     {
         $request->validate([
-            'document_type' => 'required|in:aadhaar_front,aadhaar_back,pan,employment_id,student_id,address_proof,photo,police_verification,other',
-            // the police verification paper may be a big scan: up to 30 MB; every other document stays at 5 MB
-            'file' => 'required|file|mimes:jpg,jpeg,png,pdf|max:' . ($request->input('document_type') === 'police_verification' ? 30720 : 5120),
+            'document_type' => 'required|in:aadhaar_front,aadhaar_back,pan,employment_id,student_id,address_proof,photo,police_verification,tenant_signature,owner_signature,other',
+            // the police verification paper may be a big scan: up to 30 MB; the tenant's photo up to 10 MB (a picture only);
+            // a hand-drawn signature is a small PNG; every other document stays at 5 MB
+            'file' => match ($request->input('document_type')) {
+                'police_verification' => 'required|file|mimes:jpg,jpeg,png,pdf|max:30720',
+                'photo' => 'required|image|mimes:jpg,jpeg,png,webp|max:10240',
+                'tenant_signature', 'owner_signature' => 'required|image|mimes:png|max:1024',
+                default => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
+            },
             'document_number' => 'nullable|string|max:50',
         ]);
         $tenant = $this->ownedTenant($request, $id);
         if (!$tenant) return $this->notFound();
+
+        // the two signatures are not KYC papers: one of each, a new one replaces the old, and they never change the KYC status
+        if (in_array($request->document_type, ['tenant_signature', 'owner_signature'], true)) {
+            foreach (DB::table('tenant_documents')->where('tenant_id', $id)->where('document_type', $request->document_type)->get() as $old) {
+                try {
+                    \Storage::disk('public')->delete($old->file_path);
+                } catch (\Throwable $e) {
+                }
+                DB::table('tenant_documents')->where('id', $old->id)->delete();
+            }
+            DB::table('tenant_documents')->insert([
+                'tenant_id' => $id, 'document_type' => $request->document_type,
+                'file_path' => $request->file('file')->store('tenants/' . $id, 'public'),
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+
+            return $this->ok(['message' => 'Saved', 'kyc_status' => $tenant->kyc_status]);
+        }
 
         // the police document replaces the earlier one and marks the police verification done (it is not a KYC document)
         if ($request->document_type === 'police_verification') {
