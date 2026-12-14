@@ -97,19 +97,35 @@
                     Do not enter the security deposit here.
                 </p>
             </div>
-            <div>
-                <label class="text-xs font-bold uppercase text-ink-900/60">Advance Rent (Months)</label>
-                <select name="advance_rent_months" id="advanceMonthsSelect" class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-200">
-                    <option value="0">None</option>
-                    <option value="1">1 Month</option>
-                    <option value="2">2 Months</option>
-                    <option value="3">3 Months</option>
-                </select>
+            <div class="md:col-span-3 flex flex-wrap gap-3">
+                <label class="flex items-center gap-2 px-4 py-3 rounded-xl border border-ink-200 cursor-pointer">
+                    <input type="radio" name="advance_mode" value="without" checked class="advance-mode"> <span class="font-semibold text-sm">Without advance</span>
+                </label>
+                <label class="flex items-center gap-2 px-4 py-3 rounded-xl border border-ink-200 cursor-pointer">
+                    <input type="radio" name="advance_mode" value="with" class="advance-mode"> <span class="font-semibold text-sm">With advance rent</span>
+                </label>
             </div>
-            <div class="md:col-span-2">
-                <label class="text-xs font-bold uppercase text-ink-900/60">Advance Amount Collected (₹)</label>
-                <input name="advance_rent_amount" id="advanceAmountInput" type="number" min="0" placeholder="0" class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-200">
-                <p class="text-xs text-ink-900/40 mt-1">Auto-calculated from monthly rent × months selected — edit if different.</p>
+            <div id="advanceFields" class="hidden md:col-span-3 grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="text-xs font-bold uppercase text-ink-900/60">Advance Rent (Months)</label>
+                    <select name="advance_rent_months" id="advanceMonthsSelect" class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-200">
+                        <option value="1">1 Month</option>
+                        <option value="2">2 Months</option>
+                        <option value="3">3 Months</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-xs font-bold uppercase text-ink-900/60">Advance Amount (₹)</label>
+                    <input name="advance_rent_amount" id="advanceAmountInput" type="number" min="0" placeholder="16000" class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-200">
+                    <p class="text-xs text-ink-900/40 mt-1">Monthly rent × months. Edit if different.</p>
+                </div>
+                <div>
+                    <label class="text-xs font-bold uppercase text-ink-900/60">Paid by Tenant So Far (₹)</label>
+                    <input name="advance_rent_collected" id="advanceCollectedInput" type="number" min="0" placeholder="10000" class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-200">
+                </div>
+                <div class="flex items-center">
+                    <p id="advancePending" class="text-sm font-bold px-2 py-3 text-ink-900/50">Pending: ₹0</p>
+                </div>
             </div>
         </div>
     </div>
@@ -345,16 +361,42 @@
     const advanceMonthsSelect = document.getElementById('advanceMonthsSelect');
     const advanceAmountInput = document.getElementById('advanceAmountInput');
 
+    const advanceFields = document.getElementById('advanceFields');
+    const advanceCollectedInput = document.getElementById('advanceCollectedInput');
+    const advancePending = document.getElementById('advancePending');
+
+    function showAdvancePending() {
+        const total = parseFloat(advanceAmountInput.value) || 0;
+        const got = parseFloat(advanceCollectedInput.value) || 0;
+        const left = Math.max(0, total - got);
+        advancePending.textContent = got > total
+            ? 'Paid is more than the advance'
+            : (total > 0 && left === 0 ? 'Fully paid ✓' : 'Pending: ₹' + left.toLocaleString('en-IN'));
+        advancePending.className = 'text-sm font-bold px-2 py-3 ' + (got > total || left > 0 ? 'text-rose-600' : (total > 0 ? 'text-emerald-700' : 'text-ink-900/50'));
+    }
+
     function recalcAdvance() {
         const months = parseInt(advanceMonthsSelect.value) || 0;
         const rent = parseFloat(monthlyRentInput.value) || 0;
         if (months > 0 && rent > 0) {
             advanceAmountInput.value = months * rent;
         }
+        showAdvancePending();
     }
 
+    function toggleAdvance() {
+        const without = document.querySelector('.advance-mode:checked').value === 'without';
+        advanceFields.classList.toggle('hidden', without);
+        if (without) { advanceAmountInput.value = ''; advanceCollectedInput.value = ''; }
+        else { recalcAdvance(); }
+    }
+
+    document.querySelectorAll('.advance-mode').forEach(r => r.addEventListener('change', toggleAdvance));
     advanceMonthsSelect.addEventListener('change', recalcAdvance);
-    monthlyRentInput.addEventListener('input', recalcAdvance);
+    monthlyRentInput.addEventListener('input', () => { if (document.querySelector('.advance-mode:checked').value === 'with') recalcAdvance(); });
+    advanceAmountInput.addEventListener('input', showAdvancePending);
+    advanceCollectedInput.addEventListener('input', showAdvancePending);
+    toggleAdvance();
 
     // Security deposit: amount, what the tenant has paid, and what is still pending; hidden for "without security"
     (function () {

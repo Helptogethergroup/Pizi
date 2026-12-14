@@ -299,12 +299,16 @@ class TenantController extends Controller
                     ($data['deposit_mode'] ?? null) === 'without' ? 'without' : 'with',
                     $data['security_deposit'] ?? null, $data['security_deposit_paid'] ?? null, $data['security_deposit_status'] ?? null
                 );
-                $advanceRentMonths = $data['advance_rent_months'] ?? 0;
-                $advanceRentAmount = $data['advance_rent_amount'] ?? 0;
+                // advance rent: the amount due, and how much of it the tenant has paid (the rest stays pending)
+                [$advanceRentMonths, $advanceRentAmount, $advanceRentCollected] = \App\Support\AdvanceRent::resolve(
+                    $data['advance_mode'] ?? null, $data['advance_rent_months'] ?? 0,
+                    $data['advance_rent_amount'] ?? 0, $data['advance_rent_collected'] ?? null
+                );
                 $aadhaarPhotoBase64 = $data['aadhaar_photo_base64'] ?? null;
 
                 unset(
                     $data['bed_id'], $data['security_deposit_status'], $data['deposit_mode'], $data['advance_rent_months'],
+                    $data['advance_mode'], $data['advance_rent_collected'],
                     $data['advance_rent_amount'], $data['aadhaar_verified'], $data['aadhaar_photo_base64'],
                     $data['police_verification'], $data['police_document']
                 );
@@ -361,24 +365,26 @@ class TenantController extends Controller
                         'month'         => now()->format('Y-m'),
                         'rent_amount'   => $advanceRentAmount,
                         'total_amount'  => $advanceRentAmount,
-                        'paid_amount'   => $advanceRentAmount,
-                        'due_amount'    => 0,
+                        'paid_amount'   => $advanceRentCollected,
+                        'due_amount'    => $advanceRentAmount - $advanceRentCollected,
                         'due_date'      => now(),
-                        'status'        => 'paid',
-                        'notes'         => 'Advance rent (' . $advanceRentMonths . ' month(s)) collected at onboarding.',
+                        'status'        => \App\Support\AdvanceRent::status($advanceRentAmount, $advanceRentCollected),
+                        'notes'         => 'Advance rent (' . $advanceRentMonths . ' month(s)) at onboarding.',
                     ]);
 
-                    \App\Models\RentPayment::create([
-                        'rent_bill_id'    => $advBill->id,
-                        'tenant_id'       => $tenant->id,
-                        'owner_id'        => $tenant->owner_id,
-                        'amount'          => $advanceRentAmount,
-                        'payment_method'  => 'cash',
-                        'received_by_id'  => auth()->id(),
-                        'receipt_number'  => 'RCP-' . date('Ymd') . '-' . strtoupper(\Illuminate\Support\Str::random(5)),
-                        'paid_at'         => now(),
-                        'notes'           => 'Advance rent collected at tenant onboarding.',
-                    ]);
+                    if ($advanceRentCollected > 0) {
+                        \App\Models\RentPayment::create([
+                            'rent_bill_id'    => $advBill->id,
+                            'tenant_id'       => $tenant->id,
+                            'owner_id'        => $tenant->owner_id,
+                            'amount'          => $advanceRentCollected,
+                            'payment_method'  => 'cash',
+                            'received_by_id'  => auth()->id(),
+                            'receipt_number'  => 'RCP-' . date('Ymd') . '-' . strtoupper(\Illuminate\Support\Str::random(5)),
+                            'paid_at'         => now(),
+                            'notes'           => 'Advance rent collected at tenant onboarding.',
+                        ]);
+                    }
                 }
 
                 return $tenant;
@@ -637,6 +643,8 @@ class TenantController extends Controller
             'deposit_mode' => 'nullable|in:with,without',
             'advance_rent_months' => 'nullable|numeric|min:0|max:12',
             'advance_rent_amount' => 'nullable|numeric|min:0',
+            'advance_rent_collected' => 'nullable|numeric|min:0',
+            'advance_mode' => 'nullable|in:with,without',
             'move_in_date' => 'nullable|date',
             'notes' => 'nullable|string',
             'aadhaar_verified' => 'nullable|boolean',

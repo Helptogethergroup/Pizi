@@ -2015,6 +2015,8 @@ class OwnerController extends Controller
             'deposit_mode'            => 'nullable|in:with,without',
             'advance_rent_months'     => 'nullable|numeric|min:0|max:12',
             'advance_rent_amount'     => 'nullable|numeric|min:0',
+            'advance_rent_collected'  => 'nullable|numeric|min:0',
+            'advance_mode'            => 'nullable|in:with,without',
             'move_in_date'            => 'nullable|date',
             'notes'                   => 'nullable|string',
             'kyc_verified_now'        => 'nullable|boolean',
@@ -2146,8 +2148,10 @@ class OwnerController extends Controller
         }
 
         // Advance rent liya ho to RentBill + RentPayment bana do (web form jaisa).
-        $advanceMonths = (float) $request->input('advance_rent_months', 0);
-        $advanceAmount = (float) $request->input('advance_rent_amount', 0);
+        [$advanceMonths, $advanceAmount, $advanceCollected] = \App\Support\AdvanceRent::resolve(
+            $request->input('advance_mode'), $request->input('advance_rent_months', 0),
+            $request->input('advance_rent_amount', 0), $request->input('advance_rent_collected')
+        );
         if ($advanceAmount > 0) {
             $billId = DB::table('rent_bills')->insertGetId([
                 'tenant_id'    => $id,
@@ -2157,28 +2161,30 @@ class OwnerController extends Controller
                 'month'        => now()->format('Y-m'),
                 'rent_amount'  => $advanceAmount,
                 'total_amount' => $advanceAmount,
-                'paid_amount'  => $advanceAmount,
-                'due_amount'   => 0,
+                'paid_amount'  => $advanceCollected,
+                'due_amount'   => $advanceAmount - $advanceCollected,
                 'due_date'     => now(),
-                'status'       => 'paid',
-                'notes'        => 'Advance rent (' . $advanceMonths . ' month(s)) collected at onboarding.',
+                'status'       => \App\Support\AdvanceRent::status($advanceAmount, $advanceCollected),
+                'notes'        => 'Advance rent (' . $advanceMonths . ' month(s)) at onboarding.',
                 'created_at'   => now(),
                 'updated_at'   => now(),
             ]);
 
-            DB::table('rent_payments')->insert([
-                'rent_bill_id'   => $billId,
-                'tenant_id'      => $id,
-                'owner_id'       => $ownerId,
-                'amount'         => $advanceAmount,
-                'payment_method' => 'cash',
-                'received_by_id' => $ownerId,
-                'receipt_number' => 'RCP-' . date('Ymd') . '-' . strtoupper(Str::random(5)),
-                'paid_at'        => now(),
-                'notes'          => 'Advance rent collected at tenant onboarding.',
-                'created_at'     => now(),
-                'updated_at'     => now(),
-            ]);
+            if ($advanceCollected > 0) {
+                DB::table('rent_payments')->insert([
+                    'rent_bill_id'   => $billId,
+                    'tenant_id'      => $id,
+                    'owner_id'       => $ownerId,
+                    'amount'         => $advanceCollected,
+                    'payment_method' => 'cash',
+                    'received_by_id' => $ownerId,
+                    'receipt_number' => 'RCP-' . date('Ymd') . '-' . strtoupper(Str::random(5)),
+                    'paid_at'        => now(),
+                    'notes'          => 'Advance rent collected at tenant onboarding.',
+                    'created_at'     => now(),
+                    'updated_at'     => now(),
+                ]);
+            }
         }
 
         // the tenant gets the "download the Pizi app" WhatsApp (after this response, never blocks adding the tenant)
