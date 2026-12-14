@@ -30,12 +30,12 @@
 {{-- Lead summary: what the owner can act on now (each card opens that list) --}}
 @php
     $summaryCards = [
-        ['label' => 'Total matched', 'count' => $counts['all'], 'href' => '?tab=all', 'icon' => 'fa-bullseye', 'color' => 'bg-blue-50 text-blue-700 border-blue-200'],
-        ['label' => 'Hot matches', 'count' => $counts['hot'], 'href' => '?tab=hot', 'icon' => 'fa-fire', 'color' => 'bg-orange-50 text-orange-700 border-orange-200'],
-        ['label' => 'You can unlock now', 'count' => $counts['affordable'], 'href' => '?tab=affordable', 'icon' => 'fa-unlock', 'color' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
-        ['label' => 'Verified leads', 'count' => $counts['verified'], 'href' => '?tab=verified', 'icon' => 'fa-circle-check', 'color' => 'bg-teal-50 text-teal-700 border-teal-200'],
-        ['label' => 'In your area', 'count' => $counts['area'], 'href' => '?area_only=1', 'icon' => 'fa-location-dot', 'color' => 'bg-purple-50 text-purple-700 border-purple-200'],
-        ['label' => 'Unlocked by you', 'count' => $counts['unlocked'], 'href' => '?tab=unlocked', 'icon' => 'fa-lock-open', 'color' => 'bg-sky-50 text-sky-700 border-sky-200'],
+        ['label' => 'Total matched', 'count' => $counts['all'], 'href' => '?tab=all#leadList', 'icon' => 'fa-bullseye', 'color' => 'bg-blue-50 text-blue-700 border-blue-200'],
+        ['label' => 'Hot matches', 'count' => $counts['hot'], 'href' => '?tab=hot#leadList', 'icon' => 'fa-fire', 'color' => 'bg-orange-50 text-orange-700 border-orange-200'],
+        ['label' => 'You can unlock now', 'count' => $counts['affordable'], 'href' => '?tab=affordable#leadList', 'icon' => 'fa-unlock', 'color' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+        ['label' => 'Verified leads', 'count' => $counts['verified'], 'href' => '?tab=verified#leadList', 'icon' => 'fa-circle-check', 'color' => 'bg-teal-50 text-teal-700 border-teal-200'],
+        ['label' => 'In your area', 'count' => $counts['area'], 'href' => '?area_only=1#leadList', 'icon' => 'fa-location-dot', 'color' => 'bg-purple-50 text-purple-700 border-purple-200'],
+        ['label' => 'Unlocked by you', 'count' => $counts['unlocked'], 'href' => '?tab=unlocked#leadList', 'icon' => 'fa-lock-open', 'color' => 'bg-sky-50 text-sky-700 border-sky-200'],
     ];
 @endphp
 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
@@ -71,7 +71,7 @@
     @endphp
     @foreach($statusLabels as $key => $label)
         @continue(($statusCounts[$key] ?? 0) === 0 && !in_array($key, $mainStatuses, true))
-        <a href="?{{ http_build_query(array_merge($currentParams, ['status' => $key])) }}"
+        <a href="?{{ http_build_query(array_merge($currentParams, ['status' => $key])) }}#leadList"
            class="p-4 rounded-xl border-2 {{ $cardColors[$key] ?? 'bg-slate-50 text-slate-600 border-slate-200' }} {{ request('status') === $key ? 'ring-2 ring-offset-1 ring-ink-900' : '' }} transition hover:shadow-md">
             <div class="text-xs font-bold uppercase opacity-70">{{ $label }}</div>
             <div class="text-2xl font-black mt-1">{{ $statusCounts[$key] ?? 0 }}</div>
@@ -182,7 +182,8 @@
     </div>
 </form>
 
-{{-- Tabs --}}
+{{-- Tabs (the cards at the top jump here, so the list they opened is in view) --}}
+<div id="leadList" class="scroll-mt-20"></div>
 <div class="flex gap-1 mb-6 bg-white p-1 rounded-2xl border border-ink-900/10 w-fit overflow-x-auto">
     <a href="?tab=all" class="px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap {{ $tab === 'all' ? 'bg-ink-950 text-cream' : 'text-ink-900/60 hover:bg-ink-900/5' }}">
         All ({{ $counts['all'] }})
