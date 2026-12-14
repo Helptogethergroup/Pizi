@@ -130,6 +130,23 @@
         </div>
     </div>
 
+    <div class="bg-white p-6 rounded-2xl border border-ink-100">
+        <h2 class="font-display font-bold text-lg mb-1"><i class="fa-solid fa-lock fa-fw"></i> Lock-in Period <span class="text-xs font-semibold text-ink-900/40 normal-case">(optional)</span></h2>
+        <p class="text-xs text-ink-900/50 mb-4"><b>Lock-in</b> is the minimum time the tenant agrees to stay. Choose <b>Without lock-in</b> if there is none.</p>
+        <div class="flex flex-wrap items-center gap-3">
+            <label class="flex items-center gap-2 px-4 py-3 rounded-xl border border-ink-200 cursor-pointer">
+                <input type="radio" name="lock_in_mode" value="without" checked class="lockin-mode"> <span class="font-semibold text-sm">Without lock-in</span>
+            </label>
+            <label class="flex items-center gap-2 px-4 py-3 rounded-xl border border-ink-200 cursor-pointer">
+                <input type="radio" name="lock_in_mode" value="with" class="lockin-mode"> <span class="font-semibold text-sm">With lock-in</span>
+            </label>
+            <select name="lock_in_months" id="lockInMonths" disabled class="hidden px-4 py-3 rounded-xl border border-ink-200">
+                @for($m = 1; $m <= 11; $m++)
+                    <option value="{{ $m }}">{{ $m }} {{ $m === 1 ? 'month' : 'months' }}</option>
+                @endfor
+            </select>
+        </div>
+    </div>
     <div class="bg-white p-6 rounded-2xl border-2 border-emerald-200 relative overflow-hidden">
         <h2 class="font-display font-bold text-lg mb-1"><i class="fa-solid fa-id-badge fa-fw"></i> Aadhaar Verification (Instant KYC)</h2>
         <p class="text-xs text-ink-900/50 mb-4">Through DigiLocker: press Start, the tenant opens the link on their own phone and taps Allow. Name, date of birth, gender and address fill in below by themselves. No document upload needed.</p>
@@ -452,6 +469,16 @@
     advanceAmountInput.addEventListener('input', showAdvancePending);
     advanceCollectedInput.addEventListener('input', showAdvancePending);
     toggleAdvance();
+
+    // Lock-in: the months list shows only for 'With lock-in'
+    (function () {
+        const sel = document.getElementById('lockInMonths');
+        document.querySelectorAll('.lockin-mode').forEach(r => r.addEventListener('change', function () {
+            const on = document.querySelector('.lockin-mode:checked').value === 'with';
+            sel.classList.toggle('hidden', !on);
+            sel.disabled = !on;
+        }));
+    })();
 
     // Signatures: drawn with a finger, stylus or mouse on a canvas; sent as a PNG (empty pad = nothing sent)
     (function () {

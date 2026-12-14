@@ -14,7 +14,7 @@ class Tenant extends Model
         'address_line', 'city', 'state', 'pincode',
         'emergency_name', 'emergency_phone', 'emergency_relation',
         'room_number', 'bed_number',
-        'monthly_rent', 'security_deposit', 'security_deposit_paid',
+        'monthly_rent', 'security_deposit', 'security_deposit_paid', 'lock_in_months',
         'move_in_date', 'move_out_date',
         'kyc_status', 'kyc_remarks', 'kyc_reminder_sent_at', 'onboarding_source',
         'aadhaar_number_masked', 'aadhaar_name', 'aadhaar_verified_at',

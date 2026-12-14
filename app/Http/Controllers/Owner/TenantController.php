@@ -307,8 +307,11 @@ class TenantController extends Controller
                 $aadhaarPhotoBase64 = $data['aadhaar_photo_base64'] ?? null;
                 $signatures = ['tenant_signature' => $data['tenant_signature'] ?? null, 'owner_signature' => $data['owner_signature'] ?? null];
 
+                // lock-in: only when 'with lock-in' was chosen, 1 to 11 months
+                $data['lock_in_months'] = ($data['lock_in_mode'] ?? null) === 'with' ? max(1, min(11, (int) ($data['lock_in_months'] ?? 0))) : null;
+
                 unset(
-                    $data['bed_id'], $data['security_deposit_status'], $data['deposit_mode'], $data['advance_rent_months'],
+                    $data['lock_in_mode'], $data['bed_id'], $data['security_deposit_status'], $data['deposit_mode'], $data['advance_rent_months'],
                     $data['advance_mode'], $data['advance_rent_collected'],
                     $data['advance_rent_amount'], $data['aadhaar_verified'], $data['aadhaar_photo_base64'],
                     $data['police_verification'], $data['police_document'], $data['tenant_photo'], $data['photo_mode'],
@@ -690,6 +693,8 @@ class TenantController extends Controller
             'advance_rent_amount' => 'nullable|numeric|min:0',
             'advance_rent_collected' => 'nullable|numeric|min:0',
             'advance_mode' => 'nullable|in:with,without',
+            'lock_in_mode' => 'nullable|in:with,without',
+            'lock_in_months' => 'nullable|integer|min:1|max:11',
             'move_in_date' => 'nullable|date',
             'notes' => 'nullable|string',
             'aadhaar_verified' => 'nullable|boolean',

@@ -2017,6 +2017,8 @@ class OwnerController extends Controller
             'advance_rent_amount'     => 'nullable|numeric|min:0',
             'advance_rent_collected'  => 'nullable|numeric|min:0',
             'advance_mode'            => 'nullable|in:with,without',
+            'lock_in_mode'            => 'nullable|in:with,without',
+            'lock_in_months'          => 'nullable|integer|min:1|max:11',
             'move_in_date'            => 'nullable|date',
             'notes'                   => 'nullable|string',
             'kyc_verified_now'        => 'nullable|boolean',
@@ -2104,6 +2106,10 @@ class OwnerController extends Controller
             $request->input('deposit_mode') === 'without' ? 'without' : 'with',
             $request->input('security_deposit'), $request->input('security_deposit_paid'), $request->input('security_deposit_status')
         );
+
+        // Lock-in period in months (1 to 11); none when 'without lock-in' (or nothing) was sent
+        $fields['lock_in_months'] = $request->input('lock_in_mode') === 'with'
+            ? max(1, min(11, (int) $request->input('lock_in_months', 0))) : null;
 
         // KYC: approved at once when Aadhaar was verified, or the owner says they checked the
         // documents themselves (walk-in) - the same two ways the website form has.
