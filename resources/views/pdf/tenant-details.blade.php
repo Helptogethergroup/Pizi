@@ -143,7 +143,7 @@
         <tr><td class="k"></td><td class="muted">If the tenant leaves before the lock-in ends, the security deposit is not returned.</td></tr>
     @endif
     <tr><td class="k">Notice period</td><td class="v">{{ $tenant->noticePeriodLabel() ?? 'None' }}</td></tr>
-    @if($forOwner && filled($tenant->notice_remark))
+    @if(filled($tenant->notice_remark))
         <tr><td class="k"></td><td class="muted">{{ $tenant->notice_remark }}</td></tr>
     @endif
     <tr><td class="k">Status</td><td class="v">{!! $show(ucfirst(str_replace('_', ' ', (string) $tenant->status))) !!}</td></tr>
