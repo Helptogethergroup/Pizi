@@ -30,6 +30,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         
         // CRITICAL: Clean output before any response
         $middleware->append(\App\Http\Middleware\CleanOutput::class);
+        $middleware->append(\App\Http\Middleware\NoIndexOutsideLive::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(function (\Throwable $e, $request) {
