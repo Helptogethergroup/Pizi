@@ -109,9 +109,9 @@
                 <div>
                     <label class="text-xs font-bold uppercase text-ink-900/60">Advance Rent (Months)</label>
                     <select name="advance_rent_months" id="advanceMonthsSelect" class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-200">
-                        <option value="1">1 Month</option>
-                        <option value="2">2 Months</option>
-                        <option value="3">3 Months</option>
+                        @for($m = 1; $m <= 11; $m++)
+                            <option value="{{ $m }}">{{ $m }} {{ $m === 1 ? 'Month' : 'Months' }}</option>
+                        @endfor
                     </select>
                 </div>
                 <div>
