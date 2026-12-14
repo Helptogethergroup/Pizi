@@ -294,13 +294,17 @@ class TenantController extends Controller
 
                                // Advance rent / security deposit status ye Tenant table ka field nahi
                 // hai — alag se nikaal ke baad me RentPayment banane ke liye use karenge
-                $securityDepositStatus = $data['security_deposit_status'] ?? null;
+                // the deposit, and how much of it is paid (a tenant "without security" has none)
+                [$data['security_deposit'], $data['security_deposit_paid']] = \App\Support\SecurityDeposit::resolve(
+                    ($data['deposit_mode'] ?? null) === 'without' ? 'without' : 'with',
+                    $data['security_deposit'] ?? null, $data['security_deposit_paid'] ?? null, $data['security_deposit_status'] ?? null
+                );
                 $advanceRentMonths = $data['advance_rent_months'] ?? 0;
                 $advanceRentAmount = $data['advance_rent_amount'] ?? 0;
                 $aadhaarPhotoBase64 = $data['aadhaar_photo_base64'] ?? null;
 
                 unset(
-                    $data['bed_id'], $data['security_deposit_status'], $data['advance_rent_months'],
+                    $data['bed_id'], $data['security_deposit_status'], $data['deposit_mode'], $data['advance_rent_months'],
                     $data['advance_rent_amount'], $data['aadhaar_verified'], $data['aadhaar_photo_base64'],
                     $data['police_verification'], $data['police_document']
                 );
@@ -375,12 +379,6 @@ class TenantController extends Controller
                         'paid_at'         => now(),
                         'notes'           => 'Advance rent collected at tenant onboarding.',
                     ]);
-                }
-
-                // ---- 8. Security deposit status note me save karo (Tenant model me column ho to wahi use karo)
-                if ($securityDepositStatus) {
-                    $tenant->notes = trim(($tenant->notes ?? '') . "\nSecurity Deposit Status: " . ucfirst($securityDepositStatus) . " paid.");
-                    $tenant->save();
                 }
 
                 return $tenant;
@@ -635,6 +633,8 @@ class TenantController extends Controller
              'monthly_rent' => 'nullable|numeric|min:0',
             'security_deposit' => 'nullable|numeric|min:0',
             'security_deposit_status' => 'nullable|in:full,half,pending',
+            'security_deposit_paid' => 'nullable|numeric|min:0',
+            'deposit_mode' => 'nullable|in:with,without',
             'advance_rent_months' => 'nullable|numeric|min:0|max:12',
             'advance_rent_amount' => 'nullable|numeric|min:0',
             'move_in_date' => 'nullable|date',

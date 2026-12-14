@@ -57,22 +57,34 @@
                 <label class="text-xs font-bold uppercase text-ink-900/60">Monthly Rent (₹)</label>
                 <input name="monthly_rent" id="monthlyRentInput" type="number" min="0" placeholder="8000" class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-200">
             </div>
-                     <div>
-                <label class="text-xs font-bold uppercase text-ink-900/60">Security Deposit (₹)</label>
-                <input name="security_deposit" id="securityDepositInput" type="number" min="0" placeholder="16000" class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-200">
+            <div class="md:col-span-3">
+                <label class="text-xs font-bold uppercase text-ink-900/60">Security Deposit</label>
+                <div class="mt-1 flex flex-wrap gap-3">
+                    <label class="flex items-center gap-2 px-4 py-3 rounded-xl border border-ink-200 cursor-pointer">
+                        <input type="radio" name="deposit_mode" value="with" checked class="deposit-mode"> <span class="font-semibold text-sm">With security</span>
+                    </label>
+                    <label class="flex items-center gap-2 px-4 py-3 rounded-xl border border-ink-200 cursor-pointer">
+                        <input type="radio" name="deposit_mode" value="without" class="deposit-mode"> <span class="font-semibold text-sm">Without security</span>
+                    </label>
+                </div>
+                <p class="text-xs text-ink-900/50 mt-2">
+                    <b>Security deposit</b> is money the tenant gives once and gets back when they leave. It does not pay any rent bill.
+                    Choose <b>Without security</b> for a tenant who stays a month or two, or whom you know, and takes no deposit.
+                </p>
             </div>
-            <div>
-                <label class="text-xs font-bold uppercase text-ink-900/60">Security Deposit Status</label>
-                <select name="security_deposit_status" class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-200">
-                    <option value="">— Select —</option>
-                    <option value="full">Full Paid</option>
-                    <option value="half">◐ Half Paid</option>
-                    <option value="pending">Pending</option>
-                </select>
+            <div id="depositFields" class="md:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="text-xs font-bold uppercase text-ink-900/60">Security Deposit Amount (₹)</label>
+                    <input name="security_deposit" id="securityDepositInput" type="number" min="0" placeholder="19000" class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-200">
+                </div>
+                <div>
+                    <label class="text-xs font-bold uppercase text-ink-900/60">Paid by Tenant So Far (₹)</label>
+                    <input name="security_deposit_paid" id="depositPaidInput" type="number" min="0" placeholder="10000" class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-200">
+                </div>
+                <div class="flex items-end">
+                    <p id="depositPending" class="text-sm font-bold px-4 py-3 text-ink-900/50">Pending: ₹0</p>
+                </div>
             </div>
-            <p class="md:col-span-3 text-xs text-ink-900/50 -mt-2">
-                <b>Security deposit</b> is money the tenant gives once and gets back when they leave. It does not pay any rent bill.
-            </p>
             <div>
                 <label class="text-xs font-bold uppercase text-ink-900/60">Move-in Date</label>
                 <input name="move_in_date" type="date" value="{{ date('Y-m-d') }}" class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-200">
@@ -343,6 +355,31 @@
 
     advanceMonthsSelect.addEventListener('change', recalcAdvance);
     monthlyRentInput.addEventListener('input', recalcAdvance);
+
+    // Security deposit: amount, what the tenant has paid, and what is still pending; hidden for "without security"
+    (function () {
+        const fields = document.getElementById('depositFields');
+        const amount = document.getElementById('securityDepositInput');
+        const paid = document.getElementById('depositPaidInput');
+        const pending = document.getElementById('depositPending');
+        const modes = document.querySelectorAll('.deposit-mode');
+        function update() {
+            const without = document.querySelector('.deposit-mode:checked').value === 'without';
+            fields.classList.toggle('hidden', without);
+            if (without) { amount.value = ''; paid.value = ''; }
+            const total = parseFloat(amount.value) || 0;
+            const got = parseFloat(paid.value) || 0;
+            const left = Math.max(0, total - got);
+            pending.textContent = got > total
+                ? 'Paid is more than the deposit'
+                : (total > 0 && left === 0 ? 'Fully paid ✓' : 'Pending: ₹' + left.toLocaleString('en-IN'));
+            pending.className = 'text-sm font-bold px-4 py-3 ' + (got > total ? 'text-rose-600' : (total > 0 && left === 0 ? 'text-emerald-700' : (left > 0 ? 'text-rose-600' : 'text-ink-900/50')));
+        }
+        modes.forEach(m => m.addEventListener('change', update));
+        amount.addEventListener('input', update);
+        paid.addEventListener('input', update);
+        update();
+    })();
 
     // ---- Aadhaar auto-KYC through DigiLocker: the tenant opens a link on their own phone ----
     (function () {

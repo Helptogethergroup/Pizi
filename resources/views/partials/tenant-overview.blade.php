@@ -78,7 +78,15 @@
                 <div class="flex justify-between gap-4"><dt class="text-ink-900/60">PG</dt><dd class="font-semibold text-right">{!! $show($tenant->property?->name) !!}</dd></div>
                 <div class="flex justify-between gap-4"><dt class="text-ink-900/60">Room / bed</dt><dd class="font-semibold text-right">{!! $show(trim(($tenant->room_number ?? '') . ($tenant->bed_number ? ' / ' . $tenant->bed_number : ''))) !!}</dd></div>
                 <div class="flex justify-between gap-4"><dt class="text-ink-900/60">Monthly rent</dt><dd class="font-semibold text-right">{!! $show($money($tenant->monthly_rent)) !!}</dd></div>
-                <div class="flex justify-between gap-4"><dt class="text-ink-900/60">Security deposit</dt><dd class="font-semibold text-right">{!! $show($money($tenant->security_deposit)) !!}</dd></div>
+                @if((float) $tenant->security_deposit > 0)
+                    <div class="flex justify-between gap-4"><dt class="text-ink-900/60">Security deposit</dt><dd class="font-semibold text-right">{!! $show($money($tenant->security_deposit)) !!}</dd></div>
+                    @if($tenant->security_deposit_paid !== null)
+                        <div class="flex justify-between gap-4"><dt class="text-ink-900/60">Deposit paid</dt><dd class="font-semibold text-right">{!! $show($money($tenant->security_deposit_paid)) !!}</dd></div>
+                        <div class="flex justify-between gap-4"><dt class="text-ink-900/60">Deposit pending</dt><dd class="font-semibold text-right {{ (float) $tenant->security_deposit - (float) $tenant->security_deposit_paid > 0 ? 'text-rose-600' : 'text-emerald-700' }}">{!! $show($money(max(0, (float) $tenant->security_deposit - (float) $tenant->security_deposit_paid))) !!}</dd></div>
+                    @endif
+                @else
+                    <div class="flex justify-between gap-4"><dt class="text-ink-900/60">Security deposit</dt><dd class="font-semibold text-right">None (without security)</dd></div>
+                @endif
                 <div class="flex justify-between gap-4"><dt class="text-ink-900/60">Move-in date</dt><dd class="font-semibold text-right">{!! $show($date($tenant->move_in_date)) !!}</dd></div>
                 <div class="flex justify-between gap-4"><dt class="text-ink-900/60">Status</dt><dd class="font-semibold text-right">{!! $show(ucfirst(str_replace('_', ' ', (string) $tenant->status))) !!}</dd></div>
                 @if(!empty($forOwner) && filled($tenant->notes))

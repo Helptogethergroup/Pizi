@@ -2011,6 +2011,8 @@ class OwnerController extends Controller
             'monthly_rent'            => 'nullable|numeric|min:0',
             'security_deposit'        => 'nullable|numeric|min:0',
             'security_deposit_status' => 'nullable|in:full,half,pending',
+            'security_deposit_paid'   => 'nullable|numeric|min:0',
+            'deposit_mode'            => 'nullable|in:with,without',
             'advance_rent_months'     => 'nullable|numeric|min:0|max:12',
             'advance_rent_amount'     => 'nullable|numeric|min:0',
             'move_in_date'            => 'nullable|date',
@@ -2094,11 +2096,12 @@ class OwnerController extends Controller
             $fields['monthly_rent'] = $fields['monthly_rent'] ?? $bed->monthly_rent;
         }
 
-        // Security deposit status — Tenant table me alag column nahi hai,
-        // web form ki tarah notes me append kar do.
-        if ($request->filled('security_deposit_status')) {
-            $fields['notes'] = trim(($fields['notes'] ?? '') . "\nSecurity Deposit Status: " . ucfirst($request->security_deposit_status) . " paid.");
-        }
+        // The deposit and how much of it is paid (a tenant "without security" has none). Older app
+        // versions still send the full / half / pending choice, which is turned into an amount.
+        [$fields['security_deposit'], $fields['security_deposit_paid']] = \App\Support\SecurityDeposit::resolve(
+            $request->input('deposit_mode') === 'without' ? 'without' : 'with',
+            $request->input('security_deposit'), $request->input('security_deposit_paid'), $request->input('security_deposit_status')
+        );
 
         // KYC: approved at once when Aadhaar was verified, or the owner says they checked the
         // documents themselves (walk-in) - the same two ways the website form has.
