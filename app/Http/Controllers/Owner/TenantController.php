@@ -305,12 +305,14 @@ class TenantController extends Controller
                     $data['advance_rent_amount'] ?? 0, $data['advance_rent_collected'] ?? null
                 );
                 $aadhaarPhotoBase64 = $data['aadhaar_photo_base64'] ?? null;
+                $signatures = ['tenant_signature' => $data['tenant_signature'] ?? null, 'owner_signature' => $data['owner_signature'] ?? null];
 
                 unset(
                     $data['bed_id'], $data['security_deposit_status'], $data['deposit_mode'], $data['advance_rent_months'],
                     $data['advance_mode'], $data['advance_rent_collected'],
                     $data['advance_rent_amount'], $data['aadhaar_verified'], $data['aadhaar_photo_base64'],
-                    $data['police_verification'], $data['police_document'], $data['tenant_photo'], $data['photo_mode']
+                    $data['police_verification'], $data['police_document'], $data['tenant_photo'], $data['photo_mode'],
+                    $data['tenant_signature'], $data['owner_signature']
                 );
 
                 $tenant = Tenant::create($data);
@@ -337,6 +339,21 @@ class TenantController extends Controller
                         'file_path' => $photo->store('tenants/' . $tenant->id, 'public'),
                         'file_name' => $request->input('photo_mode') === 'live' ? 'Live photo' : mb_substr(preg_replace('/[^\w.\- ]+/u', '_', $photo->getClientOriginalName()), 0, 120),
                     ]);
+                }
+
+                // Signatures drawn by the tenant and the owner on the form: each is saved as a PNG document.
+                foreach ($signatures as $type => $png) {
+                    $binary = $this->decodeSignature($png);
+                    if ($binary !== null) {
+                        $path = 'tenants/' . $tenant->id . '/' . str_replace('_', '-', $type) . '-' . time() . '.png';
+                        \Storage::disk('public')->put($path, $binary);
+                        TenantDocument::create([
+                            'tenant_id' => $tenant->id,
+                            'document_type' => $type,
+                            'file_path' => $path,
+                            'file_name' => ucfirst(str_replace('_', ' ', $type)) . '.png',
+                        ]);
+                    }
                 }
 
                 // Aadhaar photo (base64 from Setu) — save it the same way a
@@ -632,6 +649,17 @@ class TenantController extends Controller
         return response()->json($beds);
     }
 
+    /** The PNG bytes of a signature sent as a data: address, or null when there is none or it is not a real PNG. */
+    private function decodeSignature(?string $dataUrl): ?string
+    {
+        if (!$dataUrl || !str_starts_with($dataUrl, 'data:image/png;base64,')) {
+            return null;
+        }
+        $binary = base64_decode(substr($dataUrl, 22), true);
+
+        return ($binary !== false && strlen($binary) > 100 && strlen($binary) < 600000 && str_starts_with($binary, "\x89PNG")) ? $binary : null;
+    }
+
     private function validateTenant(Request $request): array
     {
         return $request->validate([
@@ -672,6 +700,9 @@ class TenantController extends Controller
             // the tenant's photo: taken live with the camera or picked by hand, up to 10 MB
             'tenant_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:10240',
             'photo_mode' => 'nullable|in:live,upload',
+            // hand-drawn signatures from the form (a PNG as base64 text)
+            'tenant_signature' => 'nullable|string|max:900000',
+            'owner_signature' => 'nullable|string|max:900000',
             'police_verification' => 'nullable|in:yes,no',
             'police_document' => 'nullable|required_if:police_verification,yes|file|mimes:jpg,jpeg,png,pdf|max:30720',
         ]);

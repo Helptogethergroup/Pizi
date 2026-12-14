@@ -307,6 +307,24 @@
         </label>
     </div>
 
+    <div class="bg-white p-6 rounded-2xl border border-ink-100" id="signatureBox">
+        <h2 class="font-display font-bold text-lg mb-1"><i class="fa-solid fa-signature fa-fw"></i> Signatures</h2>
+        <p class="text-xs text-ink-900/50 mb-4">The tenant and the owner each sign here with a finger, a stylus or the mouse. Both are optional and are saved with the tenant.</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            @foreach(['tenant' => 'Tenant signature', 'owner' => 'Owner signature'] as $who => $label)
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold uppercase text-ink-900/60">{{ $label }}</span>
+                        <button type="button" class="sig-clear text-xs font-bold text-coral-600 underline" data-for="{{ $who }}">Clear</button>
+                    </div>
+                    <canvas class="sig-pad w-full h-40 bg-white border-2 border-dashed border-ink-200 rounded-xl" data-for="{{ $who }}" style="touch-action:none"></canvas>
+                    <p class="sig-hint text-[11px] text-ink-900/40 mt-1" data-for="{{ $who }}">Sign inside the box</p>
+                    <input type="hidden" name="{{ $who }}_signature" id="{{ $who }}SignatureInput">
+                </div>
+            @endforeach
+        </div>
+    </div>
+
     <div class="flex gap-3">
         <button type="submit" class="px-8 py-4 bg-coral-500 hover:bg-coral-600 text-white rounded-xl font-bold text-lg shadow-lg shadow-coral-500/30">✓ Create Tenant</button>
         <a href="{{ route('owner.tenants.index') }}" class="px-8 py-4 border border-ink-200 rounded-xl font-bold">Cancel</a>
@@ -434,6 +452,58 @@
     advanceAmountInput.addEventListener('input', showAdvancePending);
     advanceCollectedInput.addEventListener('input', showAdvancePending);
     toggleAdvance();
+
+    // Signatures: drawn with a finger, stylus or mouse on a canvas; sent as a PNG (empty pad = nothing sent)
+    (function () {
+        const pads = {};
+        document.querySelectorAll('.sig-pad').forEach(function (canvas) {
+            const who = canvas.dataset.for;
+            const input = document.getElementById(who + 'SignatureInput');
+            const hint = document.querySelector('.sig-hint[data-for="' + who + '"]');
+            const ctx = canvas.getContext('2d');
+            let drawing = false, drawn = false, last = null;
+
+            function fit() {
+                const ratio = window.devicePixelRatio || 1;
+                const box = canvas.getBoundingClientRect();
+                if (!box.width) return;
+                const keep = drawn ? canvas.toDataURL() : null;
+                canvas.width = Math.round(box.width * ratio);
+                canvas.height = Math.round(box.height * ratio);
+                ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+                ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111';
+                if (keep) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0, box.width, box.height); img.src = keep; }
+            }
+            function pos(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+            function save() { input.value = drawn ? canvas.toDataURL('image/png') : ''; }
+
+            canvas.addEventListener('pointerdown', function (e) {
+                e.preventDefault(); canvas.setPointerCapture(e.pointerId);
+                drawing = true; last = pos(e);
+                ctx.beginPath(); ctx.arc(last.x, last.y, 1.2, 0, Math.PI * 2); ctx.fillStyle = '#111'; ctx.fill();
+            });
+            canvas.addEventListener('pointermove', function (e) {
+                if (!drawing) return;
+                e.preventDefault();
+                const p = pos(e);
+                ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+                last = p; drawn = true;
+            });
+            function end() { if (!drawing) return; drawing = false; if (drawn) { save(); if (hint) hint.textContent = 'Signed ✓'; } }
+            canvas.addEventListener('pointerup', end);
+            canvas.addEventListener('pointercancel', end);
+
+            pads[who] = function clear() {
+                const box = canvas.getBoundingClientRect();
+                ctx.clearRect(0, 0, box.width, box.height);
+                drawn = false; input.value = '';
+                if (hint) hint.textContent = 'Sign inside the box';
+            };
+            fit();
+            window.addEventListener('resize', fit);
+        });
+        document.querySelectorAll('.sig-clear').forEach(b => b.addEventListener('click', () => pads[b.dataset.for] && pads[b.dataset.for]()));
+    })();
 
     // Tenant photo: a live camera shot, or a file picked by hand (max 10 MB). Either way it ends up in the one hidden
     // file input that is sent with the form.

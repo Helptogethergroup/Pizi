@@ -20,7 +20,7 @@
     $docLabels = [
         'aadhaar_front' => 'Aadhaar (front)', 'aadhaar_back' => 'Aadhaar (back)', 'pan' => 'PAN card', 'photo' => 'Photo',
         'id_card' => 'College / office ID', 'employment_id' => 'Employment ID', 'student_id' => 'Student ID',
-        'address_proof' => 'Address proof', 'police_verification' => 'Police verification', 'other' => 'Other',
+        'address_proof' => 'Address proof', 'police_verification' => 'Police verification', 'tenant_signature' => 'Tenant signature', 'owner_signature' => 'Owner signature', 'other' => 'Other',
     ];
 @endphp
 
