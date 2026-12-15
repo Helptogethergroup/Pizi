@@ -63,9 +63,9 @@
            class="w-64 bg-ink-950 text-cream flex-shrink-0 flex flex-col h-screen overflow-hidden">
         
         {{-- Logo + Close button --}}
-        <div class="px-6 py-5 flex items-center justify-between border-b border-cream/10 flex-shrink-0">
-            <a href="/" class="flex items-center gap-2 bg-white rounded-xl px-3 py-2">
-                <img src="{{ asset('assets/images/logo.png') }}" alt="Pizi" class="h-9 w-auto">
+        <div class="px-5 py-3 flex items-center justify-between border-b border-cream/10 flex-shrink-0">
+            <a href="/" class="flex items-center gap-2 bg-white rounded-xl px-3 py-1.5">
+                <img src="{{ asset('assets/images/logo.png') }}" alt="Pizi" class="h-8 w-auto">
             </a>
             <button onclick="closeSidebar()" aria-label="Close menu" class="md:hidden p-1 text-cream/70 hover:text-cream">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -75,14 +75,14 @@
         </div>
 
         {{-- Find a menu item quickly --}}
-        <div class="px-4 pt-4 flex-shrink-0">
+        <div class="px-4 pt-3 flex-shrink-0">
             <label class="relative block">
                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-cream/50"></i>
                 <input type="search" id="navSearch" placeholder="Search menu…" autocomplete="off" class="w-full pl-9 pr-3 py-2 rounded-lg bg-cream/10 text-sm text-cream placeholder-cream/40 border border-transparent focus:border-coral-500 focus:outline-none">
             </label>
             <p id="navEmpty" class="hidden px-3 pt-3 text-xs text-cream/50">Nothing found.</p>
         </div>
-        <nav class="flex-1 p-4 space-y-1 text-sm overflow-y-auto">
+        <nav class="flex-1 px-4 pt-2 pb-4 space-y-0.5 text-sm overflow-y-auto">
             @php $role = auth()->user()->role; @endphp
 
             @if($role === 'admin')
