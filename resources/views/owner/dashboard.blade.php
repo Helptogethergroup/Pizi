@@ -14,32 +14,6 @@
     </a>
 </div>
 
-{{-- Quick actions: the jobs an owner does every day, one tap away --}}
-<style>
-    .pz-qa { transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
-    .pz-qa:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -12px rgba(15, 23, 42, .35); }
-    .pz-qa .pz-qi { width: 1.65rem; height: 1.65rem; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; font-size: .72rem; color: #fff; }
-    @media (prefers-reduced-motion: reduce) { .pz-qa:hover { transform: none; } }
-</style>
-@php
-    $u = auth()->user();
-    $qa = [
-        ['tenants', route('owner.tenants.create'), 'Add tenant', 'fa-user-plus', '#f0627a', '#fff1f3'],
-        ['rent', route('owner.rent.index', ['status' => 'unpaid']), 'Collect rent', 'fa-indian-rupee-sign', '#10a37f', '#ecfaf5'],
-        ['rooms', route('owner.rooms.index'), 'Rooms & beds', 'fa-bed', '#3b82f6', '#eef5ff'],
-        ['tenants', route('owner.notices.index'), 'Send notice', 'fa-bullhorn', '#f59e0b', '#fff7e6'],
-        ['complaints', route('owner.complaints.index'), 'Complaints', 'fa-screwdriver-wrench', '#ef6a5b', '#fff0ee'],
-        ['leads', route('owner.leads.index'), 'Leads', 'fa-bullseye', '#8b5cf6', '#f4f0ff'],
-    ];
-@endphp
-<div class="mt-6 flex flex-wrap gap-2.5">
-    @foreach($qa as [$feat, $href, $label, $icon, $c, $bg])
-        @if($u->hasFeature($feat))
-            <a href="{{ $href }}" class="pz-qa inline-flex items-center gap-2 pl-2 pr-4 py-2 rounded-full text-sm font-bold text-ink-900 border" style="background: {{ $bg }}; border-color: {{ $c }}33"><span class="pz-qi" style="background: {{ $c }}"><i class="fa-solid {{ $icon }}"></i></span> {{ $label }}</a>
-        @endif
-    @endforeach
-</div>
-
 {{-- Stat cards: soft colours, big readable numbers --}}
 <style>
     .pz-stat { position: relative; overflow: hidden; border: 1px solid rgba(15, 23, 42, .06); box-shadow: 0 8px 20px -16px rgba(15, 23, 42, .35); transition: transform .2s ease; color: #0f1b2d; }
@@ -83,6 +57,32 @@
     @endforeach
 </div>
 <script>requestAnimationFrame(function () { document.querySelectorAll('.pz-ring').forEach(function (c) { c.style.strokeDashoffset = c.dataset.offset; }); });</script>
+{{-- Quick actions: the jobs an owner does every day, one tap away --}}
+<style>
+    .pz-qa { transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
+    .pz-qa:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -12px rgba(15, 23, 42, .35); }
+    .pz-qa .pz-qi { width: 1.65rem; height: 1.65rem; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; font-size: .72rem; color: #fff; }
+    @media (prefers-reduced-motion: reduce) { .pz-qa:hover { transform: none; } }
+</style>
+@php
+    $u = auth()->user();
+    $qa = [
+        ['tenants', route('owner.tenants.create'), 'Add tenant', 'fa-user-plus', '#f0627a', '#fff1f3'],
+        ['rent', route('owner.rent.index', ['status' => 'unpaid']), 'Collect rent', 'fa-indian-rupee-sign', '#10a37f', '#ecfaf5'],
+        ['rooms', route('owner.rooms.index'), 'Rooms & beds', 'fa-bed', '#3b82f6', '#eef5ff'],
+        ['tenants', route('owner.notices.index'), 'Send notice', 'fa-bullhorn', '#f59e0b', '#fff7e6'],
+        ['complaints', route('owner.complaints.index'), 'Complaints', 'fa-screwdriver-wrench', '#ef6a5b', '#fff0ee'],
+        ['leads', route('owner.leads.index'), 'Leads', 'fa-bullseye', '#8b5cf6', '#f4f0ff'],
+    ];
+@endphp
+<div class="mt-6 flex flex-wrap gap-2.5">
+    @foreach($qa as [$feat, $href, $label, $icon, $c, $bg])
+        @if($u->hasFeature($feat))
+            <a href="{{ $href }}" class="pz-qa inline-flex items-center gap-2 pl-2 pr-4 py-2 rounded-full text-sm font-bold text-ink-900 border" style="background: {{ $bg }}; border-color: {{ $c }}33"><span class="pz-qi" style="background: {{ $c }}"><i class="fa-solid {{ $icon }}"></i></span> {{ $label }}</a>
+        @endif
+    @endforeach
+</div>
+
 {{-- Today: what needs the owner now --}}
 @php
     $nothing = $todo['rent_count'] === 0 && $todo['notice']->isEmpty() && $todo['lockin']->isEmpty() && $todo['kyc'] === 0 && $todo['police'] === 0 && $todo['complaints'] === 0 && $todo['leads'] === 0;
