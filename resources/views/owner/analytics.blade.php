@@ -59,44 +59,50 @@
 
 {{-- KPI cards --}}
 <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mt-6">
-    <div class="pz-kpi pz-k1 rounded-2xl p-4">
+    <a href="{{ '#revenueCard' }}" class="pz-kpi pz-k1 rounded-2xl p-4 block relative group">
         <div class="text-[11px] uppercase tracking-wide text-white/80"><i class="fa-solid fa-indian-rupee-sign fa-fw"></i> Collected this month</div>
         <div class="font-display font-black text-2xl mt-2">{{ $inr($k['this_month']) }}</div>
         <div class="text-xs mt-1 text-white/85">
-            @if($k['change'] === null) first month of data
+            @if($k['change'] === null) nothing collected last month
             @elseif($k['change'] >= 0) <i class="fa-solid fa-arrow-trend-up"></i> {{ $k['change'] }}% more than last month
             @else <i class="fa-solid fa-arrow-trend-down"></i> {{ abs($k['change']) }}% less than last month @endif
         </div>
-    </div>
-    <div class="pz-kpi pz-k2 rounded-2xl p-4">
-        <div class="text-[11px] uppercase tracking-wide text-white/80"><i class="fa-solid fa-wallet fa-fw"></i> Collected, {{ $months }} months</div>
+        <i class="fa-solid fa-arrow-right absolute top-4 right-4 text-xs opacity-0 group-hover:opacity-90 transition"></i>
+    </a>
+    <a href="{{ '#revenueCard' }}" class="pz-kpi pz-k2 rounded-2xl p-4 block relative group">
+        <div class="text-[11px] uppercase tracking-wide text-white/80"><i class="fa-solid fa-wallet fa-fw"></i> Collected, last {{ $months }} {{ $months === 1 ? 'month' : 'months' }}</div>
         <div class="font-display font-black text-2xl mt-2">{{ $inr($k['period_total']) }}</div>
-        <div class="text-xs mt-1 text-white/85">{{ $inr($months ? $k['period_total'] / $months : 0) }} a month on average</div>
-    </div>
-    <div class="pz-kpi pz-k3 rounded-2xl p-4">
+        <div class="text-xs mt-1 text-white/85">{{ $months > 1 ? $inr($k['period_total'] / $months) . ' a month on average' : 'tap to see the graph' }}</div>
+        <i class="fa-solid fa-arrow-right absolute top-4 right-4 text-xs opacity-0 group-hover:opacity-90 transition"></i>
+    </a>
+    <a href="{{ route('owner.rent.index', ['status' => 'unpaid', 'property_id' => $propertyId]) }}" class="pz-kpi pz-k3 rounded-2xl p-4 block relative group">
         <div class="text-[11px] uppercase tracking-wide text-white/80"><i class="fa-solid fa-hourglass-half fa-fw"></i> Rent pending</div>
         <div class="font-display font-black text-2xl mt-2">{{ $inr($k['pending']) }}</div>
         <div class="text-xs mt-1 text-white/85">still to collect</div>
-    </div>
-    <div class="pz-kpi pz-k4 rounded-2xl p-4">
+        <i class="fa-solid fa-arrow-right absolute top-4 right-4 text-xs opacity-0 group-hover:opacity-90 transition"></i>
+    </a>
+    <a href="{{ route('owner.rooms.index', ['property_id' => $propertyId]) }}" class="pz-kpi pz-k4 rounded-2xl p-4 block relative group">
         <div class="text-[11px] uppercase tracking-wide text-white/80"><i class="fa-solid fa-bed fa-fw"></i> Occupancy</div>
         <div class="font-display font-black text-2xl mt-2">{{ $k['occupancy'] }}%</div>
         <div class="text-xs mt-1 text-white/85">{{ $k['filled'] }} of {{ $k['beds'] }} beds filled</div>
-    </div>
-    <div class="pz-kpi pz-k5 rounded-2xl p-4">
+        <i class="fa-solid fa-arrow-right absolute top-4 right-4 text-xs opacity-0 group-hover:opacity-90 transition"></i>
+    </a>
+    <a href="{{ route('owner.tenants.index', ['property' => $propertyId]) }}" class="pz-kpi pz-k5 rounded-2xl p-4 block relative group">
         <div class="text-[11px] uppercase tracking-wide text-white/80"><i class="fa-solid fa-users fa-fw"></i> Tenants</div>
         <div class="font-display font-black text-2xl mt-2">{{ $k['tenants'] }}</div>
         <div class="text-xs mt-1 text-white/85">{{ $k['vacant'] }} {{ $k['vacant'] === 1 ? 'bed' : 'beds' }} vacant</div>
-    </div>
-    <div class="pz-kpi pz-k6 rounded-2xl p-4">
+        <i class="fa-solid fa-arrow-right absolute top-4 right-4 text-xs opacity-0 group-hover:opacity-90 transition"></i>
+    </a>
+    <a href="{{ route('owner.leads.index') }}" class="pz-kpi pz-k6 rounded-2xl p-4 block relative group">
         <div class="text-[11px] uppercase tracking-wide text-white/80"><i class="fa-solid fa-bullseye fa-fw"></i> Leads</div>
         <div class="font-display font-black text-2xl mt-2">{{ $k['leads'] }}</div>
         <div class="text-xs mt-1 text-white/85">{{ $k['closed'] }} closed</div>
-    </div>
+        <i class="fa-solid fa-arrow-right absolute top-4 right-4 text-xs opacity-0 group-hover:opacity-90 transition"></i>
+    </a>
 </div>
 
 {{-- Monthly revenue --}}
-<div class="pz-panel bg-white rounded-2xl border border-ink-900/10 p-5 mt-6">
+<div id="revenueCard" class="pz-panel bg-white rounded-2xl border border-ink-900/10 p-5 mt-6 scroll-mt-4">
     <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
         <h2 class="font-display font-bold text-xl"><i class="fa-solid fa-chart-line fa-fw text-emerald-600"></i> Monthly revenue</h2>
         <div class="flex items-center gap-4 text-xs text-ink-900/60">
