@@ -20,6 +20,8 @@ class ManagerApiAccess
     /** route => feature the owner must have granted ('' = any manager). */
     private const ALLOWED = [
         'GET owner/dashboard' => '',
+        'GET owner/pg-analytics' => 'analytics',
+        'GET owner/guide' => '',
         'GET owner/profile' => '',
 
         // the list only names the manager's own properties; tenants, rooms and rent need it

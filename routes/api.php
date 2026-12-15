@@ -270,6 +270,10 @@ Route::prefix('owner')->middleware(['role:owner,admin,pg_manager', 'manager.api'
     Route::get('/credits',         [OwnerController::class, 'credits']);
     Route::post('/credits/order',  [OwnerController::class, 'createOrder']);
     Route::post('/credits/verify', [OwnerController::class, 'verifyPayment']);
+    // The dashboard guide: the same content as the website guide
+    Route::get('/guide', [\App\Http\Controllers\Api\OwnerPgAnalyticsController::class, 'guide']);
+    // PG Analytics: the same report as the website Analytics page
+    Route::get('/pg-analytics', [\App\Http\Controllers\Api\OwnerPgAnalyticsController::class, 'show']);
     // Bed Wallet (owner only, checked inside): the deal, balance, history and top-up
     Route::get('/bed-wallet',          [\App\Http\Controllers\Api\OwnerBedWalletController::class, 'show']);
     Route::post('/bed-wallet/order',   [\App\Http\Controllers\Api\OwnerBedWalletController::class, 'order'])->middleware('throttle:20,1');
