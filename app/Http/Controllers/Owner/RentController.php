@@ -427,7 +427,15 @@ class RentController extends Controller
 
         $name = 'Receipt-' . $payment->receipt_number . '.pdf';
 
-        return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.rent-receipt', compact('payment'))->setPaper('a4')->download($name);
+        return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.rent-receipt', ['payment' => $payment, 'logo' => $this->logoDataUri()])->setPaper('a4')->download($name);
+    }
+
+    /** The Pizi logo as a data: address, so the PDF needs no web request to show it. */
+    private function logoDataUri(): ?string
+    {
+        $path = public_path('assets/images/logo.png');
+
+        return is_file($path) ? 'data:image/png;base64,' . base64_encode(file_get_contents($path)) : null;
     }
 
     private function authorizeReceipt(RentPayment $payment): void

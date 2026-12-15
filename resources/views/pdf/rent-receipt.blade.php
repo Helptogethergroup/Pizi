@@ -29,7 +29,7 @@
     $inr = fn ($n, $d = 0) => 'Rs. ' . number_format((float) $n, $d);
 @endphp
 <table class="head"><tr>
-    <td><div class="brand">PIZI</div><div class="muted" style="font-size:9.5px">Live Better. Stay Smarter.</div></td>
+    <td>@if($logo)<img src="{{ $logo }}" alt="Pizi" style="height: 46px; width: auto;">@else<div class="brand">PIZI</div>@endif<div class="muted" style="font-size:9.5px; margin-top:2px">Live Better. Stay Smarter.</div></td>
     <td style="text-align:right"><div class="label">Rent receipt</div><div class="big" style="font-family: DejaVu Sans Mono, monospace">{{ $payment->receipt_number }}</div><div class="muted">{{ $payment->paid_at->format('d M Y, h:i A') }}</div></td>
 </tr></table>
 
@@ -54,7 +54,7 @@
         <td style="vertical-align:middle">
             <div class="label" style="color:#065f46">Amount paid</div>
             <div class="num">{{ $inr($payment->amount, 2) }}</div>
-            <div style="color:#047857">by {{ $payment->method_label }}@if($payment->transaction_ref) - Ref {{ $payment->transaction_ref }}@endif</div>
+            <div style="color:#047857">by {{ ucwords(str_replace("_", " ", $payment->payment_method)) }}@if($payment->transaction_ref) - Ref {{ $payment->transaction_ref }}@endif</div>
         </td>
         <td style="text-align:right; vertical-align:middle">
             @if($due > 0)

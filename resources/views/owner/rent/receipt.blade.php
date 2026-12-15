@@ -44,7 +44,7 @@
 
         <div class="flex justify-between items-start pb-5 border-b-2 border-gray-900">
             <div>
-                <h1 class="font-extrabold text-3xl tracking-tight text-gray-900">PIZI</h1>
+                <img src="{{ asset('assets/images/logo.png') }}" alt="Pizi" class="h-12 w-auto">
                 <p class="text-xs text-gray-500 mt-1">Live Better. Stay Smarter.</p>
             </div>
             <div class="text-right">
