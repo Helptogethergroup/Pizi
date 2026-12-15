@@ -35,7 +35,10 @@
         /* Desktop - always visible, no transform */
         @media (min-width: 768px) {
             #sidebar {
-                position: relative;
+                position: sticky;
+                top: 0;
+                height: 100vh;
+                align-self: flex-start;
                 transform: none !important;
                 display: flex;
             }
@@ -57,7 +60,7 @@
 
     {{-- ===== SIDEBAR ===== --}}
     <aside id="sidebar"
-           class="w-64 bg-ink-950 text-cream flex-shrink-0 flex flex-col h-screen md:h-auto overflow-y-auto">
+           class="w-64 bg-ink-950 text-cream flex-shrink-0 flex flex-col h-screen overflow-hidden">
         
         {{-- Logo + Close button --}}
         <div class="px-6 py-5 flex items-center justify-between border-b border-cream/10 flex-shrink-0">
@@ -71,6 +74,14 @@
             </button>
         </div>
 
+        {{-- Find a menu item quickly --}}
+        <div class="px-4 pt-4 flex-shrink-0">
+            <label class="relative block">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-cream/50"></i>
+                <input type="search" id="navSearch" placeholder="Search menu…" autocomplete="off" class="w-full pl-9 pr-3 py-2 rounded-lg bg-cream/10 text-sm text-cream placeholder-cream/40 border border-transparent focus:border-coral-500 focus:outline-none">
+            </label>
+            <p id="navEmpty" class="hidden px-3 pt-3 text-xs text-cream/50">Nothing found.</p>
+        </div>
         <nav class="flex-1 p-4 space-y-1 text-sm overflow-y-auto">
             @php $role = auth()->user()->role; @endphp
 
@@ -110,60 +121,55 @@
                 <a href="{{ route('admin.reviews.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.reviews.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-star fa-fw" style="color:#f59e0b"></i> Reviews</a>
 
 @elseif($role === 'owner' || $role === 'pg_manager')
-                <a href="{{ route('owner.dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.dashboard') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-chart-column fa-fw"></i> Dashboard</a>
-                @if(auth()->user()->hasFeature('analytics'))
-                <a href="{{ route('owner.analytics') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.analytics') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-chart-line fa-fw"></i> Analytics</a>
-                @endif
-                @if(auth()->user()->hasFeature('properties'))
-                <a href="{{ route('owner.properties.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.properties.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-house fa-fw"></i> My Properties</a>
-                @endif
-                @if(auth()->user()->role === 'owner')
-                <a href="{{ route('owner.properties.create') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.properties.create') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-circle-plus fa-fw"></i> List new property</a>
-                @endif
-               @if(auth()->user()->role === 'owner')
-                <a href="{{ route('owner.leads.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.leads.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-bullseye fa-fw"></i> Leads</a>
-                @endif
-               @if(auth()->user()->hasFeature('tenants'))
-                <a href="{{ route('owner.tenants.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.tenants.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-users fa-fw"></i> My Tenants</a>
-                @endif
-                @if(auth()->user()->role === 'owner')
-                <a href="{{ route('owner.pg-managers.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.pg-managers.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-user fa-fw"></i> PG Managers</a>
-                @endif
-
-                @if(auth()->user()->hasFeature('rent'))
-                <a href="{{ route('owner.rent.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.rent.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-sack-dollar fa-fw"></i> Rent Collection</a>
-                @endif
-                <a href="{{ route('owner.notices.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.notices.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-bullhorn fa-fw"></i> Tenant Notices</a>
-                @if(auth()->user()->role === 'owner')
-<a href="{{ route('owner.rent.archive') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.rent.archive') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-box-archive fa-fw"></i> Bill Archive</a>
-@endif
-                @if(auth()->user()->hasFeature('complaints'))
-                <a href="{{ route('owner.complaints.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.complaints.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-screwdriver-wrench fa-fw"></i> Complaints</a>
-                @endif
-                @if(auth()->user()->hasFeature('rooms'))
-                <a href="{{ route('owner.rooms.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.rooms.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-bed fa-fw"></i> Rooms & Beds</a>
-                @endif
-                @if(auth()->user()->role === 'owner')
-                <a href="{{ route('owner.electricity.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.electricity.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-bolt fa-fw"></i> Electricity</a>
-                @endif
-                @if(auth()->user()->hasFeature('agreements'))
-                <a href="{{ route('owner.agreements.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.agreements.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-file-lines fa-fw"></i> Agreements</a>
-                @endif
-                @if(auth()->user()->role === 'pg_manager' && auth()->user()->hasFeature('leads'))
-                <a href="{{ route('owner.wallet') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.wallet') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-sack-dollar fa-fw"></i> My Credits</a>
-                @endif
-                             @if(auth()->user()->role === 'owner')
-                <a href="{{ route('owner.wallet') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.wallet') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-sack-dollar fa-fw"></i> Lead Wallet</a>
-                <a href="{{ route('owner.bed-wallet') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.bed-wallet') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-bed fa-fw"></i> Bed Wallet</a>
-                <a href="{{ route('owner.packages') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.packages') || request()->routeIs('owner.checkout') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-credit-card fa-fw"></i> Buy Credits</a>
-                <a href="{{ route('owner.invoices.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.invoices.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-receipt fa-fw"></i> My Invoices</a>
-                <a href="{{ route('owner.billing.edit') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.billing.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-building fa-fw"></i> Billing & GST Info</a>
-                <a href="{{ route('owner.reviews.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.reviews.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-star fa-fw" style="color:#f59e0b"></i> Reviews</a>
-                @endif
-
-                @if(auth()->user()->hasFeature('leads') && auth()->user()->role === 'pg_manager')
-                <a href="{{ route('owner.leads.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('owner.leads.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-bullseye fa-fw"></i> Leads</a>
-                @endif
+                @php
+                    $me = auth()->user();
+                    $isOwner = $me->role === 'owner';
+                    $r = fn (...$names) => request()->routeIs(...$names);
+                    // Grouped by what the owner is doing; A to Z inside each group.
+                    $menu = [
+                        '' => [
+                            ['Dashboard', 'chart-column', 'owner.dashboard', $r('owner.dashboard'), true],
+                            ['Analytics', 'chart-line', 'owner.analytics', $r('owner.analytics'), $me->hasFeature('analytics')],
+                        ],
+                        'Properties' => [
+                            ['Electricity', 'bolt', 'owner.electricity.index', $r('owner.electricity.*'), $isOwner],
+                            ['List new property', 'circle-plus', 'owner.properties.create', $r('owner.properties.create'), $isOwner],
+                            ['My Properties', 'house', 'owner.properties.index', $r('owner.properties.*') && !$r('owner.properties.create'), $me->hasFeature('properties')],
+                            ['Rooms & Beds', 'bed', 'owner.rooms.index', $r('owner.rooms.*'), $me->hasFeature('rooms')],
+                        ],
+                        'Tenants & rent' => [
+                            ['Agreements', 'file-lines', 'owner.agreements.index', $r('owner.agreements.*'), $me->hasFeature('agreements')],
+                            ['Bill Archive', 'box-archive', 'owner.rent.archive', $r('owner.rent.archive'), $isOwner],
+                            ['Complaints', 'screwdriver-wrench', 'owner.complaints.index', $r('owner.complaints.*'), $me->hasFeature('complaints')],
+                            ['My Tenants', 'users', 'owner.tenants.index', $r('owner.tenants.*'), $me->hasFeature('tenants')],
+                            ['Rent Collection', 'sack-dollar', 'owner.rent.index', $r('owner.rent.*') && !$r('owner.rent.archive'), $me->hasFeature('rent')],
+                            ['Tenant Notices', 'bullhorn', 'owner.notices.index', $r('owner.notices.*'), true],
+                        ],
+                        'Leads & credits' => [
+                            ['Bed Wallet', 'bed', 'owner.bed-wallet', $r('owner.bed-wallet'), $isOwner],
+                            ['Billing & GST Info', 'building', 'owner.billing.edit', $r('owner.billing.*'), $isOwner],
+                            ['Buy Credits', 'credit-card', 'owner.packages', $r('owner.packages') || $r('owner.checkout'), $isOwner],
+                            ['Lead Wallet', 'sack-dollar', 'owner.wallet', $r('owner.wallet'), $isOwner],
+                            ['Leads', 'bullseye', 'owner.leads.index', $r('owner.leads.*'), $isOwner || $me->hasFeature('leads')],
+                            ['My Credits', 'sack-dollar', 'owner.wallet', $r('owner.wallet'), !$isOwner && $me->hasFeature('leads')],
+                            ['My Invoices', 'receipt', 'owner.invoices.index', $r('owner.invoices.*'), $isOwner],
+                        ],
+                        'Team & more' => [
+                            ['PG Managers', 'user', 'owner.pg-managers.index', $r('owner.pg-managers.*'), $isOwner],
+                            ['Reviews', 'star', 'owner.reviews.index', $r('owner.reviews.*'), $isOwner],
+                        ],
+                    ];
+                @endphp
+                @foreach($menu as $group => $items)
+                    @php $items = array_values(array_filter($items, fn ($i) => $i[4])); @endphp
+                    @continue(!$items)
+                    <div class="pz-nav-group">
+                        @if($group !== '')<div class="mt-4 mb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-cream/40 pz-nav-label">{{ $group }}</div>@endif
+                        @foreach($items as [$label, $icon, $routeName, $active])
+                            <a href="{{ route($routeName) }}" data-nav="{{ strtolower($label) }}" class="pz-nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ $active ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-{{ $icon }} fa-fw"@if($icon === 'star') style="color:#f59e0b"@endif></i> {{ $label }}</a>
+                        @endforeach
+                    </div>
+                @endforeach
 
             @elseif($role === 'telecaller')
                 <a href="{{ route('telecaller.dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('telecaller.dashboard') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-chart-column fa-fw"></i> Dashboard</a>
@@ -201,13 +207,28 @@
             </div>
         </nav>
 
-        <div class="p-4 border-t border-cream/10 flex-shrink-0">
-            <div class="px-3 text-xs text-cream/50">Signed in as</div>
-            <div class="px-3 text-sm font-semibold truncate">{{ auth()->user()->name }}</div>
-            <form method="POST" action="{{ route('logout') }}" class="mt-2">@csrf
-                <button class="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-cream/5">Logout</button>
+        <div class="p-4 border-t border-cream/10 flex-shrink-0 flex items-center gap-3">
+            <div class="min-w-0 flex-1">
+                <div class="text-[10px] uppercase tracking-wide text-cream/50">Signed in as</div>
+                <div class="text-sm font-semibold truncate">{{ auth()->user()->name }}</div>
+            </div>
+            <form method="POST" action="{{ route('logout') }}">@csrf
+                <button class="px-3 py-2 text-sm font-semibold rounded-lg bg-cream/10 hover:bg-rose-500 hover:text-white transition" title="Logout"><i class="fa-solid fa-right-from-bracket fa-fw"></i> Logout</button>
             </form>
         </div>
+        <script>
+        (function () {
+            var box = document.getElementById('navSearch'); if (!box) return;
+            var links = document.querySelectorAll('#sidebar .pz-nav-link'), groups = document.querySelectorAll('#sidebar .pz-nav-group');
+            box.addEventListener('input', function () {
+                var q = box.value.trim().toLowerCase(), any = false;
+                links.forEach(function (a) { var show = !q || a.dataset.nav.indexOf(q) !== -1; a.style.display = show ? '' : 'none'; if (show) any = true; });
+                groups.forEach(function (g) { var vis = Array.prototype.some.call(g.querySelectorAll('.pz-nav-link'), function (a) { return a.style.display !== 'none'; }); g.style.display = vis ? '' : 'none'; });
+                document.getElementById('navEmpty').classList.toggle('hidden', any || !q);
+            });
+            box.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var first = Array.prototype.find.call(links, function (a) { return a.style.display !== 'none'; }); if (first) location.href = first.href; } });
+        })();
+        </script>
     </aside>
 
     {{-- ===== MAIN CONTENT ===== --}}
