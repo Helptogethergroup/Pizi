@@ -50,7 +50,14 @@ class RoomController extends Controller
             }
         }
 
-        return view('owner.rooms.index', compact('properties', 'selectedProperty', 'rooms', 'stats'));
+        // ?beds=vacant or ?beds=occupied (from the dashboard cards): only those beds, and only the rooms that have any
+        $bedFilter = in_array($request->get('beds'), ['vacant', 'occupied'], true) ? $request->get('beds') : null;
+        if ($bedFilter) {
+            $rooms = $rooms->each(fn ($r) => $r->setRelation('beds', $r->beds->where('status', $bedFilter)->values()))
+                ->filter(fn ($r) => $r->beds->isNotEmpty())->values();
+        }
+
+        return view('owner.rooms.index', compact('properties', 'selectedProperty', 'rooms', 'stats', 'bedFilter'));
     }
 
     public function create(Request $request)

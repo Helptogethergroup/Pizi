@@ -35,7 +35,8 @@ class RentController extends Controller
             }]);
 
         if ($status = $request->get('status')) {
-            $query->where('status', $status);
+            // 'unpaid' (from the dashboard cards) = pending and partly paid
+            $status === 'unpaid' ? $query->whereIn('status', ['pending', 'partial']) : $query->where('status', $status);
         }
 
         if ($method = $request->get('payment_method')) {

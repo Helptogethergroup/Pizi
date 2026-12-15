@@ -53,10 +53,17 @@
     </div>
 </div>
 
+@if(!empty($bedFilter))
+    <div class="mb-4 flex flex-wrap items-center gap-3 px-4 py-3 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 text-sm">
+        <i class="fa-solid fa-filter fa-fw"></i> Showing only <b>{{ $bedFilter === 'vacant' ? 'vacant' : 'filled' }} beds</b> of {{ $selectedProperty->name }}
+        <a href="{{ route('owner.rooms.index', ['property_id' => $selectedProperty->id]) }}" class="ml-auto font-bold underline">Show all beds</a>
+    </div>
+@endif
+
 @if($rooms->isEmpty())
     <div class="bg-white p-12 rounded-2xl border border-ink-100 text-center">
         <div class="text-5xl mb-3"><i class="fa-solid fa-bed fa-fw"></i></div>
-        <p class="text-ink-700 mb-4">No rooms in this property yet.</p>
+        <p class="text-ink-700 mb-4">{{ !empty($bedFilter) ? 'No ' . ($bedFilter === 'vacant' ? 'vacant' : 'filled') . ' beds in this property.' : 'No rooms in this property yet.' }}</p>
         <a href="{{ route('owner.rooms.create', ['property_id' => $selectedProperty->id]) }}" class="inline-block px-5 py-3 bg-coral-500 text-white rounded-xl font-bold">+ Add First Room</a>
     </div>
 @else
