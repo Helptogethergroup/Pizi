@@ -46,7 +46,7 @@
 {{-- Numbers: the owner cards open the list below, the money cards follow the period --}}
 @php $plabel = strtolower($periods[$period]); @endphp
 <div class="flex flex-wrap items-center justify-between gap-2 mt-6">
-    <div class="text-xs text-ink-900/50">Click a card to see those owners.</div>
+    <div class="text-xs text-ink-900/50">Click any card to see the owners behind it.</div>
     <form method="GET" class="flex items-center gap-2 text-xs">
         <input type="hidden" name="q" value="{{ $search }}"><input type="hidden" name="status" value="{{ $status }}">
         <label for="period" class="font-semibold text-ink-900/60">Money cards show</label>
@@ -57,22 +57,56 @@
 </div>
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3">
     @foreach([
-        ['Owners with a deal', $stats['active'], 'fa-handshake', '#e3f7ee', '#f6fdf9', '#047857', 'active'],
-        ['Ended (restricted)', $stats['expired'], 'fa-triangle-exclamation', '#ffe4e8', '#fff6f7', '#be123c', 'expired'],
-        ['No deal yet', $stats['not_on_plan'], 'fa-user-clock', '#eef1f6', '#f8f9fb', '#334155', 'none'],
-        ['Deal switched off', $stats['disabled'], 'fa-pause', '#fff2dc', '#fffaf0', '#b45309', 'disabled'],
-        ['Money in wallets', '₹' . number_format($stats['wallet_total'], 2), 'fa-wallet', '#e0efff', '#f5faff', '#1d4ed8', null],
-        ['Top-ups, ' . $plabel, '₹' . number_format($stats['topups_30d'], 2), 'fa-circle-arrow-up', '#f0e9ff', '#faf7ff', '#6d28d9', null],
-        ['Billed, ' . $plabel, '₹' . number_format($stats['billed_30d'], 2), 'fa-receipt', '#dff6f9', '#f3fcfd', '#0e7490', null],
-    ] as [$label, $value, $ic, $c1, $c2, $tc, $filter])
-        @php $href = $filter ? route('admin.bed-plans.index', ['status' => $filter, 'period' => $period]) . '#owners' : null; $on = $filter && $status === $filter; @endphp
+        ['Owners with a deal', $stats['active'], 'fa-handshake', '#e3f7ee', '#f6fdf9', '#047857', 'active', null],
+        ['Ended (restricted)', $stats['expired'], 'fa-triangle-exclamation', '#ffe4e8', '#fff6f7', '#be123c', 'expired', null],
+        ['No deal yet', $stats['not_on_plan'], 'fa-user-clock', '#eef1f6', '#f8f9fb', '#334155', 'none', null],
+        ['Deal switched off', $stats['disabled'], 'fa-pause', '#fff2dc', '#fffaf0', '#b45309', 'disabled', null],
+        ['Money in wallets', '₹' . number_format($stats['wallet_total'], 2), 'fa-wallet', '#e0efff', '#f5faff', '#1d4ed8', null, 'wallet'],
+        ['Top-ups, ' . $plabel, '₹' . number_format($stats['topups_30d'], 2), 'fa-circle-arrow-up', '#f0e9ff', '#faf7ff', '#6d28d9', null, 'topups'],
+        ['Billed, ' . $plabel, '₹' . number_format($stats['billed_30d'], 2), 'fa-receipt', '#dff6f9', '#f3fcfd', '#0e7490', null, 'billed'],
+    ] as [$label, $value, $ic, $c1, $c2, $tc, $filter, $vk])
+        @php
+            $href = $filter ? route('admin.bed-plans.index', ['status' => $filter, 'period' => $period]) . '#owners' : ($vk ? route('admin.bed-plans.index', ['view' => $vk, 'period' => $period]) . '#money' : null);
+            $on = ($filter && $status === $filter && !$view) || ($vk && $view === $vk);
+        @endphp
         <a @if($href) href="{{ $href }}" @endif class="bp-card rounded-2xl p-4 block {{ $href ? 'transition hover:-translate-y-0.5 hover:shadow-md' : '' }} {{ $on ? 'ring-2' : '' }}" style="background: linear-gradient(135deg, {{ $c1 }}, {{ $c2 }}); {{ $on ? '--tw-ring-color:' . $tc : '' }}">
             <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wide" style="color: {{ $tc }}cc"><i class="fa-solid {{ $ic }} fa-fw"></i> {{ $label }}</div>
             <div class="font-display font-black text-2xl mt-2" style="color: {{ $tc }}">{{ $value }}</div>
-            @if($href)<div class="text-[11px] mt-1 font-semibold" style="color: {{ $tc }}99">{{ $on ? 'Showing these below' : 'See these owners' }} →</div>@endif
+            @if($href)<div class="text-[11px] mt-1 font-semibold" style="color: {{ $tc }}99">{{ $on ? 'Showing below' : ($vk ? 'See which owners' : 'See these owners') }} →</div>@endif
         </a>
     @endforeach
 </div>
+@if($view && $money !== null)
+    @php
+        $vt = ['wallet' => ['Who has money in the Bed Wallet', 'Balance', '#1d4ed8', 'from-sky-50 to-blue-50'], 'topups' => ['Who topped up, ' . $plabel, 'Topped up', '#6d28d9', 'from-violet-50 to-purple-50'], 'billed' => ['Who was billed, ' . $plabel, 'Billed', '#0e7490', 'from-cyan-50 to-teal-50']][$view];
+    @endphp
+    <div id="money" class="mt-4 bg-white rounded-2xl border border-ink-900/10 overflow-hidden">
+        <div class="px-5 py-4 flex items-center justify-between bg-gradient-to-r {{ $vt[3] }}">
+            <div>
+                <div class="font-display font-bold text-lg" style="color: {{ $vt[2] }}">{{ $vt[0] }}</div>
+                <div class="text-xs text-ink-900/60">{{ $money->count() }} owner(s), total ₹{{ number_format((float) $money->sum('amount'), 2) }}</div>
+            </div>
+            <a href="{{ route('admin.bed-plans.index', ['period' => $period]) }}" class="text-xs font-bold text-ink-900/60 hover:text-ink-900"><i class="fa-solid fa-xmark"></i> Close</a>
+        </div>
+        <div class="overflow-x-auto">
+        <table class="w-full text-sm min-w-[560px]">
+            <thead class="bg-ink-900/[0.03] text-left text-ink-900/55 text-[11px] uppercase tracking-wide"><tr><th class="px-5 py-3">Owner</th><th class="text-right">{{ $vt[1] }}</th>@if($view !== 'wallet')<th class="text-right">Times</th><th class="text-right">Last on</th>@endif<th class="text-right pr-5"></th></tr></thead>
+            <tbody>
+            @forelse($money as $m)
+                <tr class="border-t border-ink-900/5 hover:bg-ink-900/[0.02]">
+                    <td class="px-5 py-3"><div class="font-semibold">{{ $m->name }}</div><div class="text-xs text-ink-900/50">{{ $m->phone }}</div></td>
+                    <td class="text-right font-bold" style="color: {{ $vt[2] }}">₹{{ number_format((float) $m->amount, 2) }}</td>
+                    @if($view !== 'wallet')<td class="text-right text-ink-900/70">{{ $m->entries }}</td><td class="text-right text-xs">{{ \Illuminate\Support\Carbon::parse($m->last_at)->format('d M Y') }}</td>@endif
+                    <td class="text-right pr-5"><a href="{{ route('admin.bed-plans.owner', $m->id) }}" class="inline-block px-3 py-1.5 rounded-lg text-xs font-bold bg-white border border-ink-900/15 hover:bg-cream">Open</a></td>
+                </tr>
+            @empty
+                <tr><td colspan="5" class="px-5 py-8 text-center text-ink-900/50">Nobody yet.</td></tr>
+            @endforelse
+            </tbody>
+        </table>
+        </div>
+    </div>
+@endif
 {{-- Owners and their deals --}}
 <div id="owners" class="mt-8 bg-white rounded-2xl border border-ink-900/10 overflow-hidden">
     <div class="p-5 border-b border-ink-900/10 flex flex-wrap items-center gap-3 bg-gradient-to-r from-sky-50 to-indigo-50">

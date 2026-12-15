@@ -58,6 +58,21 @@ class BedPlanController extends Controller
             'billed_30d' => (float) DB::table('bed_wallet_transactions')->whereIn('source', ['plan_renewal', 'new_beds'])->where('created_at', '>=', $since)->sum('amount'),
         ];
 
+        // which owners are behind a money card (the card the admin clicked)
+        $view = in_array($request->get('view'), ['wallet', 'topups', 'billed'], true) ? $request->get('view') : null;
+        $money = null;
+        if ($view === 'wallet') {
+            $money = DB::table('bed_wallets as w')->join('users as u', 'u.id', '=', 'w.user_id')
+                ->where('w.balance', '>', 0)->orderByDesc('w.balance')
+                ->get(['u.id', 'u.name', 'u.phone', DB::raw('w.balance as amount'), DB::raw('NULL as entries'), DB::raw('NULL as last_at')]);
+        } elseif ($view) {
+            $sources = $view === 'topups' ? ['topup'] : ['plan_renewal', 'new_beds'];
+            $money = DB::table('bed_wallet_transactions as t')->join('users as u', 'u.id', '=', 't.user_id')
+                ->whereIn('t.source', $sources)->where('t.created_at', '>=', $since)
+                ->groupBy('u.id', 'u.name', 'u.phone')->orderByRaw('SUM(t.amount) DESC')
+                ->get(['u.id', 'u.name', 'u.phone', DB::raw('SUM(t.amount) as amount'), DB::raw('COUNT(*) as entries'), DB::raw('MAX(t.created_at) as last_at')]);
+        }
+
         $pickOwners = User::where('role', 'owner')->orderBy('name')->get(['id', 'name', 'phone']);
 
         return view('admin.bed-plans.index', [
@@ -68,6 +83,8 @@ class BedPlanController extends Controller
             'owners' => $owners,
             'stats' => $stats,
             'periods' => $periods,
+            'view' => $view,
+            'money' => $money,
             'period' => $period,
             'search' => $search,
             'status' => $status,
