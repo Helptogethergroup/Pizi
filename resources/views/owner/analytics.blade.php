@@ -42,11 +42,11 @@
                 <option value="{{ $p->id }}" @selected($propertyId === $p->id)>{{ $p->name }}</option>
             @endforeach
         </select>
-        <div class="inline-flex p-1 rounded-xl bg-ink-900/5 text-sm font-bold">
-            @foreach([3 => '3 months', 6 => '6 months', 12 => '12 months'] as $m => $label)
-                <a href="{{ $url(['months' => $m]) }}" class="px-3.5 py-1.5 rounded-lg transition {{ $months === $m ? 'bg-ink-900 text-white' : 'text-ink-900/60 hover:text-ink-900' }}">{{ $label }}</a>
+        <select name="months" onchange="this.form.submit()" class="px-3 py-2.5 rounded-xl border border-ink-200 bg-white text-sm font-semibold">
+            @foreach(range(1, 12) as $m)
+                <option value="{{ $m }}" @selected($months === $m)>Last {{ $m }} {{ $m === 1 ? 'month' : 'months' }}</option>
             @endforeach
-        </div>
+        </select>
     </form>
 </div>
 

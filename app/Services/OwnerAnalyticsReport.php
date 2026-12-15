@@ -15,7 +15,7 @@ class OwnerAnalyticsReport
 {
     public function make(User $owner, ?int $propertyId, int $months): array
     {
-        $months = in_array($months, [3, 6, 12], true) ? $months : 6;
+        $months = ($months >= 1 && $months <= 12) ? $months : 6;
         $managed = collect($owner->getManagedPropertyIds())->map(fn ($i) => (int) $i)->all();
         $scope = ($propertyId && in_array($propertyId, $managed, true)) ? [$propertyId] : $managed;
 
