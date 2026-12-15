@@ -48,16 +48,16 @@
 </style>
 <div class="mt-6 flex items-center justify-between">
     <h2 class="font-display font-bold text-lg">Your PGs at a glance</h2>
-    @if($pgReports->count() > 6)<a href="{{ route('owner.properties.index') }}" class="text-coral-600 text-sm font-semibold">All {{ $pgReports->count() }} →</a>@endif
+    <span class="text-xs text-ink-900/50">{{ $pgReports->count() }} {{ $pgReports->count() === 1 ? 'property' : 'properties' }}</span>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mt-3">
-    @foreach($pgReports->take(6) as $r)
+    @foreach($pgReports as $r)
         @php
             $p = $r['property'];
             $occ = $r['occupancy'];
             $occColor = $occ >= 80 ? 'bg-emerald-500' : ($occ >= 50 ? 'bg-amber-500' : 'bg-rose-500');
         @endphp
-        <div class="pz-card bg-white rounded-2xl border border-ink-900/10 p-4" style="animation-delay: {{ $loop->index * 90 }}ms">
+        <div class="pz-card {{ $loop->index >= 6 ? 'hidden pz-more' : '' }} bg-white rounded-2xl border border-ink-900/10 p-4" style="animation-delay: {{ ($loop->index % 6) * 90 }}ms">
             <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                     <div class="font-display font-bold truncate">{{ $p->name }}</div>
@@ -91,8 +91,22 @@
         </div>
     @endforeach
 </div>
+@if($pgReports->count() > 6)
+    <div class="mt-4 text-center">
+        <button type="button" id="pgSeeAll" class="px-5 py-2.5 rounded-xl border border-ink-200 bg-white text-sm font-bold text-ink-800 hover:bg-cream transition" data-more="See all {{ $pgReports->count() }} PGs"><span>See all {{ $pgReports->count() }} PGs</span> <i class="fa-solid fa-chevron-down fa-fw"></i></button>
+    </div>
+@endif
 <script>
 (function () {
+    var seeAll = document.getElementById('pgSeeAll');
+    if (seeAll) seeAll.addEventListener('click', function () {
+        var open = seeAll.dataset.open === '1';
+        document.querySelectorAll('.pz-more').forEach(function (c) { c.classList.toggle('hidden', open); });
+        seeAll.dataset.open = open ? '' : '1';
+        seeAll.querySelector('span').textContent = open ? seeAll.dataset.more : 'Show less';
+        seeAll.querySelector('i').className = 'fa-solid fa-fw ' + (open ? 'fa-chevron-down' : 'fa-chevron-up');
+        if (!open) { var first = document.querySelector('.pz-more'); if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    });
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     requestAnimationFrame(function () { document.querySelectorAll('.pz-bar').forEach(function (b) { b.style.width = b.dataset.width + '%'; }); });
     document.querySelectorAll('[data-count]').forEach(function (el) {
