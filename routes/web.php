@@ -382,6 +382,7 @@ Route::post('/guide/dismiss', [\App\Http\Controllers\Owner\GuideController::clas
     Route::post('/rent/{bill}/payment-otp', [\App\Http\Controllers\Owner\RentController::class, 'sendPaymentOtp'])->name('rent.payment.otp');
     Route::delete('/rent/payments/{payment}', [\App\Http\Controllers\Owner\RentController::class, 'deletePayment'])->name('rent.payment.delete');
     Route::get('/rent/receipt/{payment}', [\App\Http\Controllers\Owner\RentController::class, 'receipt'])->name('rent.receipt');
+    Route::get('/rent/receipt/{payment}/pdf', [\App\Http\Controllers\Owner\RentController::class, 'receiptPdf'])->name('rent.receipt.pdf');
    Route::post('/rent/{bill}/reminder', [\App\Http\Controllers\Owner\RentController::class, 'sendReminder'])->name('rent.reminder');
 
 

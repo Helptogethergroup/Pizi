@@ -415,6 +415,23 @@ class RentController extends Controller
 
     public function receipt(RentPayment $payment)
     {
+        $this->authorizeReceipt($payment);
+
+        return view('owner.rent.receipt', compact('payment'));
+    }
+
+    /** The same receipt as a PDF file to download or send to the tenant. */
+    public function receiptPdf(RentPayment $payment)
+    {
+        $this->authorizeReceipt($payment);
+
+        $name = 'Receipt-' . $payment->receipt_number . '.pdf';
+
+        return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.rent-receipt', compact('payment'))->setPaper('a4')->download($name);
+    }
+
+    private function authorizeReceipt(RentPayment $payment): void
+    {
         $this->checkAccess();
 
         if (!auth()->user()->isAdmin()
@@ -422,8 +439,7 @@ class RentController extends Controller
             abort(403);
         }
 
-        $payment->load('bill.property', 'tenant');
-        return view('owner.rent.receipt', compact('payment'));
+        $payment->load('bill.property', 'tenant', 'receivedBy');
     }
 
     /**
