@@ -14,6 +14,30 @@
     </a>
 </div>
 
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+    <style>
+        @keyframes pzFlow { 0% { background-position: 0% 50% } 50% { background-position: 100% 50% } 100% { background-position: 0% 50% } }
+        .pz-stat { background-size: 220% 220%; animation: pzFlow 9s ease-in-out infinite; color: #fff; box-shadow: 0 10px 24px -14px var(--pz-glow); transition: transform .2s ease; }
+        .pz-stat:hover { transform: translateY(-3px); }
+        .pz-stat-1 { background-image: linear-gradient(120deg, #0b1b34, #1d3f73, #0e7490, #0b1b34); --pz-glow: #1d3f73; }
+        .pz-stat-2 { background-image: linear-gradient(120deg, #047857, #10b981, #0d9488, #047857); --pz-glow: #059669; }
+        .pz-stat-3 { background-image: linear-gradient(120deg, #f97316, #ff6b57, #ec4899, #f97316); --pz-glow: #f97316; }
+        .pz-stat-4 { background-image: linear-gradient(120deg, #6d28d9, #8b5cf6, #3b82f6, #6d28d9); --pz-glow: #7c3aed; }
+        @media (prefers-reduced-motion: reduce) { .pz-stat { animation: none; } }
+    </style>
+    @foreach([
+        ['Total properties', $stats['properties'], 'pz-stat-1', 'fa-building'],
+        ['Active', $stats['active'], 'pz-stat-2', 'fa-circle-check'],
+        ['Total views', number_format($stats['total_views']), 'pz-stat-3', 'fa-eye'],
+        ['Total leads', $stats['total_leads'], 'pz-stat-4', 'fa-bullseye'],
+    ] as [$l, $v, $c, $ic])
+        <div class="pz-stat {{ $c }} p-5 rounded-2xl">
+            <div class="text-xs uppercase tracking-wide text-white/80"><i class="fa-solid {{ $ic }} fa-fw"></i> {{ $l }}</div>
+            <div class="font-display font-black text-3xl mt-2">{{ $v }}</div>
+        </div>
+    @endforeach
+</div>
+
 @if(($pgReports ?? collect())->isNotEmpty())
 <style>
     @keyframes pzUp { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
@@ -82,20 +106,6 @@
 })();
 </script>
 @endif
-<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
-    @foreach([
-        ['Total properties', $stats['properties'], 'bg-ink-900 text-cream'],
-        ['Active', $stats['active'], 'bg-emerald-100 text-emerald-900'],
-        ['Total views', number_format($stats['total_views']), 'bg-coral-50 text-coral-900'],
-        ['Total leads', $stats['total_leads'], 'bg-violet-100 text-violet-900'],
-    ] as [$l, $v, $c])
-        <div class="p-5 rounded-2xl {{ $c }}">
-            <div class="text-xs uppercase tracking-wide opacity-70">{{ $l }}</div>
-            <div class="font-display font-black text-3xl mt-2">{{ $v }}</div>
-        </div>
-    @endforeach
-</div>
-
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-10">
     <div class="lg:col-span-3 bg-white p-6 rounded-2xl border border-ink-900/10">
         <div class="flex justify-between items-center mb-4">
