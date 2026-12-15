@@ -32,6 +32,9 @@
             }
         }
         
+        #sidebar details > summary { list-style: none; }
+        #sidebar details > summary::-webkit-details-marker { display: none; }
+        #sidebar details[open] > summary .pz-chev { transform: rotate(180deg); }
         /* Desktop - always visible, no transform */
         @media (min-width: 768px) {
             #sidebar {
@@ -86,39 +89,73 @@
             @php $role = auth()->user()->role; @endphp
 
             @if($role === 'admin')
-                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.dashboard') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-chart-column fa-fw"></i> Dashboard</a>
-                <a href="{{ route('admin.analytics.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.analytics.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-chart-line fa-fw"></i> Analytics</a>
-              <a href="/admin/chat-analytics" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->path() === 'admin/chat-analytics' ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-comment-dots fa-fw"></i> Chat Analytics</a>
-                <a href="{{ route('admin.properties.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.properties.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-house fa-fw"></i> Properties</a>
-                <a href="{{ route('admin.properties.create') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5">+ Add Property</a>
                 @php
+                    $r = fn (...$names) => request()->routeIs(...$names);
                     $pendingReports = \App\Models\LeadReport::where('status', 'pending')->count();
+                    // [label, icon, url, is it the open page, badge number]
+                    $adminMenu = [
+                        'Analytics' => [
+                            ['Analytics', 'chart-line', route('admin.analytics.index'), $r('admin.analytics.*'), 0],
+                            ['Chat Analytics', 'comment-dots', url('/admin/chat-analytics'), request()->path() === 'admin/chat-analytics', 0],
+                            ['Lead insights', 'chart-column', route('admin.lead-insights.index'), $r('admin.lead-insights.*'), 0],
+                            ['PG Overview', 'chart-pie', route('admin.pg.overview'), $r('admin.pg.*'), 0],
+                        ],
+                        'Leads' => [
+                            ['All Leads', 'bullseye', route('admin.leads.index'), $r('admin.leads.*'), 0],
+                            ['+ Add Lead', 'plus', route('leads.manual.create'), $r('leads.manual.*'), 0],
+                            ['Lead reports', 'flag', route('admin.lead-reports.index'), $r('admin.lead-reports.*'), $pendingReports],
+                            ['Telecallers', 'phone', route('admin.telecallers.index'), $r('admin.telecallers.*'), 0],
+                            ['Ad Form Mapping', 'clipboard-list', route('admin.ad-lead-forms.index'), $r('admin.ad-lead-forms.*'), 0],
+                        ],
+                        'Properties' => [
+                            ['Properties', 'house', route('admin.properties.index'), $r('admin.properties.*') && !$r('admin.properties.create'), 0],
+                            ['+ Add Property', 'plus', route('admin.properties.create'), $r('admin.properties.create'), 0],
+                            ['All Rooms', 'bed', route('admin.rooms.index'), $r('admin.rooms.*'), 0],
+                            ['Reviews', 'star', route('admin.reviews.index'), $r('admin.reviews.*'), 0],
+                        ],
+                        'Tenants & rent' => [
+                            ['All Tenants', 'users', route('admin.tenants.index'), $r('admin.tenants.*'), 0],
+                            ['All Agreements', 'file-lines', route('admin.agreements.index'), $r('admin.agreements.*'), 0],
+                            ['All Rent Bills', 'sack-dollar', route('admin.rent.index'), $r('admin.rent.*'), 0],
+                            ['All Complaints', 'screwdriver-wrench', route('admin.complaints.index'), $r('admin.complaints.*'), 0],
+                        ],
+                        'Money & plans' => [
+                            ['Bed Plan', 'bed', route('admin.bed-plans.index'), $r('admin.bed-plans.*'), 0],
+                            ['Invoices', 'receipt', route('admin.invoices.index'), $r('admin.invoices.*'), 0],
+                            ['Lead Wallets', 'sack-dollar', route('admin.wallets.index'), $r('admin.wallets.*'), 0],
+                            ['Packages', 'credit-card', route('admin.packages.index'), $r('admin.packages.*'), 0],
+                            ['Pricing', 'dollar-sign', route('admin.pricing.index'), $r('admin.pricing.*'), 0],
+                        ],
+                        'People' => [
+                            ['Field Tracker', 'car', route('admin.field-tracker.index'), $r('admin.field-tracker.*'), 0],
+                            ['Login Activity', 'clock-rotate-left', route('admin.users.activity'), $r('admin.users.activity'), 0],
+                            ['Users', 'users', route('admin.users.index'), $r('admin.users.*') && !$r('admin.users.activity'), 0],
+                        ],
+                        'Website & app' => [
+                            ['App Messages', 'mobile-screen', route('admin.app-updates'), $r('admin.app-updates*'), 0],
+                            ['Blogs', 'pen-to-square', route('admin.blogs.index'), $r('admin.blogs.*'), 0],
+                        ],
+                    ];
                 @endphp
-                <a href="{{ route('admin.lead-reports.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.lead-reports.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-flag fa-fw"></i> Lead reports @if($pendingReports > 0)<span class="ml-auto text-xs bg-rose-500 text-white rounded-full px-2 py-0.5">{{ $pendingReports }}</span>@endif</a>
-                <a href="{{ route('admin.lead-insights.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.lead-insights.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-chart-column fa-fw"></i> Lead insights</a>
-                <a href="{{ route('admin.leads.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.leads.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-bullseye fa-fw"></i> All Leads</a>
-                <a href="{{ route('admin.telecallers.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.telecallers.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-phone fa-fw"></i> Telecallers</a>
-                <a href="{{ route('admin.ad-lead-forms.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.ad-lead-forms.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-clipboard-list fa-fw"></i> Ad Form Mapping</a>
-                <a href="{{ route('admin.invoices.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.invoices.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-receipt fa-fw"></i> Invoices</a>
-                <a href="{{ route('leads.manual.create') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('leads.manual.*') ? 'bg-cream/10 text-coral-500' : '' }}">+ Add Lead</a>
-                <a href="{{ route('admin.users.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.users.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-users fa-fw"></i> Users</a>
-                <a href="{{ route('admin.users.activity') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.users.activity') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-chart-column fa-fw"></i> Login Activity</a>
-                <a href="{{ route('admin.wallets.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.wallets.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-sack-dollar fa-fw"></i> Lead Wallets</a>
-                <a href="{{ route('admin.bed-plans.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.bed-plans.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-bed fa-fw"></i> Bed Plan</a>
-                <a href="{{ route('admin.app-updates') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.app-updates*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-mobile-screen fa-fw"></i> App Messages</a>
-                <a href="{{ route('admin.pricing.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.pricing.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-dollar-sign fa-fw"></i> Pricing</a>
-                <a href="{{ route('admin.blogs.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.blogs.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-pen-to-square fa-fw"></i> Blogs</a>
-                <a href="{{ route('admin.field-tracker.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.field-tracker.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-car fa-fw"></i> Field Tracker</a>
-                <a href="{{ route('admin.packages.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.packages.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-credit-card fa-fw"></i> Packages</a>
-
-                <div class="mt-4 mb-2 px-3 text-xs font-bold uppercase text-cream/40">PG Management</div>
-                <a href="{{ route('admin.rooms.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.rooms.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-bed fa-fw"></i> All Rooms</a>
-                <a href="{{ route('admin.agreements.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.agreements.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-file-lines fa-fw"></i> All Agreements</a>
-                <a href="{{ route('admin.pg.overview') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.pg.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-chart-column fa-fw"></i> PG Overview</a>
-                <a href="{{ route('admin.tenants.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.tenants.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-users fa-fw"></i> All Tenants</a>
-                <a href="{{ route('admin.rent.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.rent.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-sack-dollar fa-fw"></i> All Rent Bills</a>
-                <a href="{{ route('admin.complaints.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.complaints.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-screwdriver-wrench fa-fw"></i> All Complaints</a>
-                <a href="{{ route('admin.reviews.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('admin.reviews.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-star fa-fw" style="color:#f59e0b"></i> Reviews</a>
+                <a href="{{ route('admin.dashboard') }}" data-nav="dashboard" class="pz-nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ $r('admin.dashboard') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-chart-column fa-fw"></i> Dashboard</a>
+                @foreach($adminMenu as $group => $items)
+                    @php
+                        $hasActive = collect($items)->contains(fn ($i) => $i[3]);
+                        $groupBadge = collect($items)->sum(fn ($i) => $i[4]);
+                    @endphp
+                    <details class="pz-nav-group mt-1" data-open="{{ $hasActive ? 1 : 0 }}" @if($hasActive) open @endif>
+                        <summary class="pz-nav-head flex items-center gap-2 px-3 py-2.5 rounded-lg hover:bg-cream/5 cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider {{ $hasActive ? 'text-coral-500' : 'text-cream/60' }}">
+                            <span class="flex-1">{{ $group }}</span>
+                            @if($groupBadge > 0)<span class="text-[10px] bg-rose-500 text-white rounded-full px-1.5 py-0.5 normal-case tracking-normal">{{ $groupBadge }}</span>@endif
+                            <i class="fa-solid fa-chevron-down text-[10px] pz-chev transition-transform"></i>
+                        </summary>
+                        <div class="ml-3 pl-2 border-l border-cream/10 space-y-0.5 pb-1">
+                            @foreach($items as [$label, $icon, $href, $active, $badge])
+                                <a href="{{ $href }}" data-nav="{{ strtolower($label) }} {{ strtolower($group) }}" class="pz-nav-link flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-cream/5 {{ $active ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-{{ $icon }} fa-fw"@if($icon === 'star') style="color:#f59e0b"@endif></i> {{ $label }} @if($badge > 0)<span class="ml-auto text-xs bg-rose-500 text-white rounded-full px-2 py-0.5">{{ $badge }}</span>@endif</a>
+                            @endforeach
+                        </div>
+                    </details>
+                @endforeach
 
 @elseif($role === 'owner' || $role === 'pg_manager')
                 @php
@@ -223,7 +260,7 @@
             box.addEventListener('input', function () {
                 var q = box.value.trim().toLowerCase(), any = false;
                 links.forEach(function (a) { var show = !q || a.dataset.nav.indexOf(q) !== -1; a.style.display = show ? '' : 'none'; if (show) any = true; });
-                groups.forEach(function (g) { var vis = Array.prototype.some.call(g.querySelectorAll('.pz-nav-link'), function (a) { return a.style.display !== 'none'; }); g.style.display = vis ? '' : 'none'; });
+                groups.forEach(function (g) { var vis = Array.prototype.some.call(g.querySelectorAll('.pz-nav-link'), function (a) { return a.style.display !== 'none'; }); g.style.display = vis ? '' : 'none'; if (g.tagName === 'DETAILS') g.open = q ? vis : g.dataset.open === '1'; });
                 document.getElementById('navEmpty').classList.toggle('hidden', any || !q);
             });
             box.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var first = Array.prototype.find.call(links, function (a) { return a.style.display !== 'none'; }); if (first) location.href = first.href; } });
