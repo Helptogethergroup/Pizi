@@ -172,17 +172,17 @@ document.querySelectorAll('.pz-remind').forEach(function (btn) {
     @keyframes pzPgFlow { 0% { background-position: 0% 50% } 50% { background-position: 100% 50% } 100% { background-position: 0% 50% } }
     .pz-card { opacity: 0; animation: pzUp .55s cubic-bezier(.2,.7,.2,1) forwards; transition: transform .2s ease, box-shadow .2s ease; }
     .pz-card:hover { transform: translateY(-3px); }
-    .pz-pg { background-size: 220% 220%; animation: pzUp .55s cubic-bezier(.2,.7,.2,1) forwards, pzPgFlow 10s ease-in-out infinite; box-shadow: 0 12px 26px -16px var(--pz-glow); }
-    .pz-pg-0 { background-image: linear-gradient(125deg, #0b1b34, #1d3f73, #0e7490, #0b1b34); --pz-glow: #1d3f73; }
-    .pz-pg-1 { background-image: linear-gradient(125deg, #047857, #10b981, #0d9488, #047857); --pz-glow: #059669; }
-    .pz-pg-2 { background-image: linear-gradient(125deg, #ea580c, #ff6b57, #ec4899, #ea580c); --pz-glow: #f97316; }
-    .pz-pg-3 { background-image: linear-gradient(125deg, #6d28d9, #8b5cf6, #3b82f6, #6d28d9); --pz-glow: #7c3aed; }
-    .pz-pg-4 { background-image: linear-gradient(125deg, #0369a1, #0ea5e9, #14b8a6, #0369a1); --pz-glow: #0284c7; }
-    .pz-pg-5 { background-image: linear-gradient(125deg, #be123c, #f43f5e, #f59e0b, #be123c); --pz-glow: #e11d48; }
+    .pz-pg { background-size: 220% 220%; animation: pzUp .55s cubic-bezier(.2,.7,.2,1) forwards, pzPgFlow 10s ease-in-out infinite; border: 1px solid rgba(15, 23, 42, .08); border-top: 4px solid var(--pz-acc); box-shadow: 0 10px 24px -18px rgba(15, 23, 42, .35); color: #0f1b2d; }
+    .pz-pg-0 { background-image: linear-gradient(125deg, #e0ecff, #eef4ff, #d6f0f7, #e0ecff); --pz-acc: #2563eb; }
+    .pz-pg-1 { background-image: linear-gradient(125deg, #dcf5e8, #eefaf3, #d3f3ee, #dcf5e8); --pz-acc: #059669; }
+    .pz-pg-2 { background-image: linear-gradient(125deg, #ffe6dc, #fff3ee, #ffe0ee, #ffe6dc); --pz-acc: #ea580c; }
+    .pz-pg-3 { background-image: linear-gradient(125deg, #ebe3ff, #f5f1ff, #dfe9ff, #ebe3ff); --pz-acc: #7c3aed; }
+    .pz-pg-4 { background-image: linear-gradient(125deg, #d9f0fb, #edf8fd, #d4f5ee, #d9f0fb); --pz-acc: #0284c7; }
+    .pz-pg-5 { background-image: linear-gradient(125deg, #ffe1e7, #fff0f3, #fdf0d5, #ffe1e7); --pz-acc: #e11d48; }
     .pz-tile { display: block; transition: transform .15s ease, background-color .15s ease; }
-    .pz-tile:hover { transform: scale(1.06); background-color: rgba(255,255,255,.28); }
+    .pz-tile:hover { transform: scale(1.05); background-color: #fff; }
     .pz-row { transition: background-color .15s ease; }
-    .pz-row:hover { background-color: rgba(255,255,255,.16); }
+    .pz-row:hover { background-color: rgba(255,255,255,.75); }
     .pz-bar { width: 0; transition: width 1.1s cubic-bezier(.2,.7,.2,1) .25s; }
     @media (prefers-reduced-motion: reduce) { .pz-card, .pz-pg { animation: none; opacity: 1; } .pz-bar { transition: none; } .pz-tile:hover { transform: none; } }
 </style>
@@ -198,36 +198,36 @@ document.querySelectorAll('.pz-remind').forEach(function (btn) {
             $rooms = route('owner.rooms.index', ['property_id' => $p->id]);
             $tenantsUrl = route('owner.tenants.index', ['property' => $p->id]);
         @endphp
-        <div class="pz-card pz-pg pz-pg-{{ $loop->index % 6 }} {{ $loop->index >= 6 ? 'hidden pz-more' : '' }} rounded-2xl p-4 text-white" style="animation-delay: {{ ($loop->index % 6) * 90 }}ms, 0s">
+        <div class="pz-card pz-pg pz-pg-{{ $loop->index % 6 }} {{ $loop->index >= 6 ? 'hidden pz-more' : '' }} rounded-2xl p-4" style="animation-delay: {{ ($loop->index % 6) * 90 }}ms, 0s">
             <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                     <div class="font-display font-bold truncate">{{ $p->name }}</div>
-                    <div class="text-xs text-white/75 truncate"><i class="fa-solid fa-location-dot fa-fw"></i> {{ $p->locality?->name ?? 'Location not given' }}</div>
+                    <div class="text-xs text-ink-900/75 truncate"><i class="fa-solid fa-location-dot fa-fw"></i> {{ $p->locality?->name ?? 'Location not given' }}</div>
                 </div>
-                <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/25">{{ $p->is_active ? 'Live' : 'Hidden' }}</span>
+                <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/80 text-ink-900/70" style="color: {{ $p->is_active ? '#047857' : '#64748b' }}">{{ $p->is_active ? 'Live' : 'Hidden' }}</span>
             </div>
 
             <div class="mt-3 grid grid-cols-3 gap-2 text-center">
-                <a href="{{ $rooms }}" class="pz-tile rounded-xl bg-white/15 py-1.5" title="All beds of {{ $p->name }}"><div class="font-display font-black text-xl leading-none" data-count="{{ $r['beds'] }}">{{ $r['beds'] }}</div><div class="text-[10px] uppercase tracking-wide text-white/75 mt-1">Beds</div></a>
-                <a href="{{ $rooms }}&beds=occupied" class="pz-tile rounded-xl bg-white/15 py-1.5" title="Filled beds of {{ $p->name }}"><div class="font-display font-black text-xl leading-none" data-count="{{ $r['filled'] }}">{{ $r['filled'] }}</div><div class="text-[10px] uppercase tracking-wide text-white/75 mt-1">Filled</div></a>
-                <a href="{{ $rooms }}&beds=vacant" class="pz-tile rounded-xl bg-white/15 py-1.5" title="Vacant beds of {{ $p->name }}"><div class="font-display font-black text-xl leading-none" data-count="{{ $r['vacant'] }}">{{ $r['vacant'] }}</div><div class="text-[10px] uppercase tracking-wide text-white/75 mt-1">Vacant</div></a>
+                <a href="{{ $rooms }}" class="pz-tile rounded-xl bg-white/70 py-2 shadow-sm" title="All beds of {{ $p->name }}"><div class="font-display font-black text-xl leading-none" data-count="{{ $r['beds'] }}">{{ $r['beds'] }}</div><div class="text-[10px] uppercase tracking-wide text-ink-900/75 mt-1">Beds</div></a>
+                <a href="{{ $rooms }}&beds=occupied" class="pz-tile rounded-xl bg-white/70 py-2 shadow-sm" title="Filled beds of {{ $p->name }}"><div class="font-display font-black text-xl leading-none" data-count="{{ $r['filled'] }}">{{ $r['filled'] }}</div><div class="text-[10px] uppercase tracking-wide text-ink-900/75 mt-1">Filled</div></a>
+                <a href="{{ $rooms }}&beds=vacant" class="pz-tile rounded-xl bg-white/70 py-2 shadow-sm" title="Vacant beds of {{ $p->name }}"><div class="font-display font-black text-xl leading-none" data-count="{{ $r['vacant'] }}">{{ $r['vacant'] }}</div><div class="text-[10px] uppercase tracking-wide text-ink-900/75 mt-1">Vacant</div></a>
             </div>
 
             <div class="mt-3">
-                <div class="flex justify-between text-[11px] text-white/80 mb-1"><span>Occupancy</span><span class="font-bold">{{ $occ }}%</span></div>
-                <div class="h-2 rounded-full bg-white/25 overflow-hidden"><div class="pz-bar h-full rounded-full bg-white" data-width="{{ $occ }}"></div></div>
+                <div class="flex justify-between text-[11px] text-ink-900/85 mb-1"><span>Occupancy</span><span class="font-bold">{{ $occ }}%</span></div>
+                <div class="h-2 rounded-full bg-white/80 overflow-hidden"><div class="pz-bar h-full rounded-full" style="background: var(--pz-acc)" data-width="{{ $occ }}"></div></div>
             </div>
 
             <dl class="mt-3 space-y-0.5 text-xs">
-                <a href="{{ $tenantsUrl }}" class="pz-row flex justify-between rounded-lg px-1.5 py-1"><dt class="text-white/75">Tenants</dt><dd class="font-semibold">{{ $r['tenants'] }}@if($r['on_notice']) <span class="text-amber-200">· {{ $r['on_notice'] }} on notice</span>@endif</dd></a>
-                <a href="{{ route('owner.rent.index', ['property_id' => $p->id, 'status' => 'unpaid']) }}" class="pz-row flex justify-between rounded-lg px-1.5 py-1"><dt class="text-white/75">Rent pending</dt><dd class="font-semibold {{ $r['rent_pending'] > 0 ? 'text-amber-200' : '' }}">@if($r['rent_pending'] > 0)₹{{ number_format($r['rent_pending']) }} <span class="font-normal text-white/70">({{ $r['rent_tenants'] }})</span>@else All clear <i class="fa-solid fa-check"></i>@endif</dd></a>
-                <a href="{{ $tenantsUrl }}" class="pz-row flex justify-between rounded-lg px-1.5 py-1"><dt class="text-white/75">Deposit pending</dt><dd class="font-semibold {{ $r['deposit_pending'] > 0 ? 'text-amber-200' : '' }}">{{ $r['deposit_pending'] > 0 ? '₹' . number_format($r['deposit_pending']) : 'None' }}</dd></a>
-                <a href="{{ route('owner.tenants.index', ['property' => $p->id, 'kyc' => 'pending']) }}" class="pz-row flex justify-between rounded-lg px-1.5 py-1"><dt class="text-white/75">KYC pending</dt><dd class="font-semibold {{ $r['kyc_pending'] > 0 ? 'text-amber-200' : '' }}">{{ $r['kyc_pending'] > 0 ? $r['kyc_pending'] . ' tenant' . ($r['kyc_pending'] > 1 ? 's' : '') : 'All done' }}</dd></a>
+                <a href="{{ $tenantsUrl }}" class="pz-row flex justify-between rounded-lg px-1.5 py-1"><dt class="text-ink-900/85">Tenants</dt><dd class="font-semibold text-ink-900">{{ $r['tenants'] }}@if($r['on_notice']) <span class="text-rose-600">· {{ $r['on_notice'] }} on notice</span>@endif</dd></a>
+                <a href="{{ route('owner.rent.index', ['property_id' => $p->id, 'status' => 'unpaid']) }}" class="pz-row flex justify-between rounded-lg px-1.5 py-1"><dt class="text-ink-900/85">Rent pending</dt><dd class="font-semibold {{ $r['rent_pending'] > 0 ? 'text-rose-600' : '' }}">@if($r['rent_pending'] > 0)₹{{ number_format($r['rent_pending']) }} <span class="font-normal text-ink-900/50">({{ $r['rent_tenants'] }})</span>@else All clear <i class="fa-solid fa-check"></i>@endif</dd></a>
+                <a href="{{ $tenantsUrl }}" class="pz-row flex justify-between rounded-lg px-1.5 py-1"><dt class="text-ink-900/85">Deposit pending</dt><dd class="font-semibold {{ $r['deposit_pending'] > 0 ? 'text-rose-600' : '' }}">{{ $r['deposit_pending'] > 0 ? '₹' . number_format($r['deposit_pending']) : 'None' }}</dd></a>
+                <a href="{{ route('owner.tenants.index', ['property' => $p->id, 'kyc' => 'pending']) }}" class="pz-row flex justify-between rounded-lg px-1.5 py-1"><dt class="text-ink-900/85">KYC pending</dt><dd class="font-semibold {{ $r['kyc_pending'] > 0 ? 'text-rose-600' : '' }}">{{ $r['kyc_pending'] > 0 ? $r['kyc_pending'] . ' tenant' . ($r['kyc_pending'] > 1 ? 's' : '') : 'All done' }}</dd></a>
             </dl>
 
-            <div class="mt-3 pt-3 border-t border-white/20 flex justify-between text-xs font-bold">
-                <a href="{{ $tenantsUrl }}" class="hover:underline">Tenants →</a>
-                <a href="{{ $rooms }}" class="text-white/80 hover:text-white hover:underline">Rooms &amp; beds →</a>
+            <div class="mt-3 pt-3 border-t border-ink-900/10 flex justify-between text-xs font-bold">
+                <a href="{{ $tenantsUrl }}" class="hover:underline" style="color: var(--pz-acc)">Tenants →</a>
+                <a href="{{ $rooms }}" class="hover:underline" style="color: var(--pz-acc)">Rooms &amp; beds →</a>
             </div>
         </div>
     @endforeach
