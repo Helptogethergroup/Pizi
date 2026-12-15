@@ -85,6 +85,11 @@ class WhatsAppSubmitUtilityTemplates extends Command
                 'Hi {{1}}, thank you for being part of Pizi. You have been added as a tenant at {{2}}. These amounts are still pending with your PG owner: {{3}}. Please pay them to your PG owner. If you have already paid, you can ignore this message.',
                 ['Rahul', 'Sunrise PG', 'Security deposit ₹9,000 and advance rent ₹6,000'],
             ],
+            // After the admin starts a Bed Plan deal and the first month is paid from the owner's Bed Wallet.
+            'bed_plan_started_v1' => [
+                'Hi {{1}}, your Pizi Bed Plan has started. Charge: Rs {{2}} per {{3}} every month, taken from your Bed Wallet. Rs {{4}} was charged today and your plan is paid until {{5}}. You can see the details in the Pizi Owner app.',
+                ['Rajesh', '100', 'bed', '8400.00', '15 Jan 2027'],
+            ],
             'owner_daily_lead_count_v2' => [
                 'Hi {{1}}, {{2}} new enquiries were received for your properties on {{3}}. Open the Pizi Owner app to see them.',
                 ['Rajesh', '5', '3 Dec 2026'],

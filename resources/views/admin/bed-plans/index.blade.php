@@ -32,18 +32,15 @@
     <div class="mt-4 bg-rose-50 border border-rose-200 text-rose-900 px-4 py-3 rounded-xl text-sm">{{ session('error') }}</div>
 @endif
 
-{{-- How it works --}}
-<div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-6">
-    @foreach([
-        ['fa-user-check', 'Pick an owner', 'Open the owner from the list below.', '#7c3aed'],
-        ['fa-handshake', 'Make the deal', 'Choose bed or room, set the price and GST, and start it.', '#0ea5e9'],
-        ['fa-wallet', 'Owner pays from the wallet', 'The month is charged from their Bed Wallet. If it runs out they are restricted until they recharge.', '#10b981'],
-    ] as [$ic, $t, $d, $c])
-        <div class="bp-step bp-card rounded-2xl p-4 flex gap-3">
-            <span class="shrink-0 w-10 h-10 rounded-xl text-white inline-flex items-center justify-center" style="background: {{ $c }}"><i class="fa-solid {{ $ic }}"></i></span>
-            <div><div class="font-bold">{{ $t }}</div><div class="text-xs text-ink-900/60 mt-0.5">{{ $d }}</div></div>
-        </div>
-    @endforeach
+{{-- Make a deal: progress + owner picker --}}
+@include('admin.bed-plans._stepper', ['stage' => 0])
+<div class="mt-3 p-4 rounded-2xl bp-card flex flex-wrap items-center gap-3" style="background: linear-gradient(135deg, #f4f1ff, #fbfaff)">
+    <span class="w-9 h-9 rounded-full bg-white border-2 border-violet-500 text-violet-600 inline-flex items-center justify-center"><i class="fa-solid fa-user-check"></i></span>
+    <label class="font-bold text-sm" for="pickOwner">Step 1. Pick an owner</label>
+    <select id="pickOwner" class="flex-1 min-w-[220px] px-3 py-2.5 rounded-xl border border-ink-200 text-sm bg-white" onchange="if(this.value) location.href=this.value">
+        <option value="">Choose from the list...</option>
+        @foreach($pickOwners as $po)<option value="{{ route('admin.bed-plans.owner', $po->id) }}">{{ $po->name }}{{ $po->phone ? ' · ' . $po->phone : '' }}</option>@endforeach
+    </select>
 </div>
 
 {{-- Numbers --}}

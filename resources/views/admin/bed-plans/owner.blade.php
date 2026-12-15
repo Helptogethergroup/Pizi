@@ -38,6 +38,9 @@
     <div class="mt-4 bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 rounded-xl text-sm">Billing is switched OFF for everyone right now, so nothing is charged and nobody is restricted, whatever is set here.</div>
 @endif
 
+{{-- Progress: owner picked 20%, deal made 60%, first month paid 100% --}}
+@include('admin.bed-plans._stepper', ['stage' => ($hasDeal && $sub->status === 'active') ? 3 : ($hasDeal && $sub->status === 'expired' ? 2 : 1), 'ownerName' => $owner->name])
+
 {{-- Where this owner stands --}}
 <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 mt-6">
     <div class="bp-card rounded-2xl p-4" style="background: linear-gradient(135deg, #eef1f6, #f8f9fb)"><div class="text-[11px] font-bold uppercase tracking-wide text-ink-900/50">Deal</div><div class="font-display font-black text-xl mt-2" style="color: {{ $statusColor }}">{{ $statusLabel }}</div></div>

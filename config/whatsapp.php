@@ -47,6 +47,9 @@ return [
         //   php artisan whatsapp:submit-utility <waba id> --send  (templates that already exist are just refused again)
         'tenant_pending_notice'            => ['name' => env('WHATSAPP_TEMPLATE_TENANT_PENDING_NOTICE', 'tenant_pending_notice_v1'), 'lang' => 'en'],
 
+        // Sent to the owner once the admin starts a Bed Plan deal and the first month is paid from the Bed Wallet.
+        'bed_plan_started'                 => ['name' => env('WHATSAPP_TEMPLATE_BED_PLAN_STARTED', 'bed_plan_started_v1'), 'lang' => 'en'],
+
         // Document-header template for auto-emailed/WhatsApp'd invoices.
         // Must be submitted+approved in Meta with a DOCUMENT header component.
         'invoice_ready'                    => ['name' => 'invoice_ready_v2', 'lang' => 'en'],
@@ -111,5 +114,6 @@ return [
         'owner_app_install'               => ['Download the owner app', 'Owner without the app', 'promo'],
         'tenant_app_invite'               => ['Download the tenant app', 'New tenant', 'promo'],
         'tenant_pending_notice'           => ['Pending deposit / advance rent', 'New tenant', 'utility'],
+        'bed_plan_started'                => ['Bed Plan started', 'Owner', 'utility'],
     ],
 ];

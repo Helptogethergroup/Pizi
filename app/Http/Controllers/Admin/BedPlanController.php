@@ -53,7 +53,10 @@ class BedPlanController extends Controller
             'billed_30d' => (float) DB::table('bed_wallet_transactions')->whereIn('source', ['plan_renewal', 'new_beds'])->where('created_at', '>=', now()->subDays(30))->sum('amount'),
         ];
 
+        $pickOwners = User::where('role', 'owner')->orderBy('name')->get(['id', 'name', 'phone']);
+
         return view('admin.bed-plans.index', [
+            'pickOwners' => $pickOwners,
             'enabled' => $this->billing->enabled(),
             'plans' => BedPlan::orderByDesc('is_default')->orderBy('id')->get(),
             'packages' => BedTopupPackage::orderBy('display_order')->orderBy('amount_inr')->get(),
@@ -172,9 +175,33 @@ class BedPlanController extends Controller
             $data['billing_unit'], (float) $data['gst_percent'], $data['notes'] ?? null
         );
 
+        if ($sub->status === 'active') {
+            $this->tellOwnerPlanStarted($owner, $sub);
+        }
+
         return back()->with($sub->status === 'active' ? 'success' : 'error', $sub->status === 'active'
             ? "Deal started with {$owner->name}: ₹" . number_format((float) $data['price'], 2) . " per {$data['billing_unit']} a month. This month is paid from the Bed Wallet."
             : "Deal started with {$owner->name}, but the Bed Wallet cannot pay this month, so they are restricted until they recharge.");
+    }
+
+    /** Step 3 is done: the first month was paid from the Bed Wallet. Tell the owner on WhatsApp (never blocks the deal if it fails). */
+    private function tellOwnerPlanStarted(User $owner, BedSubscription $sub): void
+    {
+        try {
+            if (!$owner->phone) {
+                return;
+            }
+            $s = $this->billing->summary($owner->id);
+            app(\App\Services\WhatsAppService::class)->sendTemplate($owner->phone, 'bed_plan_started', [
+                $owner->name ?: 'there',
+                rtrim(rtrim(number_format($s['price'], 2, '.', ''), '0'), '.'),
+                $s['unit'],
+                number_format($s['renewal_cost'], 2, '.', ''),
+                $sub->cycle_end?->format('d M Y') ?? '-',
+            ]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Bed Plan WhatsApp notice failed', ['owner' => $owner->id, 'error' => $e->getMessage()]);
+        }
     }
 
     private function validateDeal(Request $request): array
