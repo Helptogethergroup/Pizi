@@ -43,14 +43,19 @@ class BedPlanController extends Controller
             ->paginate(25)
             ->withQueryString();
 
+        // the two money cards follow the period the admin picks
+        $periods = ['7' => 'Last 7 days', '30' => 'Last 30 days', '90' => 'Last 90 days', '365' => 'Last 12 months', 'month' => 'This month'];
+        $period = array_key_exists((string) $request->get('period'), $periods) ? (string) $request->get('period') : '30';
+        $since = $period === 'month' ? now()->startOfMonth() : now()->subDays((int) $period);
+
         $stats = [
             'active' => BedSubscription::where('status', 'active')->count(),
             'expired' => BedSubscription::where('status', 'expired')->count(),
             'disabled' => BedSubscription::where('status', 'disabled')->count(),
             'not_on_plan' => User::where('role', 'owner')->whereDoesntHave('bedSubscription')->count(),
             'wallet_total' => (float) DB::table('bed_wallets')->sum('balance'),
-            'topups_30d' => (float) DB::table('bed_wallet_transactions')->where('source', 'topup')->where('created_at', '>=', now()->subDays(30))->sum('amount'),
-            'billed_30d' => (float) DB::table('bed_wallet_transactions')->whereIn('source', ['plan_renewal', 'new_beds'])->where('created_at', '>=', now()->subDays(30))->sum('amount'),
+            'topups_30d' => (float) DB::table('bed_wallet_transactions')->where('source', 'topup')->where('created_at', '>=', $since)->sum('amount'),
+            'billed_30d' => (float) DB::table('bed_wallet_transactions')->whereIn('source', ['plan_renewal', 'new_beds'])->where('created_at', '>=', $since)->sum('amount'),
         ];
 
         $pickOwners = User::where('role', 'owner')->orderBy('name')->get(['id', 'name', 'phone']);
@@ -62,6 +67,8 @@ class BedPlanController extends Controller
             'packages' => BedTopupPackage::orderBy('display_order')->orderBy('amount_inr')->get(),
             'owners' => $owners,
             'stats' => $stats,
+            'periods' => $periods,
+            'period' => $period,
             'search' => $search,
             'status' => $status,
         ]);

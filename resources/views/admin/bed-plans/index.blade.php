@@ -43,29 +43,41 @@
     </select>
 </div>
 
-{{-- Numbers --}}
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-6">
+{{-- Numbers: the owner cards open the list below, the money cards follow the period --}}
+@php $plabel = strtolower($periods[$period]); @endphp
+<div class="flex flex-wrap items-center justify-between gap-2 mt-6">
+    <div class="text-xs text-ink-900/50">Click a card to see those owners.</div>
+    <form method="GET" class="flex items-center gap-2 text-xs">
+        <input type="hidden" name="q" value="{{ $search }}"><input type="hidden" name="status" value="{{ $status }}">
+        <label for="period" class="font-semibold text-ink-900/60">Money cards show</label>
+        <select id="period" name="period" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-ink-200 bg-white text-sm font-semibold">
+            @foreach($periods as $k => $label)<option value="{{ $k }}" @selected($period === (string) $k)>{{ $label }}</option>@endforeach
+        </select>
+    </form>
+</div>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-3">
     @foreach([
-        ['Owners with a deal', $stats['active'], 'fa-handshake', '#e3f7ee', '#f6fdf9', '#047857'],
-        ['Ended (restricted)', $stats['expired'], 'fa-triangle-exclamation', '#ffe4e8', '#fff6f7', '#be123c'],
-        ['No deal yet', $stats['not_on_plan'], 'fa-user-clock', '#eef1f6', '#f8f9fb', '#334155'],
-        ['Deal switched off', $stats['disabled'], 'fa-pause', '#fff2dc', '#fffaf0', '#b45309'],
-        ['Money in wallets', '₹' . number_format($stats['wallet_total'], 2), 'fa-wallet', '#e0efff', '#f5faff', '#1d4ed8'],
-        ['Top-ups, last 30 days', '₹' . number_format($stats['topups_30d'], 2), 'fa-circle-arrow-up', '#f0e9ff', '#faf7ff', '#6d28d9'],
-        ['Billed, last 30 days', '₹' . number_format($stats['billed_30d'], 2), 'fa-receipt', '#dff6f9', '#f3fcfd', '#0e7490'],
-    ] as [$label, $value, $ic, $c1, $c2, $tc])
-        <div class="bp-card rounded-2xl p-4" style="background: linear-gradient(135deg, {{ $c1 }}, {{ $c2 }})">
+        ['Owners with a deal', $stats['active'], 'fa-handshake', '#e3f7ee', '#f6fdf9', '#047857', 'active'],
+        ['Ended (restricted)', $stats['expired'], 'fa-triangle-exclamation', '#ffe4e8', '#fff6f7', '#be123c', 'expired'],
+        ['No deal yet', $stats['not_on_plan'], 'fa-user-clock', '#eef1f6', '#f8f9fb', '#334155', 'none'],
+        ['Deal switched off', $stats['disabled'], 'fa-pause', '#fff2dc', '#fffaf0', '#b45309', 'disabled'],
+        ['Money in wallets', '₹' . number_format($stats['wallet_total'], 2), 'fa-wallet', '#e0efff', '#f5faff', '#1d4ed8', null],
+        ['Top-ups, ' . $plabel, '₹' . number_format($stats['topups_30d'], 2), 'fa-circle-arrow-up', '#f0e9ff', '#faf7ff', '#6d28d9', null],
+        ['Billed, ' . $plabel, '₹' . number_format($stats['billed_30d'], 2), 'fa-receipt', '#dff6f9', '#f3fcfd', '#0e7490', null],
+    ] as [$label, $value, $ic, $c1, $c2, $tc, $filter])
+        @php $href = $filter ? route('admin.bed-plans.index', ['status' => $filter, 'period' => $period]) . '#owners' : null; $on = $filter && $status === $filter; @endphp
+        <a @if($href) href="{{ $href }}" @endif class="bp-card rounded-2xl p-4 block {{ $href ? 'transition hover:-translate-y-0.5 hover:shadow-md' : '' }} {{ $on ? 'ring-2' : '' }}" style="background: linear-gradient(135deg, {{ $c1 }}, {{ $c2 }}); {{ $on ? '--tw-ring-color:' . $tc : '' }}">
             <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wide" style="color: {{ $tc }}cc"><i class="fa-solid {{ $ic }} fa-fw"></i> {{ $label }}</div>
             <div class="font-display font-black text-2xl mt-2" style="color: {{ $tc }}">{{ $value }}</div>
-        </div>
+            @if($href)<div class="text-[11px] mt-1 font-semibold" style="color: {{ $tc }}99">{{ $on ? 'Showing these below' : 'See these owners' }} →</div>@endif
+        </a>
     @endforeach
 </div>
-
 {{-- Owners and their deals --}}
-<div class="mt-8 bg-white rounded-2xl border border-ink-900/10 overflow-hidden">
+<div id="owners" class="mt-8 bg-white rounded-2xl border border-ink-900/10 overflow-hidden">
     <div class="p-5 border-b border-ink-900/10 flex flex-wrap items-center gap-3 bg-gradient-to-r from-sky-50 to-indigo-50">
         <h2 class="font-display font-bold text-xl flex-1"><i class="fa-solid fa-people-group fa-fw text-indigo-500"></i> Owners and their deals</h2>
-        <form method="GET" class="flex flex-wrap gap-2">
+        <form method="GET" class="flex flex-wrap gap-2"><input type="hidden" name="period" value="{{ $period }}">
             <input name="q" value="{{ $search }}" placeholder="Name, phone or email" class="px-3 py-2 rounded-xl border border-ink-200 text-sm bg-white">
             <select name="status" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-ink-200 text-sm bg-white">
                 <option value="">All owners</option>
