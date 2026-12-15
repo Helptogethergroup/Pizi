@@ -144,10 +144,11 @@
                         $groupBadge = collect($items)->sum(fn ($i) => $i[4]);
                     @endphp
                     <details class="pz-nav-group mt-1" data-open="{{ $hasActive ? 1 : 0 }}" @if($hasActive) open @endif>
-                        <summary class="pz-nav-head flex items-center gap-2 px-3 py-2.5 rounded-lg hover:bg-cream/5 cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider {{ $hasActive ? 'text-coral-500' : 'text-cream/60' }}">
+                        <summary class="pz-nav-head flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/10 cursor-pointer select-none text-[13px] font-bold uppercase tracking-wide {{ $hasActive ? 'text-coral-500 bg-cream/5' : 'text-cream' }}">
+                            <i class="fa-solid fa-{{ ['Analytics' => 'chart-pie', 'Leads' => 'bullseye', 'Properties' => 'house', 'Tenants & rent' => 'users', 'Money & plans' => 'wallet', 'People' => 'user-group', 'Website & app' => 'globe'][$group] ?? 'folder' }} fa-fw {{ $hasActive ? '' : 'text-cream/70' }}"></i>
                             <span class="flex-1">{{ $group }}</span>
                             @if($groupBadge > 0)<span class="text-[10px] bg-rose-500 text-white rounded-full px-1.5 py-0.5 normal-case tracking-normal">{{ $groupBadge }}</span>@endif
-                            <i class="fa-solid fa-chevron-down text-[10px] pz-chev transition-transform"></i>
+                            <i class="fa-solid fa-chevron-down text-[11px] pz-chev transition-transform"></i>
                         </summary>
                         <div class="ml-3 pl-2 border-l border-cream/10 space-y-0.5 pb-1">
                             @foreach($items as [$label, $icon, $href, $active, $badge])
