@@ -100,6 +100,9 @@ class BedBillingService
 
     public function gstPercent(BedSubscription $sub): float
     {
+        if ($sub->gst_percent !== null) {
+            return (float) $sub->gst_percent;
+        }
         $plan = $sub->plan ?? $this->defaultPlan();
 
         return $plan ? (float) $plan->gst_percent : 18.0;
@@ -111,20 +114,43 @@ class BedBillingService
         return (int) DB::table('beds')->where('owner_id', $ownerId)->whereNull('deleted_at')->count();
     }
 
+    /** Every room the owner has. */
+    public function roomCount(int $ownerId): int
+    {
+        return (int) DB::table('rooms')->where('owner_id', $ownerId)->whereNull('deleted_at')->count();
+    }
+
+    /** What this owner's deal charges for: 'bed' (every bed) or 'room' (every room, the beds inside are free). */
+    public function unitOf(BedSubscription $sub): string
+    {
+        return $sub->billing_unit === 'room' ? 'room' : 'bed';
+    }
+
+    /** How many of the charged unit the owner has now. */
+    public function billedCount(BedSubscription $sub): int
+    {
+        return $this->unitOf($sub) === 'room' ? $this->roomCount($sub->user_id) : $this->bedCount($sub->user_id);
+    }
+
     /** The numbers the owner page and the admin page show. */
     public function summary(int $ownerId): array
     {
         $sub = $this->subscriptionFor($ownerId);
         $wallet = $this->walletFor($ownerId);
         $beds = $this->bedCount($ownerId);
+        $unit = $sub ? $this->unitOf($sub) : 'bed';
+        $units = $sub ? $this->billedCount($sub) : $beds;
         $price = $sub ? $this->pricePerBed($sub) : 0.0;
 
         return [
             'sub' => $sub,
             'wallet' => $wallet,
             'beds' => $beds,
+            'rooms' => $this->roomCount($ownerId),
+            'unit' => $unit,
+            'units' => $units,
             'price' => $price,
-            'renewal_cost' => round($beds * $price, 2),
+            'renewal_cost' => round($units * $price, 2),
             'gst_percent' => $sub ? $this->gstPercent($sub) : 0,
             'on_plan' => (bool) $sub && $sub->status !== 'disabled',
             'restricted' => $this->isRestricted($ownerId),
@@ -215,17 +241,22 @@ class BedBillingService
      * are charged at once. If the wallet cannot pay, the plan starts as "expired": the owner is restricted
      * until they recharge.
      */
-    public function activate(int $ownerId, ?int $planId = null, ?float $customPrice = null, ?User $by = null): BedSubscription
+    public function activate(int $ownerId, ?int $planId = null, ?float $customPrice = null, ?User $by = null, string $unit = 'bed', ?float $gst = null, ?string $notes = null): BedSubscription
     {
         $this->walletFor($ownerId);
 
-        $sub = DB::transaction(function () use ($ownerId, $planId, $customPrice) {
+        $sub = DB::transaction(function () use ($ownerId, $planId, $customPrice, $unit, $gst, $notes) {
             $sub = BedSubscription::lockForUpdate()->firstOrNew(['user_id' => $ownerId]);
             if ($planId !== null || !$sub->exists) {
                 $sub->bed_plan_id = $planId ?? $this->defaultPlan()?->id;
             }
             if ($customPrice !== null || !$sub->exists) {
                 $sub->custom_price_per_bed = $customPrice;
+            }
+            $sub->billing_unit = $unit === 'room' ? 'room' : 'bed';
+            $sub->gst_percent = $gst;
+            if ($notes !== null) {
+                $sub->notes = $notes;
             }
             $sub->started_at = $sub->started_at ?? now();
             $sub->status = 'expired'; // until the first month is paid below
@@ -264,7 +295,7 @@ class BedBillingService
             if ($why === 'recover' && $sub->status !== 'expired') {
                 return false;
             }
-            $beds = $this->bedCount($sub->user_id);
+            $beds = $this->billedCount($sub);
             $price = $this->pricePerBed($sub);
             $cost = round($beds * $price, 2);
 
@@ -278,7 +309,7 @@ class BedBillingService
                 }
                 $this->debit($sub->user_id, $cost, 'plan_renewal', $beds,
                     self::gstInside($cost, $this->gstPercent($sub)),
-                    "Bed plan: {$beds} bed(s) x ₹" . number_format($price, 2) . ' for one month',
+                    "Bed plan: {$beds} {$this->unitOf($sub)}(s) x ₹" . number_format($price, 2) . ' for one month',
                     null, "cycle:{$sub->id}:{$why}:" . \Illuminate\Support\Str::uuid());
             }
 
@@ -314,7 +345,7 @@ class BedBillingService
                 return 'skipped';
             }
 
-            $beds = $this->bedCount($sub->user_id);
+            $beds = $this->billedCount($sub);
             $price = $this->pricePerBed($sub);
             $cost = round($beds * $price, 2);
 
@@ -328,7 +359,7 @@ class BedBillingService
                 }
                 $this->debit($sub->user_id, $cost, 'plan_renewal', $beds,
                     self::gstInside($cost, $this->gstPercent($sub)),
-                    "Bed plan: {$beds} bed(s) x ₹" . number_format($price, 2) . ' for one month',
+                    "Bed plan: {$beds} {$this->unitOf($sub)}(s) x ₹" . number_format($price, 2) . ' for one month',
                     null, "renew:{$sub->id}:" . $sub->cycle_end->timestamp);
             }
 
@@ -371,23 +402,29 @@ class BedBillingService
      * @return array{error: ?string, slots: int, amount: float} error is null when the beds may be created;
      *         slots and amount say what was charged so [[releaseReservation]] can undo it if creating fails.
      */
-    public function reserveBeds(int $ownerId, int $add): array
+    public function reserveBeds(int $ownerId, int $add, int $rooms = 0): array
     {
         $none = ['error' => null, 'slots' => 0, 'amount' => 0.0];
-        if ($add <= 0 || !$this->enabled()) {
+        if (!$this->enabled()) {
             return $none;
         }
         $sub = $this->subscriptionFor($ownerId);
         if (!$sub || $sub->status === 'disabled') {
             return $none;
         }
+        // A deal per room charges only for new rooms; one per bed only for new beds
+        $perRoom = $this->unitOf($sub) === 'room';
+        $add = $perRoom ? $rooms : $add;
+        if ($add <= 0) {
+            return $none;
+        }
         if ($sub->status === 'expired') {
             return ['error' => $this->operateBlock($ownerId), 'slots' => 0, 'amount' => 0.0];
         }
 
-        return DB::transaction(function () use ($ownerId, $add, $sub) {
+        return DB::transaction(function () use ($ownerId, $add, $sub, $perRoom) {
             $sub = BedSubscription::lockForUpdate()->find($sub->id);
-            $beds = $this->bedCount($ownerId);
+            $beds = $perRoom ? $this->roomCount($ownerId) : $this->bedCount($ownerId);
             $newSlots = max(0, $beds + $add - (int) $sub->paid_beds);
             if ($newSlots === 0) {
                 return ['error' => null, 'slots' => 0, 'amount' => 0.0];
@@ -399,14 +436,14 @@ class BedBillingService
             if (self::paise($wallet->balance) < self::paise($cost)) {
                 $short = self::rupees(self::paise($cost) - self::paise($wallet->balance));
 
-                return ['error' => "Adding {$add} bed(s) costs ₹" . number_format($cost, 2) . ' for a full month, and your Bed Wallet has ₹'
+                return ['error' => "Adding {$add} " . ($perRoom ? 'room' : 'bed') . "(s) costs ₹" . number_format($cost, 2) . ' for a full month, and your Bed Wallet has ₹'
                     . number_format((float) $wallet->balance, 2) . '. Add at least ₹' . number_format($short, 2) . ' to your Bed Wallet to continue.',
                     'slots' => 0, 'amount' => 0.0];
             }
 
             $this->debit($ownerId, $cost, 'new_beds', $newSlots,
                 self::gstInside($cost, $this->gstPercent($sub)),
-                "{$newSlots} new bed(s) x ₹" . number_format($price, 2) . ' (full month)');
+                "{$newSlots} new " . ($perRoom ? 'room' : 'bed') . '(s) x ₹' . number_format($price, 2) . ' (full month)');
             $sub->paid_beds = (int) $sub->paid_beds + $newSlots;
             $sub->save();
 

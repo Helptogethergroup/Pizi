@@ -131,7 +131,7 @@ class RoomController extends Controller
             return back()->withErrors(['bed_plan' => $message])->withInput();
         }
         $bedsToMake = $autoCreate ? ($bedsCount ?: (new Room(['room_type' => $data['room_type']]))->capacity) : 0;
-        $reservation = $billing->reserveBeds((int) $data['owner_id'], $bedsToMake);
+        $reservation = $billing->reserveBeds((int) $data['owner_id'], $bedsToMake, 1);
         if ($reservation['error']) {
             return back()->withErrors(['bed_plan' => $reservation['error']])->withInput();
         }
@@ -451,7 +451,7 @@ class RoomController extends Controller
         $cutoff = ($room->deleted_at ?? now())->copy()->subSeconds(30);   // taken now: restore() clears deleted_at
         $deletedWith = fn ($q) => $q->where('room_id', $room->id)->where('deleted_at', '>=', $cutoff);
         $bedsBack = $deletedWith(Bed::onlyTrashed())->count();
-        $reservation = $billing->reserveBeds((int) $room->owner_id, $bedsBack);
+        $reservation = $billing->reserveBeds((int) $room->owner_id, $bedsBack, 1);
         if ($reservation['error']) {
             return redirect()->back()->withErrors(['bed_plan' => $reservation['error']]);
         }

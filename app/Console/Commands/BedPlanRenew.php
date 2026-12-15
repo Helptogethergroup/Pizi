@@ -51,7 +51,7 @@ class BedPlanRenew extends Command
                     if (Cache::has($key)) {
                         continue;
                     }
-                    $cost = round($billing->bedCount($sub->user_id) * $billing->pricePerBed($sub), 2);
+                    $cost = round($billing->billedCount($sub) * $billing->pricePerBed($sub), 2);
                     $balance = (float) $billing->walletFor($sub->user_id)->balance;
                     if ($cost <= 0 || $balance >= $cost) {
                         continue;

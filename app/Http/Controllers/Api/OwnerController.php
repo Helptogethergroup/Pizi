@@ -2528,7 +2528,7 @@ class OwnerController extends Controller
             ? ($request->filled('beds_count') ? (int) $request->beds_count
                 : (['single' => 1, 'double' => 2, 'triple' => 3, 'quad' => 4, 'quint' => 5, 'dorm' => 8][$request->room_type] ?? 2))
             : 0;
-        $reservation = $billing->reserveBeds($planOwnerId, $bedsWanted);
+        $reservation = $billing->reserveBeds($planOwnerId, $bedsWanted, 1);
         if ($reservation['error']) {
             return $this->bedPlanError($reservation['error']);
         }

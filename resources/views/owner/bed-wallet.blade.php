@@ -33,11 +33,11 @@
 
             <div class="grid grid-cols-3 gap-4 mt-8 pt-6 border-t border-cream/10">
                 <div>
-                    <div class="text-xs text-cream/60">Your beds</div>
-                    <div class="font-bold text-xl mt-1">{{ $summary['beds'] }}</div>
+                    <div class="text-xs text-cream/60">Your {{ $summary['unit'] }}s</div>
+                    <div class="font-bold text-xl mt-1">{{ $summary['units'] }}</div>
                 </div>
                 <div>
-                    <div class="text-xs text-cream/60">Price per bed / month</div>
+                    <div class="text-xs text-cream/60">Price per {{ $summary['unit'] }} / month</div>
                     <div class="font-bold text-xl mt-1">{{ $onPlan ? '₹' . number_format($summary['price'], 2) : '-' }}</div>
                 </div>
                 <div>
@@ -57,7 +57,7 @@
         @elseif($sub->status === 'active')
             <h3 class="font-display font-bold text-2xl mt-2">Active</h3>
             <p class="text-sm text-ink-900/60 mt-2">Paid until <strong>{{ $sub->cycle_end?->format('d M Y') }}</strong>.</p>
-            <p class="text-xs text-ink-900/50 mt-2">On that day {{ $summary['beds'] }} bed(s) x ₹{{ number_format($summary['price'], 2) }} = ₹{{ number_format($summary['renewal_cost'], 2) }} is taken from this wallet. If the balance is short, the plan ends and you must recharge.</p>
+            <p class="text-xs text-ink-900/50 mt-2">On that day {{ $summary['units'] }} {{ $summary['unit'] }}(s) x ₹{{ number_format($summary['price'], 2) }} = ₹{{ number_format($summary['renewal_cost'], 2) }} is taken from this wallet. If the balance is short, the plan ends and you must recharge.</p>
         @else
             <h3 class="font-display font-bold text-2xl mt-2 text-rose-700">Ended</h3>
             <p class="text-sm text-ink-900/60 mt-2">Recharge to start the next month.</p>
@@ -67,8 +67,13 @@
 
 @if($onPlan && $enabled)
     <div class="mt-4 p-4 rounded-xl bg-white border border-ink-900/10 text-xs text-ink-900/60 leading-relaxed">
-        Every bed you have counts for the full month, empty or occupied. The price already includes GST ({{ rtrim(rtrim(number_format($summary['gst_percent'], 2), '0'), '.') }}%).
-        A bed you add in the middle of a month costs the full month at once. A bed you delete is not refunded, but you can add another bed in its place within the same month without paying again.
+        @if($summary['unit'] === 'room')
+            Every room you have counts for the full month, with any number of beds inside. The price already includes GST ({{ rtrim(rtrim(number_format($summary['gst_percent'], 2), '0'), '.') }}%).
+            A room you add in the middle of a month costs the full month at once. A room you delete is not refunded, but you can add another room in its place within the same month without paying again.
+        @else
+            Every bed you have counts for the full month, empty or occupied. The price already includes GST ({{ rtrim(rtrim(number_format($summary['gst_percent'], 2), '0'), '.') }}%).
+            A bed you add in the middle of a month costs the full month at once. A bed you delete is not refunded, but you can add another bed in its place within the same month without paying again.
+        @endif
     </div>
 @endif
 

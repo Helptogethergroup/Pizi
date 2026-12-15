@@ -29,7 +29,9 @@ class BedPlanController extends Controller
             ->leftJoin('bed_subscriptions as s', 's.user_id', '=', 'users.id')
             ->leftJoin('bed_wallets as w', 'w.user_id', '=', 'users.id')
             ->select('users.id', 'users.name', 'users.phone', 'users.email',
-                's.status as plan_status', 's.cycle_end', 's.custom_price_per_bed', 's.bed_plan_id',
+                's.status as plan_status', 's.cycle_end', 's.custom_price_per_bed', 's.bed_plan_id', 's.billing_unit', 's.gst_percent',
+                DB::raw('(SELECT price_per_bed FROM bed_plans bp WHERE bp.id = s.bed_plan_id) as plan_price'),
+                DB::raw('(SELECT COUNT(*) FROM rooms r WHERE r.owner_id = users.id AND r.deleted_at IS NULL) as room_count'),
                 DB::raw('COALESCE(w.balance, 0) as wallet_balance'),
                 DB::raw('(SELECT COUNT(*) FROM beds b WHERE b.owner_id = users.id AND b.deleted_at IS NULL) as bed_count'))
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('users.name', 'like', "%{$search}%")
@@ -159,26 +161,31 @@ class BedPlanController extends Controller
         ]);
     }
 
+    /** Start a deal with this owner: what is charged (bed or room), the price and the GST. The first month is charged now. */
     public function activate(Request $request, User $owner)
     {
         abort_unless($owner->role === 'owner', 404);
-        $data = $request->validate(['bed_plan_id' => 'nullable|exists:bed_plans,id', 'custom_price_per_bed' => 'nullable|numeric|min:0|max:100000']);
-        if (!$this->billing->defaultPlan() && empty($data['bed_plan_id']) && ($data['custom_price_per_bed'] ?? '') === '') {
-            return back()->with('error', 'Make a plan (a price per bed) first.');
-        }
+        $data = $this->validateDeal($request);
 
         $sub = $this->billing->activate(
-            $owner->id,
-            isset($data['bed_plan_id']) ? (int) $data['bed_plan_id'] : null,
-            ($data['custom_price_per_bed'] ?? '') === '' ? null : (float) $data['custom_price_per_bed'],
-            auth()->user()
+            $owner->id, null, (float) $data['price'], auth()->user(),
+            $data['billing_unit'], (float) $data['gst_percent'], $data['notes'] ?? null
         );
 
         return back()->with($sub->status === 'active' ? 'success' : 'error', $sub->status === 'active'
-            ? "{$owner->name} is on the Bed Plan; this month is paid from the Bed Wallet."
-            : "{$owner->name} is on the Bed Plan but the Bed Wallet cannot pay this month, so they are restricted until they recharge.");
+            ? "Deal started with {$owner->name}: ₹" . number_format((float) $data['price'], 2) . " per {$data['billing_unit']} a month. This month is paid from the Bed Wallet."
+            : "Deal started with {$owner->name}, but the Bed Wallet cannot pay this month, so they are restricted until they recharge.");
     }
 
+    private function validateDeal(Request $request): array
+    {
+        return $request->validate([
+            'billing_unit' => 'required|in:bed,room',
+            'price' => 'required|numeric|min:0.01|max:100000',
+            'gst_percent' => 'required|numeric|min:0|max:40',
+            'notes' => 'nullable|string|max:500',
+        ]);
+    }
     public function disable(User $owner)
     {
         abort_unless($owner->role === 'owner', 404);
@@ -187,24 +194,29 @@ class BedPlanController extends Controller
         return back()->with('success', "{$owner->name} is off the Bed Plan: no charge and no restriction.");
     }
 
-    /** Change the price for this owner (empty = use the plan's price again). Used from the next charge. */
+    /** Change the deal of an owner who is already on the plan. Used from the next charge; this month stays as it was paid. */
     public function price(Request $request, User $owner)
     {
         abort_unless($owner->role === 'owner', 404);
-        $data = $request->validate(['custom_price_per_bed' => 'nullable|numeric|min:0|max:100000', 'bed_plan_id' => 'nullable|exists:bed_plans,id']);
+        $data = $this->validateDeal($request);
         $sub = $this->billing->subscriptionFor($owner->id);
         if (!$sub) {
-            return back()->with('error', 'Switch the plan on for this owner first.');
+            return back()->with('error', 'Start a deal with this owner first.');
         }
-        $sub->custom_price_per_bed = ($data['custom_price_per_bed'] ?? '') === '' ? null : $data['custom_price_per_bed'];
-        if (!empty($data['bed_plan_id'])) {
-            $sub->bed_plan_id = $data['bed_plan_id'];
+
+        $unitChanged = $this->billing->unitOf($sub) !== $data['billing_unit'];
+        $sub->billing_unit = $data['billing_unit'];
+        $sub->custom_price_per_bed = $data['price'];
+        $sub->gst_percent = $data['gst_percent'];
+        $sub->notes = $data['notes'] ?? null;
+        if ($unitChanged) {
+            // this month was paid on the old basis: count what the owner has now under the new one as paid, so nothing is charged twice
+            $sub->paid_beds = $this->billing->billedCount($sub);
         }
         $sub->save();
 
-        return back()->with('success', 'Price saved. It is used from this owner\'s next charge.');
+        return back()->with('success', 'Deal saved. It is used from this owner\'s next charge.');
     }
-
     /** Put money into, or take money out of, one owner's Bed Wallet by hand. */
     public function adjust(Request $request, User $owner)
     {
@@ -226,24 +238,5 @@ class BedPlanController extends Controller
         }
 
         return back()->with('success', 'Bed Wallet updated.');
-    }
-
-    /** Switch the plan on for every owner who is not on it yet (each one is charged for the beds they have). */
-    public function activateAll(Request $request)
-    {
-        $request->validate(['confirm' => 'required|in:ACTIVATE ALL']);
-        if (!$this->billing->defaultPlan()) {
-            return back()->with('error', 'Make a plan (a price per bed) first.');
-        }
-
-        $count = 0;
-        User::where('role', 'owner')->whereDoesntHave('bedSubscription')->orderBy('id')->chunkById(100, function ($owners) use (&$count) {
-            foreach ($owners as $owner) {
-                $this->billing->activate($owner->id, null, null, auth()->user());
-                $count++;
-            }
-        });
-
-        return back()->with('success', "Bed Plan switched on for {$count} owner(s).");
     }
 }

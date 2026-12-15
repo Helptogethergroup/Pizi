@@ -27,10 +27,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin/bed-plans')->name('admi
     Route::post('/packages', [AdminBedPlan::class, 'packageStore'])->name('packages.store');
     Route::patch('/packages/{package}', [AdminBedPlan::class, 'packageUpdate'])->name('packages.update');
 
-    Route::post('/activate-all', [AdminBedPlan::class, 'activateAll'])->name('activate-all');
     Route::get('/owners/{owner}', [AdminBedPlan::class, 'owner'])->name('owner');
     Route::post('/owners/{owner}/activate', [AdminBedPlan::class, 'activate'])->name('owner.activate');
     Route::post('/owners/{owner}/disable', [AdminBedPlan::class, 'disable'])->name('owner.disable');
     Route::post('/owners/{owner}/price', [AdminBedPlan::class, 'price'])->name('owner.price');
     Route::post('/owners/{owner}/adjust', [AdminBedPlan::class, 'adjust'])->name('owner.adjust');
 });
+    
