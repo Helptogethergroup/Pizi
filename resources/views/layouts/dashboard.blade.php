@@ -201,12 +201,25 @@
                 @foreach($menu as $group => $items)
                     @php $items = array_values(array_filter($items, fn ($i) => $i[4])); @endphp
                     @continue(!$items)
-                    <div class="pz-nav-group">
-                        @if($group !== '')<div class="mt-4 mb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-cream/40 pz-nav-label">{{ $group }}</div>@endif
+                    @if($group === '')
                         @foreach($items as [$label, $icon, $routeName, $active])
-                            <a href="{{ route($routeName) }}" data-nav="{{ strtolower($label) }}" class="pz-nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ $active ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-{{ $icon }} fa-fw"@if($icon === 'star') style="color:#f59e0b"@endif></i> {{ $label }}</a>
+                            <a href="{{ route($routeName) }}" data-nav="{{ strtolower($label) }}" class="pz-nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ $active ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-{{ $icon }} fa-fw"></i> {{ $label }}</a>
                         @endforeach
-                    </div>
+                    @else
+                        @php $hasActive = collect($items)->contains(fn ($i) => $i[3]); @endphp
+                        <details class="pz-nav-group mt-1" data-open="{{ $hasActive ? 1 : 0 }}" @if($hasActive) open @endif>
+                            <summary class="pz-nav-head flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/10 cursor-pointer select-none text-[13px] font-bold uppercase tracking-wide {{ $hasActive ? 'text-coral-500 bg-cream/5' : 'text-cream' }}">
+                                <i class="fa-solid fa-{{ ['Properties' => 'house', 'Tenants & rent' => 'users', 'Leads & credits' => 'bullseye', 'Team & more' => 'user-group'][$group] ?? 'folder' }} fa-fw {{ $hasActive ? '' : 'text-cream/70' }}"></i>
+                                <span class="flex-1">{{ $group }}</span>
+                                <i class="fa-solid fa-chevron-down text-[11px] pz-chev transition-transform"></i>
+                            </summary>
+                            <div class="ml-3 pl-2 border-l border-cream/10 space-y-0.5 pb-1">
+                                @foreach($items as [$label, $icon, $routeName, $active])
+                                    <a href="{{ route($routeName) }}" data-nav="{{ strtolower($label) }} {{ strtolower($group) }}" class="pz-nav-link flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-cream/5 {{ $active ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-{{ $icon }} fa-fw"@if($icon === 'star') style="color:#f59e0b"@endif></i> {{ $label }}</a>
+                                @endforeach
+                            </div>
+                        </details>
+                    @endif
                 @endforeach
 
             @elseif($role === 'telecaller')
