@@ -270,6 +270,10 @@ Route::prefix('owner')->middleware(['role:owner,admin,pg_manager', 'manager.api'
     Route::get('/credits',         [OwnerController::class, 'credits']);
     Route::post('/credits/order',  [OwnerController::class, 'createOrder']);
     Route::post('/credits/verify', [OwnerController::class, 'verifyPayment']);
+    // Bed Wallet (owner only, checked inside): the deal, balance, history and top-up
+    Route::get('/bed-wallet',          [\App\Http\Controllers\Api\OwnerBedWalletController::class, 'show']);
+    Route::post('/bed-wallet/order',   [\App\Http\Controllers\Api\OwnerBedWalletController::class, 'order'])->middleware('throttle:20,1');
+    Route::post('/bed-wallet/verify',  [\App\Http\Controllers\Api\OwnerBedWalletController::class, 'verify'])->middleware('throttle:20,1');
 
     // Per-tenant ledgers: deposit, checklist, meter readings
     Route::get('/tenants/{id}/deposit',        [OwnerController::class, 'depositShow']);
