@@ -14,6 +14,21 @@
     </a>
 </div>
 
+{{-- Quick actions: the jobs an owner does every day, one tap away --}}
+<style>
+    .pz-qa { transition: transform .15s ease, box-shadow .15s ease; }
+    .pz-qa:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -12px rgba(15, 23, 42, .5); }
+    @media (prefers-reduced-motion: reduce) { .pz-qa:hover { transform: none; } }
+</style>
+<div class="mt-6 flex flex-wrap gap-2">
+    @php $u = auth()->user(); @endphp
+    @if($u->hasFeature('tenants'))<a href="{{ route('owner.tenants.create') }}" class="pz-qa inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-bold bg-gradient-to-r from-coral-500 to-pink-500"><i class="fa-solid fa-user-plus fa-fw"></i> Add tenant</a>@endif
+    @if($u->hasFeature('rent'))<a href="{{ route('owner.rent.index', ['status' => 'unpaid']) }}" class="pz-qa inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-bold bg-gradient-to-r from-emerald-600 to-teal-500"><i class="fa-solid fa-indian-rupee-sign fa-fw"></i> Collect rent</a>@endif
+    @if($u->hasFeature('rooms'))<a href="{{ route('owner.rooms.index') }}" class="pz-qa inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-bold bg-gradient-to-r from-sky-600 to-indigo-500"><i class="fa-solid fa-bed fa-fw"></i> Rooms &amp; beds</a>@endif
+    @if($u->hasFeature('tenants'))<a href="{{ route('owner.notices.index') }}" class="pz-qa inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-bold bg-gradient-to-r from-amber-500 to-orange-500"><i class="fa-solid fa-bullhorn fa-fw"></i> Send notice</a>@endif
+    @if($u->hasFeature('complaints'))<a href="{{ route('owner.complaints.index') }}" class="pz-qa inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-bold bg-gradient-to-r from-rose-600 to-red-500"><i class="fa-solid fa-screwdriver-wrench fa-fw"></i> Complaints</a>@endif
+    @if($u->hasFeature('leads'))<a href="{{ route('owner.leads.index') }}" class="pz-qa inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-bold bg-gradient-to-r from-violet-600 to-purple-500"><i class="fa-solid fa-bullseye fa-fw"></i> Leads</a>@endif
+</div>
 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
     <style>
         @keyframes pzFlow { 0% { background-position: 0% 50% } 50% { background-position: 100% 50% } 100% { background-position: 0% 50% } }
@@ -38,6 +53,119 @@
     @endforeach
 </div>
 
+{{-- Today: what needs the owner now --}}
+@php
+    $nothing = $todo['rent_count'] === 0 && $todo['notice']->isEmpty() && $todo['lockin']->isEmpty() && $todo['kyc'] === 0 && $todo['police'] === 0 && $todo['complaints'] === 0 && $todo['leads'] === 0;
+    $needs = ($todo['rent_count'] > 0 ? 1 : 0) + ($todo['notice']->isNotEmpty() ? 1 : 0) + ($todo['lockin']->isNotEmpty() ? 1 : 0) + ($todo['kyc'] > 0 ? 1 : 0) + ($todo['police'] > 0 ? 1 : 0) + ($todo['complaints'] > 0 ? 1 : 0) + ($todo['leads'] > 0 ? 1 : 0);
+@endphp
+<div class="mt-6 rounded-2xl border border-ink-900/10 bg-white overflow-hidden">
+    <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-ink-900 to-ink-800 text-white">
+        <h2 class="font-display font-bold text-xl"><i class="fa-solid fa-list-check fa-fw"></i> What needs you today</h2>
+        <span class="text-sm text-white/80">{{ $nothing ? 'You are all caught up' : $needs . ' ' . ($needs === 1 ? 'thing' : 'things') . ' to look at' }}</span>
+    </div>
+    @if($nothing)
+        <p class="p-8 text-center text-ink-900/60"><i class="fa-solid fa-circle-check text-emerald-500 text-2xl block mb-2"></i> Nothing is waiting. Rent is up to date and no tenant needs anything.</p>
+    @else
+    <div class="p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+        @if($todo['rent_count'] > 0)
+            <div class="rounded-xl border border-rose-200 bg-rose-50/40 p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="font-bold text-rose-700"><i class="fa-solid fa-indian-rupee-sign fa-fw"></i> Rent to collect</div>
+                    <a href="{{ route('owner.rent.index', ['status' => 'unpaid']) }}" class="text-xs font-bold text-rose-700 underline">See all {{ $todo['rent_count'] }}</a>
+                </div>
+                <div class="text-2xl font-display font-black text-rose-700">₹{{ number_format($todo['rent_total']) }} <span class="text-sm font-semibold text-rose-700/70">from {{ $todo['rent_count'] }} {{ $todo['rent_count'] === 1 ? 'bill' : 'bills' }} past the due date</span></div>
+                <div class="mt-3 space-y-1.5">
+                    @foreach($todo['rent'] as $b)
+                        @php $late = (int) $b->due_date->diffInDays(now()->startOfDay()); @endphp
+                        <div class="flex items-center gap-3 bg-white rounded-lg border border-ink-900/10 px-3 py-2">
+                            <div class="min-w-0 flex-1">
+                                <div class="text-sm font-semibold truncate">{{ $b->tenant->name }}</div>
+                                <div class="text-[11px] text-ink-900/50 truncate">{{ $b->property?->name }} · {{ $late === 0 ? 'due today' : $late . ' ' . ($late === 1 ? 'day' : 'days') . ' late' }}</div>
+                            </div>
+                            <div class="text-sm font-bold text-rose-600">₹{{ number_format($b->due_amount) }}</div>
+                            <button type="button" data-bill="{{ $b->id }}" class="pz-remind shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold"><i class="fa-brands fa-whatsapp fa-fw"></i> Remind</button>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
+        @if($todo['notice']->isNotEmpty())
+            <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="font-bold text-amber-700"><i class="fa-solid fa-door-open fa-fw"></i> Tenants on notice</div>
+                    <a href="{{ route('owner.tenants.index', ['status' => 'notice_period']) }}" class="text-xs font-bold text-amber-700 underline">See all</a>
+                </div>
+                <div class="space-y-1.5">
+                    @foreach($todo['notice'] as $t)
+                        <a href="{{ route('owner.tenants.show', $t) }}" class="flex items-center gap-3 bg-white rounded-lg border border-ink-900/10 px-3 py-2 hover:border-amber-300">
+                            <div class="min-w-0 flex-1">
+                                <div class="text-sm font-semibold truncate">{{ $t->name }}</div>
+                                <div class="text-[11px] text-ink-900/50 truncate">{{ $t->property?->name }}@if($t->room_number) · Room {{ $t->room_number }}@endif</div>
+                            </div>
+                            <div class="text-xs font-bold text-amber-700 text-right">@if($t->last_day)Leaves {{ $t->last_day->format('d M') }}@else Notice given @endif</div>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
+        @if($todo['lockin']->isNotEmpty())
+            <div class="rounded-xl border border-sky-200 bg-sky-50/40 p-4">
+                <div class="font-bold text-sky-700 mb-2"><i class="fa-solid fa-lock fa-fw"></i> Lock-in ending in 30 days</div>
+                <div class="space-y-1.5">
+                    @foreach($todo['lockin'] as $t)
+                        @php $left = (int) now()->startOfDay()->diffInDays($t->lock_end); @endphp
+                        <a href="{{ route('owner.tenants.show', $t) }}" class="flex items-center gap-3 bg-white rounded-lg border border-ink-900/10 px-3 py-2 hover:border-sky-300">
+                            <div class="min-w-0 flex-1">
+                                <div class="text-sm font-semibold truncate">{{ $t->name }}</div>
+                                <div class="text-[11px] text-ink-900/50 truncate">{{ $t->property?->name }} · ends {{ $t->lock_end->format('d M Y') }}</div>
+                            </div>
+                            <div class="text-xs font-bold text-sky-700">{{ $left === 0 ? 'Today' : $left . ' ' . ($left === 1 ? 'day' : 'days') }}</div>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
+        @if($todo['kyc'] > 0 || $todo['police'] > 0 || $todo['complaints'] > 0 || $todo['leads'] > 0)
+            <div class="rounded-xl border border-ink-900/10 p-4">
+                <div class="font-bold text-ink-800 mb-2"><i class="fa-solid fa-clipboard-check fa-fw"></i> Still pending</div>
+                <div class="space-y-1.5">
+                    @if($todo['kyc'] > 0)
+                        <a href="{{ route('owner.tenants.index', ['kyc' => 'pending']) }}" class="flex items-center justify-between bg-ink-900/[0.03] hover:bg-ink-900/[0.06] rounded-lg px-3 py-2 text-sm"><span><i class="fa-solid fa-id-card fa-fw text-violet-600"></i> KYC not approved</span><b>{{ $todo['kyc'] }} {{ $todo['kyc'] === 1 ? 'tenant' : 'tenants' }}</b></a>
+                    @endif
+                    @if($todo['police'] > 0)
+                        <a href="{{ route('owner.tenants.index') }}" class="flex items-center justify-between bg-ink-900/[0.03] hover:bg-ink-900/[0.06] rounded-lg px-3 py-2 text-sm"><span><i class="fa-solid fa-shield-halved fa-fw text-sky-600"></i> Police verification pending</span><b>{{ $todo['police'] }} {{ $todo['police'] === 1 ? 'tenant' : 'tenants' }}</b></a>
+                    @endif
+                    @if($todo['complaints'] > 0)
+                        <a href="{{ route('owner.complaints.index') }}" class="flex items-center justify-between bg-ink-900/[0.03] hover:bg-ink-900/[0.06] rounded-lg px-3 py-2 text-sm"><span><i class="fa-solid fa-screwdriver-wrench fa-fw text-rose-600"></i> Open complaints</span><b>{{ $todo['complaints'] }}</b></a>
+                    @endif
+                    @if($todo['leads'] > 0)
+                        <a href="{{ route('owner.leads.index') }}" class="flex items-center justify-between bg-ink-900/[0.03] hover:bg-ink-900/[0.06] rounded-lg px-3 py-2 text-sm"><span><i class="fa-solid fa-bullseye fa-fw text-amber-600"></i> New leads waiting to unlock</span><b>{{ $todo['leads'] }}{{ $todo['leads'] >= 10 ? '+' : '' }}</b></a>
+                    @endif
+                </div>
+            </div>
+        @endif
+    </div>
+    @endif
+</div>
+<script>
+// "Remind" on a late bill: the same WhatsApp reminder as on the Rent page (a wa.me link opens when WhatsApp is not set up)
+document.querySelectorAll('.pz-remind').forEach(function (btn) {
+    btn.addEventListener('click', async function () {
+        var label = btn.innerHTML;
+        btn.disabled = true; btn.textContent = 'Sending…';
+        try {
+            var res = await fetch('/owner/rent/' + btn.dataset.bill + '/reminder', { method: 'POST', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json' } });
+            var data = await res.json();
+            if (data.ok) { btn.innerHTML = '<i class="fa-solid fa-check fa-fw"></i> Sent'; setTimeout(function () { btn.disabled = false; btn.innerHTML = label; }, 4000); return; }
+            if (data.wa_link) { window.open(data.wa_link, '_blank'); } else { alert(data.message || 'Could not send the reminder.'); }
+        } catch (e) { alert('Could not send the reminder. Check your connection.'); }
+        btn.disabled = false; btn.innerHTML = label;
+    });
+});
+</script>
 @if(($pgReports ?? collect())->isNotEmpty())
 <style>
     @keyframes pzUp { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
