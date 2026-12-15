@@ -19,7 +19,7 @@ class RentController extends Controller
 
         // PG picker: every PG the user manages, with how many bills each has. Picking one narrows the list,
         // the four numbers and the tab counts to that PG (an id outside the user's PGs is ignored).
-        $billCounts = RentBill::whereIn('property_id', $managedIds)->selectRaw('property_id, count(*) as c')->groupBy('property_id')->pluck('c', 'property_id');
+        $billCounts = RentBill::whereIn('property_id', $managedIds)->whereHas('tenant')->selectRaw('property_id, count(*) as c')->groupBy('property_id')->pluck('c', 'property_id');
         $propertyOptions = \App\Models\Property::whereIn('id', $billCounts->keys())->orderBy('name')->get(['id', 'name'])
             ->map(fn ($p) => (object) ['id' => $p->id, 'name' => $p->name, 'count' => (int) $billCounts[$p->id]]);
         $propertyId = (int) $request->get('property_id');
@@ -29,18 +29,31 @@ class RentController extends Controller
             $propertyId = 0;
         }
 
-        $query = RentBill::whereIn('property_id', $managedIds)
-            ->with(['tenant', 'property', 'payments' => function($q) {
-                $q->latest('paid_at');
-            }]);
+        // Bills of tenants that were deleted are left out, so every number on the page matches the list
+        $base = fn () => RentBill::whereIn('property_id', $managedIds)->whereHas('tenant');
+        $today = now()->toDateString();
+        $open = ['pending', 'partial', 'overdue'];
+        // "Past due" = not fully paid and the due date has gone by (the saved status is not always updated in time)
+        $pastDue = fn ($q) => $q->whereIn('status', $open)->where('due_amount', '>', 0)->whereDate('due_date', '<', $today);
+
+        $query = $base()->with(['tenant', 'property', 'payments' => function ($q) {
+            $q->latest('paid_at');
+        }]);
 
         if ($status = $request->get('status')) {
-            // 'unpaid' (from the dashboard cards) = pending and partly paid
-            $status === 'unpaid' ? $query->whereIn('status', ['pending', 'partial']) : $query->where('status', $status);
+            if ($status === 'unpaid') {
+                $query->whereIn('status', $open)->where('due_amount', '>', 0);
+            } elseif ($status === 'overdue') {
+                $pastDue($query);
+            } elseif ($status === 'pending') {
+                $query->where('status', 'pending');
+            } else {
+                $query->where('status', $status);
+            }
         }
 
         if ($method = $request->get('payment_method')) {
-            $query->whereHas('payments', function($q) use ($method) {
+            $query->whereHas('payments', function ($q) use ($method) {
                 $q->where('payment_method', $method);
             });
         }
@@ -50,39 +63,34 @@ class RentController extends Controller
         }
 
         if ($search = $request->get('q')) {
-            $query->whereHas('tenant', function($q) use ($search) {
+            $query->whereHas('tenant', function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                   ->orWhere('phone', 'like', "%{$search}%");
             });
         }
 
-        $bills = $query->latest('month')->paginate(20)->withQueryString();
+        $bills = $query->orderByDesc('month')->orderBy('due_date')->paginate(20)->withQueryString();
 
+        $thisMonth = now()->format('Y-m');
         $stats = [
-            'total_collected_month' => RentPayment::whereIn('rent_bill_id', RentBill::whereIn('property_id', $managedIds)->pluck('id'))
-                ->whereMonth('paid_at', now()->month)
-                ->whereYear('paid_at', now()->year)
-                ->sum('amount'),
-            'total_pending' => RentBill::whereIn('property_id', $managedIds)
-                ->where('status', '!=', 'paid')
-                ->sum('due_amount'),
-            'overdue_count' => RentBill::whereIn('property_id', $managedIds)
-                ->where('status', 'overdue')->count(),
-            'paid_count_month' => RentBill::whereIn('property_id', $managedIds)
-                ->where('month', now()->format('Y-m'))
-                ->where('status', 'paid')->count(),
+            'collected_month' => (float) RentPayment::whereIn('rent_bill_id', $base()->pluck('rent_bills.id'))
+                ->whereMonth('paid_at', now()->month)->whereYear('paid_at', now()->year)->sum('amount'),
+            'to_collect' => (float) $base()->whereIn('status', $open)->sum('due_amount'),
+            'to_collect_bills' => $base()->whereIn('status', $open)->where('due_amount', '>', 0)->count(),
+            'late' => (float) $pastDue($base())->sum('due_amount'),
+            'late_bills' => $pastDue($base())->count(),
+            'month_bills' => $base()->where('month', $thisMonth)->count(),
+            'month_paid' => $base()->where('month', $thisMonth)->where('status', 'paid')->count(),
         ];
 
-        // Tab counts — all-time, per status (independent of month/search filters)
-        // so tabs always show the true total, not the filtered count.
+        // Tab counts: all-time per status, not narrowed by the month / search filters
         $tabCounts = [
-            'all' => RentBill::whereIn('property_id', $managedIds)->count(),
-            'pending' => RentBill::whereIn('property_id', $managedIds)->where('status', 'pending')->count(),
-            'partial' => RentBill::whereIn('property_id', $managedIds)->where('status', 'partial')->count(),
-            'overdue' => RentBill::whereIn('property_id', $managedIds)->where('status', 'overdue')->count(),
-            'paid' => RentBill::whereIn('property_id', $managedIds)->where('status', 'paid')->count(),
+            'all' => $base()->count(),
+            'unpaid' => $base()->whereIn('status', $open)->where('due_amount', '>', 0)->count(),
+            'overdue' => $stats['late_bills'],
+            'partial' => $base()->where('status', 'partial')->count(),
+            'paid' => $base()->where('status', 'paid')->count(),
         ];
-
         return view('owner.rent.index', compact('bills', 'stats', 'tabCounts', 'propertyOptions', 'propertyId'));
     }
 
