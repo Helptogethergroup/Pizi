@@ -133,59 +133,99 @@
 })();
 </script>
 @endif
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-10">
-    <div class="lg:col-span-3 bg-white p-6 rounded-2xl border border-ink-900/10">
-        <div class="flex justify-between items-center mb-4">
-            <h2 class="font-display font-bold text-xl">Your properties</h2>
-            <a href="{{ route('owner.properties.create') }}" class="px-4 py-2 bg-coral-500 text-white rounded-lg font-semibold text-sm">+ List new property</a>
-        </div>
-        @forelse($properties as $p)
-            <div class="flex items-center justify-between py-3 border-t border-ink-900/5">
-                <div>
-                    <div class="font-semibold">{{ $p->name }}</div>
-                    <div class="text-xs text-ink-900/50">{{ $p->locality?->name }} · {{ $p->view_count }} views</div>
-                </div>
-                <a href="{{ route('owner.properties.edit', $p) }}" class="text-coral-600 text-sm font-semibold">Edit →</a>
-            </div>
-        @empty
-            <p class="text-ink-900/50 text-center py-12">No properties yet. <a href="{{ route('owner.properties.create') }}" class="text-coral-600 font-semibold">Add your first one</a>.</p>
-        @endforelse
-    </div>
+<style>
+    @keyframes pzHead { 0% { background-position: 0% 50% } 50% { background-position: 100% 50% } 100% { background-position: 0% 50% } }
+    .pz-head { background-size: 220% 220%; animation: pzHead 10s ease-in-out infinite; }
+    .pz-head-props { background-image: linear-gradient(120deg, #0b1b34, #1d3f73, #0e7490, #0b1b34); }
+    .pz-head-open { background-image: linear-gradient(120deg, #047857, #10b981, #0d9488, #047857); }
+    .pz-head-lock { background-image: linear-gradient(120deg, #b45309, #f59e0b, #f97316, #b45309); }
+    .pz-item { transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+    .pz-item:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -12px rgba(15, 23, 42, .35); border-color: rgba(15, 23, 42, .18); }
+    .pz-scroll { max-height: 26rem; overflow-y: auto; }
+    @media (prefers-reduced-motion: reduce) { .pz-head { animation: none; } .pz-item:hover { transform: none; } }
+</style>
 
+{{-- Your properties: small rows, with the public page and Edit one tap away --}}
+<div class="mt-10 rounded-2xl border border-ink-900/10 bg-white overflow-hidden">
+    <div class="pz-head pz-head-props px-5 py-4 flex flex-wrap items-center justify-between gap-3 text-white">
+        <h2 class="font-display font-bold text-xl"><i class="fa-solid fa-house-chimney fa-fw"></i> Your properties</h2>
+        <div class="flex items-center gap-2">
+            <a href="{{ route('owner.properties.index') }}" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-sm font-semibold transition">See all</a>
+            <a href="{{ route('owner.properties.create') }}" class="px-3 py-1.5 rounded-lg bg-white text-ink-900 text-sm font-bold hover:bg-cream transition">+ List new property</a>
+        </div>
+    </div>
+    <div class="p-4">
+        @if($properties->isEmpty())
+            <p class="text-ink-900/50 text-center py-10">No properties yet. <a href="{{ route('owner.properties.create') }}" class="text-coral-600 font-semibold">Add your first one</a>.</p>
+        @else
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                @foreach($properties as $p)
+                    <div class="pz-item flex items-center gap-3 p-3 rounded-xl border border-ink-900/10">
+                        <div class="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center font-display font-black text-white bg-gradient-to-br from-ink-900 to-sky-600">{{ mb_strtoupper(mb_substr($p->name, 0, 1)) }}</div>
+                        <div class="min-w-0 flex-1">
+                            <div class="font-semibold text-sm truncate">{{ $p->name }}</div>
+                            <div class="text-xs text-ink-900/50 truncate">{{ $p->locality?->name ?? 'Location not given' }} · <i class="fa-solid fa-eye fa-fw"></i> {{ number_format($p->view_count) }}</div>
+                        </div>
+                        <span class="shrink-0 w-2 h-2 rounded-full {{ $p->is_active ? 'bg-emerald-500' : 'bg-ink-300' }}" title="{{ $p->is_active ? 'Live' : 'Hidden' }}"></span>
+                        @if($p->is_active && $p->slug)
+                            <a href="{{ route('property.show', $p->slug) }}" target="_blank" rel="noopener" class="shrink-0 w-8 h-8 rounded-lg border border-ink-900/10 flex items-center justify-center text-ink-700 hover:bg-cream" title="View on the website"><i class="fa-solid fa-arrow-up-right-from-square text-xs"></i></a>
+                        @endif
+                        <a href="{{ route('owner.properties.edit', $p) }}" class="shrink-0 w-8 h-8 rounded-lg bg-coral-500 hover:bg-coral-600 flex items-center justify-center text-white" title="Edit"><i class="fa-solid fa-pen text-xs"></i></a>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </div>
 </div>
 
 {{-- Two lists side by side. No phone number or email is ever printed here: numbers are on the Leads page, after a lead is unlocked. --}}
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
-    <div class="bg-white p-6 rounded-2xl border border-ink-900/10">
-        <div class="flex items-center justify-between mb-4">
-            <h2 class="font-display font-bold text-xl"><i class="fa-solid fa-lock-open fa-fw text-emerald-600"></i> Recent unlocked leads</h2>
-            <a href="{{ route('owner.leads.index', ['tab' => 'unlocked']) }}" class="text-coral-600 text-sm font-semibold">All →</a>
+    <div class="rounded-2xl border border-ink-900/10 bg-white overflow-hidden">
+        <div class="pz-head pz-head-open px-5 py-4 flex items-center justify-between text-white">
+            <h2 class="font-display font-bold text-xl"><i class="fa-solid fa-lock-open fa-fw"></i> Recent unlocked leads</h2>
+            <a href="{{ route('owner.leads.index', ['tab' => 'unlocked']) }}" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-sm font-semibold transition">All →</a>
         </div>
-        @forelse($recentLeads as $lead)
-            <a href="{{ route('owner.leads.show', $lead) }}" class="block py-2 border-t border-ink-900/5 first:border-t-0 hover:bg-ink-900/[0.02] rounded">
-                <div class="font-semibold text-sm">{{ $lead->name }}</div>
-                <div class="text-xs text-ink-900/50"><i class="fa-solid fa-location-dot fa-fw"></i> {{ $lead->preferred_locality ?: ($lead->preferred_city ?: ($lead->property?->name ?? 'Location not given')) }}</div>
-                <div class="text-xs text-ink-900/40 mt-1">{{ $lead->created_at->diffForHumans() }}</div>
-            </a>
-        @empty
-            <p class="text-ink-900/50 text-sm">No unlocked leads yet. Unlock one from the Leads page and it will show here.</p>
-        @endforelse
+        <div class="p-4 pz-scroll space-y-2">
+            @forelse($recentLeads as $lead)
+                <a href="{{ route('owner.leads.show', $lead) }}" class="pz-item flex items-center gap-3 p-3 rounded-xl border border-ink-900/10">
+                    <div class="shrink-0 w-10 h-10 rounded-full flex items-center justify-center font-display font-black text-white bg-gradient-to-br from-emerald-500 to-teal-600">{{ mb_strtoupper(mb_substr($lead->name, 0, 1)) }}</div>
+                    <div class="min-w-0 flex-1">
+                        <div class="font-semibold text-sm truncate">{{ $lead->name }}</div>
+                        <div class="text-xs text-ink-900/50 truncate"><i class="fa-solid fa-location-dot fa-fw"></i> {{ $lead->preferred_locality ?: ($lead->preferred_city ?: ($lead->property?->name ?? 'Location not given')) }}</div>
+                    </div>
+                    <div class="shrink-0 text-right">
+                        <span class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">Unlocked</span>
+                        <div class="text-[11px] text-ink-900/40 mt-1">{{ $lead->created_at->diffForHumans(null, true) }}</div>
+                    </div>
+                </a>
+            @empty
+                <p class="text-ink-900/50 text-sm py-6 text-center">No unlocked leads yet. Unlock one from the Leads page and it will show here.</p>
+            @endforelse
+        </div>
     </div>
 
-    <div class="bg-white p-6 rounded-2xl border border-ink-900/10">
-        <div class="flex items-center justify-between mb-4">
-            <h2 class="font-display font-bold text-xl"><i class="fa-solid fa-lock fa-fw text-amber-600"></i> Recent locked leads</h2>
-            <a href="{{ route('owner.leads.index') }}" class="text-coral-600 text-sm font-semibold">Unlock →</a>
+    <div class="rounded-2xl border border-ink-900/10 bg-white overflow-hidden">
+        <div class="pz-head pz-head-lock px-5 py-4 flex items-center justify-between text-white">
+            <h2 class="font-display font-bold text-xl"><i class="fa-solid fa-lock fa-fw"></i> Recent locked leads</h2>
+            <a href="{{ route('owner.leads.index') }}" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-sm font-semibold transition">Unlock →</a>
         </div>
-        @forelse($lockedLeads as $lead)
-            <a href="{{ route('owner.leads.index') }}" class="block py-2 border-t border-ink-900/5 first:border-t-0 hover:bg-ink-900/[0.02] rounded">
-                <div class="font-semibold text-sm">{{ $lead->name }}</div>
-                <div class="text-xs text-ink-900/50"><i class="fa-solid fa-location-dot fa-fw"></i> {{ $lead->preferred_locality ?: ($lead->preferred_city ?: ($lead->property?->name ?? 'Location not given')) }}</div>
-                <div class="text-xs text-ink-900/40 mt-1">{{ $lead->created_at->diffForHumans() }} · phone hidden until you unlock</div>
-            </a>
-        @empty
-            <p class="text-ink-900/50 text-sm">No new leads waiting for you right now.</p>
-        @endforelse
+        <div class="p-4 pz-scroll space-y-2">
+            @forelse($lockedLeads as $lead)
+                <a href="{{ route('owner.leads.index') }}" class="pz-item flex items-center gap-3 p-3 rounded-xl border border-ink-900/10">
+                    <div class="shrink-0 w-10 h-10 rounded-full flex items-center justify-center font-display font-black text-white bg-gradient-to-br from-amber-500 to-orange-600">{{ mb_strtoupper(mb_substr($lead->name, 0, 1)) }}</div>
+                    <div class="min-w-0 flex-1">
+                        <div class="font-semibold text-sm truncate">{{ $lead->name }}</div>
+                        <div class="text-xs text-ink-900/50 truncate"><i class="fa-solid fa-location-dot fa-fw"></i> {{ $lead->preferred_locality ?: ($lead->preferred_city ?: ($lead->property?->name ?? 'Location not given')) }}</div>
+                    </div>
+                    <div class="shrink-0 text-right">
+                        <span class="inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold"><i class="fa-solid fa-lock fa-fw"></i> Unlock</span>
+                        <div class="text-[11px] text-ink-900/40 mt-1">{{ $lead->created_at->diffForHumans(null, true) }}</div>
+                    </div>
+                </a>
+            @empty
+                <p class="text-ink-900/50 text-sm py-6 text-center">No new leads waiting for you right now.</p>
+            @endforelse
+        </div>
     </div>
 </div>
 @endsection
