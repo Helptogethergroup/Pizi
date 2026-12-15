@@ -16,52 +16,82 @@
 
 {{-- Quick actions: the jobs an owner does every day, one tap away --}}
 <style>
-    .pz-qa { transition: transform .15s ease, box-shadow .15s ease; }
-    .pz-qa:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -12px rgba(15, 23, 42, .5); }
+    .pz-qa { transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
+    .pz-qa:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -12px rgba(15, 23, 42, .35); }
+    .pz-qa .pz-qi { width: 1.65rem; height: 1.65rem; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; font-size: .72rem; color: #fff; }
     @media (prefers-reduced-motion: reduce) { .pz-qa:hover { transform: none; } }
 </style>
-<div class="mt-6 flex flex-wrap gap-2">
-    @php $u = auth()->user(); @endphp
-    @if($u->hasFeature('tenants'))<a href="{{ route('owner.tenants.create') }}" class="pz-qa inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-bold bg-gradient-to-r from-coral-500 to-pink-500"><i class="fa-solid fa-user-plus fa-fw"></i> Add tenant</a>@endif
-    @if($u->hasFeature('rent'))<a href="{{ route('owner.rent.index', ['status' => 'unpaid']) }}" class="pz-qa inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-bold bg-gradient-to-r from-emerald-600 to-teal-500"><i class="fa-solid fa-indian-rupee-sign fa-fw"></i> Collect rent</a>@endif
-    @if($u->hasFeature('rooms'))<a href="{{ route('owner.rooms.index') }}" class="pz-qa inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-bold bg-gradient-to-r from-sky-600 to-indigo-500"><i class="fa-solid fa-bed fa-fw"></i> Rooms &amp; beds</a>@endif
-    @if($u->hasFeature('tenants'))<a href="{{ route('owner.notices.index') }}" class="pz-qa inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-bold bg-gradient-to-r from-amber-500 to-orange-500"><i class="fa-solid fa-bullhorn fa-fw"></i> Send notice</a>@endif
-    @if($u->hasFeature('complaints'))<a href="{{ route('owner.complaints.index') }}" class="pz-qa inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-bold bg-gradient-to-r from-rose-600 to-red-500"><i class="fa-solid fa-screwdriver-wrench fa-fw"></i> Complaints</a>@endif
-    @if($u->hasFeature('leads'))<a href="{{ route('owner.leads.index') }}" class="pz-qa inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-bold bg-gradient-to-r from-violet-600 to-purple-500"><i class="fa-solid fa-bullseye fa-fw"></i> Leads</a>@endif
-</div>
-<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
-    <style>
-        @keyframes pzFlow { 0% { background-position: 0% 50% } 50% { background-position: 100% 50% } 100% { background-position: 0% 50% } }
-        .pz-stat { background-size: 220% 220%; animation: pzFlow 9s ease-in-out infinite; color: #fff; box-shadow: 0 10px 24px -14px var(--pz-glow); transition: transform .2s ease; }
-        .pz-stat:hover { transform: translateY(-3px); }
-        .pz-stat-1 { background-image: linear-gradient(120deg, #0b1b34, #1d3f73, #0e7490, #0b1b34); --pz-glow: #1d3f73; }
-        .pz-stat-2 { background-image: linear-gradient(120deg, #047857, #10b981, #0d9488, #047857); --pz-glow: #059669; }
-        .pz-stat-3 { background-image: linear-gradient(120deg, #f97316, #ff6b57, #ec4899, #f97316); --pz-glow: #f97316; }
-        .pz-stat-4 { background-image: linear-gradient(120deg, #6d28d9, #8b5cf6, #3b82f6, #6d28d9); --pz-glow: #7c3aed; }
-        @media (prefers-reduced-motion: reduce) { .pz-stat { animation: none; } }
-    </style>
-    @foreach([
-        ['Total properties', $stats['properties'], 'pz-stat-1', 'fa-building'],
-        ['Active', $stats['active'], 'pz-stat-2', 'fa-circle-check'],
-        ['Total views', number_format($stats['total_views']), 'pz-stat-3', 'fa-eye'],
-        ['Total leads', $stats['total_leads'], 'pz-stat-4', 'fa-bullseye'],
-    ] as [$l, $v, $c, $ic])
-        <div class="pz-stat {{ $c }} p-5 rounded-2xl">
-            <div class="text-xs uppercase tracking-wide text-white/80"><i class="fa-solid {{ $ic }} fa-fw"></i> {{ $l }}</div>
-            <div class="font-display font-black text-3xl mt-2">{{ $v }}</div>
-        </div>
+@php
+    $u = auth()->user();
+    $qa = [
+        ['tenants', route('owner.tenants.create'), 'Add tenant', 'fa-user-plus', '#f0627a', '#fff1f3'],
+        ['rent', route('owner.rent.index', ['status' => 'unpaid']), 'Collect rent', 'fa-indian-rupee-sign', '#10a37f', '#ecfaf5'],
+        ['rooms', route('owner.rooms.index'), 'Rooms & beds', 'fa-bed', '#3b82f6', '#eef5ff'],
+        ['tenants', route('owner.notices.index'), 'Send notice', 'fa-bullhorn', '#f59e0b', '#fff7e6'],
+        ['complaints', route('owner.complaints.index'), 'Complaints', 'fa-screwdriver-wrench', '#ef6a5b', '#fff0ee'],
+        ['leads', route('owner.leads.index'), 'Leads', 'fa-bullseye', '#8b5cf6', '#f4f0ff'],
+    ];
+@endphp
+<div class="mt-6 flex flex-wrap gap-2.5">
+    @foreach($qa as [$feat, $href, $label, $icon, $c, $bg])
+        @if($u->hasFeature($feat))
+            <a href="{{ $href }}" class="pz-qa inline-flex items-center gap-2 pl-2 pr-4 py-2 rounded-full text-sm font-bold text-ink-900 border" style="background: {{ $bg }}; border-color: {{ $c }}33"><span class="pz-qi" style="background: {{ $c }}"><i class="fa-solid {{ $icon }}"></i></span> {{ $label }}</a>
+        @endif
     @endforeach
 </div>
 
+{{-- Stat cards: soft colours, big readable numbers --}}
+<style>
+    .pz-stat { position: relative; overflow: hidden; border: 1px solid rgba(15, 23, 42, .06); box-shadow: 0 8px 20px -16px rgba(15, 23, 42, .35); transition: transform .2s ease; color: #0f1b2d; }
+    .pz-stat:hover { transform: translateY(-2px); }
+    .pz-stat .pz-mark { position: absolute; right: -.6rem; bottom: -1.1rem; font-size: 5.2rem; opacity: .10; color: var(--pz-c); transform: rotate(-12deg); }
+    .pz-stat .pz-ico { width: 2.1rem; height: 2.1rem; border-radius: .75rem; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: var(--pz-c); font-size: .85rem; }
+    .pz-stat-1 { background: linear-gradient(135deg, #eaf1ff, #f6f9ff); --pz-c: #3b6fd8; }
+    .pz-stat-2 { background: linear-gradient(135deg, #e3f7ee, #f3fcf8); --pz-c: #12a06f; }
+    .pz-stat-3 { background: linear-gradient(135deg, #fff0e3, #fff9f3); --pz-c: #f07a2a; }
+    .pz-stat-4 { background: linear-gradient(135deg, #f0e9ff, #faf7ff); --pz-c: #8157e8; }
+    .pz-ring-bg { stroke: rgba(18, 160, 111, .18); } .pz-ring { stroke: #12a06f; transition: stroke-dashoffset 1.2s cubic-bezier(.2,.7,.2,1) .2s; }
+    @media (prefers-reduced-motion: reduce) { .pz-stat:hover { transform: none; } .pz-ring { transition: none; } }
+</style>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+    @foreach([
+        ['Total properties', $stats['properties'], 'pz-stat-1', 'fa-building', 'listed by you'],
+        ['Active', $stats['active'], 'pz-stat-2', 'fa-circle-check', 'live on the website'],
+        ['Total views', number_format($stats['total_views']), 'pz-stat-3', 'fa-eye', 'people looked at your PGs'],
+        ['Total leads', $stats['total_leads'], 'pz-stat-4', 'fa-bullseye', 'enquiries received'],
+    ] as [$l, $v, $c, $ic, $sub])
+        <div class="pz-stat {{ $c }} p-4 rounded-2xl">
+            <i class="fa-solid {{ $ic }} pz-mark"></i>
+            <div class="relative flex items-center gap-2.5">
+                <span class="pz-ico"><i class="fa-solid {{ $ic }}"></i></span>
+                <span class="text-xs font-bold uppercase tracking-wide text-ink-900/65">{{ $l }}</span>
+            </div>
+            <div class="relative flex items-end justify-between mt-3">
+                <div>
+                    <div class="font-display font-black text-3xl leading-none">{{ $v }}</div>
+                    <div class="text-[11px] text-ink-900/60 mt-1.5">{{ $sub }}</div>
+                </div>
+                @if($c === 'pz-stat-2' && $stats['properties'] > 0)
+                    @php $pct = (int) round($stats['active'] * 100 / $stats['properties']); @endphp
+                    <div class="relative w-12 h-12 shrink-0" title="{{ $pct }}% of your PGs are live">
+                        <svg viewBox="0 0 36 36" class="w-12 h-12 -rotate-90"><circle cx="18" cy="18" r="15" fill="none" stroke-width="4" class="pz-ring-bg"/><circle cx="18" cy="18" r="15" fill="none" stroke-width="4" stroke-linecap="round" class="pz-ring" stroke-dasharray="94.25" stroke-dashoffset="94.25" data-offset="{{ round(94.25 * (1 - $pct / 100), 2) }}"/></svg>
+                        <span class="absolute inset-0 flex items-center justify-center text-[10px] font-black text-emerald-700">{{ $pct }}%</span>
+                    </div>
+                @endif
+            </div>
+        </div>
+    @endforeach
+</div>
+<script>requestAnimationFrame(function () { document.querySelectorAll('.pz-ring').forEach(function (c) { c.style.strokeDashoffset = c.dataset.offset; }); });</script>
 {{-- Today: what needs the owner now --}}
 @php
     $nothing = $todo['rent_count'] === 0 && $todo['notice']->isEmpty() && $todo['lockin']->isEmpty() && $todo['kyc'] === 0 && $todo['police'] === 0 && $todo['complaints'] === 0 && $todo['leads'] === 0;
     $needs = ($todo['rent_count'] > 0 ? 1 : 0) + ($todo['notice']->isNotEmpty() ? 1 : 0) + ($todo['lockin']->isNotEmpty() ? 1 : 0) + ($todo['kyc'] > 0 ? 1 : 0) + ($todo['police'] > 0 ? 1 : 0) + ($todo['complaints'] > 0 ? 1 : 0) + ($todo['leads'] > 0 ? 1 : 0);
 @endphp
 <div class="mt-6 rounded-2xl border border-ink-900/10 bg-white overflow-hidden">
-    <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-ink-900 to-ink-800 text-white">
-        <h2 class="font-display font-bold text-xl"><i class="fa-solid fa-list-check fa-fw"></i> What needs you today</h2>
-        <span class="text-sm text-white/80">{{ $nothing ? 'You are all caught up' : $needs . ' ' . ($needs === 1 ? 'thing' : 'things') . ' to look at' }}</span>
+    <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-sky-50 to-indigo-50 border-b border-ink-900/5">
+        <h2 class="font-display font-bold text-xl text-ink-900"><span class="inline-flex w-8 h-8 mr-1 rounded-lg bg-indigo-500 text-white text-sm items-center justify-center align-middle"><i class="fa-solid fa-list-check"></i></span> What needs you today</h2>
+        <span class="text-sm font-semibold text-ink-900/65">{{ $nothing ? 'You are all caught up' : $needs . ' ' . ($needs === 1 ? 'thing' : 'things') . ' to look at' }}</span>
     </div>
     @if($nothing)
         <p class="p-8 text-center text-ink-900/60"><i class="fa-solid fa-circle-check text-emerald-500 text-2xl block mb-2"></i> Nothing is waiting. Rent is up to date and no tenant needs anything.</p>
