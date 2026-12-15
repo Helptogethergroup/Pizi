@@ -158,11 +158,34 @@ class OwnerController extends Controller
                 ->values();
         }
 
+        // What needs the owner today (same list as the website dashboard)
+        $today = app(\App\Services\OwnerTodayTasks::class)->make($propIds()->pluck('id')->all(), 0);
+
         return $this->ok([
             'stats'               => $stats,
             'properties'          => $properties,
             'recent_leads'        => $recentLeads,
             'recent_locked_leads' => $recentLocked,
+            'today'               => [
+                'rent_total'  => (float) $today['rent_total'],
+                'rent_count'  => (int) $today['rent_count'],
+                'rent'        => $today['rent']->map(fn ($b) => [
+                    'bill_id' => $b->id, 'tenant' => $b->tenant?->name, 'phone' => $b->tenant?->phone,
+                    'property' => $b->property?->name, 'due_amount' => (float) $b->due_amount,
+                    'due_date' => $b->due_date ? \Illuminate\Support\Carbon::parse($b->due_date)->toDateString() : null,
+                ])->values(),
+                'notice'      => $today['notice']->map(fn ($t) => [
+                    'tenant_id' => $t->id, 'tenant' => $t->name, 'property' => $t->property?->name,
+                    'last_day' => $t->last_day?->toDateString(),
+                ])->values(),
+                'lockin'      => $today['lockin']->map(fn ($t) => [
+                    'tenant_id' => $t->id, 'tenant' => $t->name, 'property' => $t->property?->name,
+                    'ends_on' => $t->lock_end?->toDateString(),
+                ])->values(),
+                'kyc'         => (int) $today['kyc'],
+                'police'      => (int) $today['police'],
+                'complaints'  => (int) $today['complaints'],
+            ],
         ]);
     }
 
