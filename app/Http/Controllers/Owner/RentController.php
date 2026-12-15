@@ -299,7 +299,17 @@ class RentController extends Controller
             'transaction_ref' => 'nullable|string|max:100',
             'paid_at' => 'required|date',
             'notes' => 'nullable|string',
+            'otp' => 'nullable|string|max:10',
         ]);
+
+        // Cash is saved only after the tenant gives the OTP that went to their own phone
+        if (\App\Services\CashPaymentOtp::needed($data['payment_method'])) {
+            $check = app(\App\Services\CashPaymentOtp::class)->verify($bill->loadMissing('tenant'), (string) ($data['otp'] ?? ''));
+            if (! $check['ok']) {
+                return back()->withInput()->with('error', '⛔ Cash payment not saved. ' . $check['message']);
+            }
+        }
+        unset($data['otp']);
 
         $data['rent_bill_id'] = $bill->id;
         $data['tenant_id'] = $bill->tenant_id;
@@ -318,6 +328,15 @@ class RentController extends Controller
         );
 
         return back()->with('success', '✓ Payment recorded. Receipt: ' . $data['receipt_number']);
+    }
+
+    /** Sends the cash-payment OTP to the tenant's phone (the owner then types what the tenant tells them). */
+    public function sendPaymentOtp(RentBill $bill)
+    {
+        $this->authorize_owner($bill);
+        $r = app(\App\Services\CashPaymentOtp::class)->send($bill->loadMissing('tenant'));
+
+        return response()->json(['ok' => $r['ok'], 'message' => $r['message'] ?? ''], $r['ok'] ? 200 : 422);
     }
 
     public function deletePayment(RentPayment $payment)

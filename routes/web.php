@@ -379,6 +379,7 @@ Route::post('/guide/dismiss', [\App\Http\Controllers\Owner\GuideController::clas
     Route::get('/rent-archive', [\App\Http\Controllers\Owner\RentController::class, 'archive'])->name('rent.archive');
     Route::post('/rent/{id}/restore', [\App\Http\Controllers\Owner\RentController::class, 'restore'])->name('rent.restore');
     Route::post('/rent/{bill}/payment', [\App\Http\Controllers\Owner\RentController::class, 'recordPayment'])->name('rent.payment');
+    Route::post('/rent/{bill}/payment-otp', [\App\Http\Controllers\Owner\RentController::class, 'sendPaymentOtp'])->name('rent.payment.otp');
     Route::delete('/rent/payments/{payment}', [\App\Http\Controllers\Owner\RentController::class, 'deletePayment'])->name('rent.payment.delete');
     Route::get('/rent/receipt/{payment}', [\App\Http\Controllers\Owner\RentController::class, 'receipt'])->name('rent.receipt');
    Route::post('/rent/{bill}/reminder', [\App\Http\Controllers\Owner\RentController::class, 'sendReminder'])->name('rent.reminder');

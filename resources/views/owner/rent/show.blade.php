@@ -83,7 +83,7 @@
                     </div>
                     <div>
                         <label class="text-xs font-bold uppercase text-ink-500">Payment Method *</label>
-                        <select name="payment_method" required class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-200">
+                        <select name="payment_method" id="payMethod" required class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-200">
                             <option value="cash">Cash</option>
                             <option value="upi">UPI</option>
                             <option value="bank_transfer">Bank Transfer</option>
@@ -103,7 +103,38 @@
                     </div>
                 </div>
                 <textarea name="notes" rows="2" placeholder="Notes (optional)" class="w-full px-4 py-3 rounded-xl border border-ink-200"></textarea>
-                <button class="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-bold">✓ Record Payment</button>
+
+                {{-- Cash needs the tenant's OTP: it goes to the tenant's own phone and proves the cash was handed over --}}
+                <div id="cashOtpBox" class="hidden p-4 rounded-xl bg-amber-50 border border-amber-200">
+                    <div class="font-bold text-amber-800 text-sm"><i class="fa-solid fa-shield-halved fa-fw"></i> Tenant OTP needed for cash</div>
+                    <p class="text-xs text-amber-800/80 mt-1">We send a 6-digit OTP to {{ $bill->tenant?->name }}'s phone. Ask them for it and type it here. The payment is saved only after that.</p>
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <button type="button" id="sendOtpBtn" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold">Send OTP to tenant</button>
+                        <input name="otp" id="otpInput" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Enter OTP" class="w-36 px-4 py-2.5 rounded-xl border border-amber-300 bg-white tracking-widest font-bold text-center">
+                    </div>
+                    <p id="otpMsg" class="text-xs mt-2 font-semibold"></p>
+                </div>
+
+                <button id="recordBtn" class="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-bold">✓ Record Payment</button>
+                <script>
+                (function () {
+                    var method = document.getElementById('payMethod'), box = document.getElementById('cashOtpBox'), otp = document.getElementById('otpInput');
+                    var send = document.getElementById('sendOtpBtn'), msg = document.getElementById('otpMsg'), form = method.closest('form');
+                    function sync() { var cash = method.value === 'cash'; box.classList.toggle('hidden', !cash); otp.required = cash; }
+                    method.addEventListener('change', sync); sync();
+                    function say(t, ok) { msg.textContent = t; msg.className = 'text-xs mt-2 font-semibold ' + (ok ? 'text-emerald-700' : 'text-rose-600'); }
+                    send.addEventListener('click', async function () {
+                        send.disabled = true; var label = send.textContent; send.textContent = 'Sending…';
+                        try {
+                            var res = await fetch('{{ route('owner.rent.payment.otp', $bill) }}', { method: 'POST', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json' } });
+                            var d = await res.json(); say(d.message || (d.ok ? 'OTP sent.' : 'Could not send the OTP.'), d.ok);
+                            if (d.ok) { otp.focus(); send.textContent = 'Resend OTP'; setTimeout(function () { send.disabled = false; }, 30000); return; }
+                        } catch (e) { say('Could not send the OTP. Check your connection.', false); }
+                        send.textContent = label; send.disabled = false;
+                    });
+                    form.addEventListener('submit', function () { var b = document.getElementById('recordBtn'); b.disabled = true; b.textContent = 'Saving…'; });
+                })();
+                </script>
             </form>
         </div>
         @endif

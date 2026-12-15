@@ -1642,7 +1642,20 @@ class OwnerController extends Controller
             'transaction_ref' => 'nullable|string|max:100',
             'paid_at' => 'nullable|date',
             'notes' => 'nullable|string',
+            'otp' => 'nullable|string|max:10',
         ]);
+
+        // Cash: the tenant must give the OTP sent to their phone (POST /rent/{id}/payment-otp first)
+        if (\App\Services\CashPaymentOtp::needed($data['payment_method'] ?? 'cash')) {
+            if (empty($data['otp'])) {
+                return response()->json(['success' => false, 'otp_required' => true, 'message' => 'Cash payments need the OTP that the tenant gets on their phone. Send the OTP first, then enter it here.'], 422);
+            }
+            $check = app(\App\Services\CashPaymentOtp::class)->verify($bill->loadMissing('tenant'), (string) $data['otp']);
+            if (! $check['ok']) {
+                return response()->json(['success' => false, 'otp_required' => true, 'message' => $check['message']], 422);
+            }
+        }
+        unset($data['otp']);
 
         try {
             $payment = $rent->recordPayment($bill, $data, (int) $request->user()->id);
@@ -1651,6 +1664,16 @@ class OwnerController extends Controller
         }
 
         return $this->ok(['receipt_number' => $payment->receipt_number, 'payment_id' => $payment->id]);
+    }
+
+    /** Sends the cash-payment OTP to the tenant's phone. */
+    public function rentPaymentOtp(Request $request, $id)
+    {
+        $bill = $this->rentBillOrFail($request, $id);
+        if (!$bill) return $this->notFound();
+        $r = app(\App\Services\CashPaymentOtp::class)->send($bill->loadMissing('tenant'));
+
+        return response()->json(['success' => $r['ok'], 'message' => $r['message'] ?? ''], $r['ok'] ? 200 : 422);
     }
 
     public function rentGenerateAll(Request $request, RentBillingService $rent)
