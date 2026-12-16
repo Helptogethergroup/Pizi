@@ -185,6 +185,15 @@
     @endif
 </table>
 
+<h2>Total received from tenant</h2>
+<table>
+    <tr><td class="k">Security deposit paid</td><td class="v">{{ $money($received['deposit']) }}</td></tr>
+    <tr><td class="k">Advance rent paid</td><td class="v">{{ $money($received['advance']) }}</td></tr>
+    <tr><td class="k">Rent &amp; other bills paid</td><td class="v">{{ $money($received['bills']) }}@if($received['bill_count']) <span class="muted">({{ $received['bill_count'] }} {{ $received['bill_count'] === 1 ? 'bill' : 'bills' }})</span>@endif</td></tr>
+    <tr><td class="k"><b>Total received so far</b></td><td class="v green"><b>{{ $money($received['total']) }}</b></td></tr>
+    <tr><td class="k">Still pending (all of the above)</td><td class="v {{ $received['pending'] > 0 ? 'red' : 'green' }}">{{ $received['pending'] > 0 ? $money($received['pending']) : 'Nothing pending' }}</td></tr>
+</table>
+
 <h2>Verification</h2>
 <table>
     <tr><td class="k">KYC</td><td>{!! $pill(ucfirst($kyc), $kyc === 'approved' ? 'good' : ($kyc === 'rejected' ? 'bad' : 'warn')) !!}@if($kyc === 'rejected' && filled($tenant->kyc_remarks)) <span class="muted">{{ $tenant->kyc_remarks }}</span>@endif</td></tr>

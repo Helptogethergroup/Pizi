@@ -30,7 +30,22 @@ class TenantDetailsPdf
             $advanceMonths = (int) $m[1];
         }
 
+        // everything received from this tenant so far: security deposit, advance rent, and rent & other bills
+        $bills = RentBill::where('tenant_id', $tenant->id)->when($advance, fn ($q) => $q->where('id', '!=', $advance->id))
+            ->selectRaw('COUNT(*) as n, COALESCE(SUM(paid_amount), 0) as paid, COALESCE(SUM(due_amount), 0) as due')->first();
+        $depositPaid = (float) ($tenant->security_deposit_paid ?? 0);
+        $received = [
+            'deposit' => $depositPaid,
+            'advance' => $advance ? (float) $advance->paid_amount : 0.0,
+            'bills' => (float) $bills->paid,
+            'bill_count' => (int) $bills->n,
+        ];
+        $received['total'] = $received['deposit'] + $received['advance'] + $received['bills'];
+        $received['pending'] = max(0, (float) $tenant->security_deposit - $depositPaid)
+            + ($advance ? max(0, (float) $advance->due_amount) : 0) + max(0, (float) $bills->due);
+
         $bytes = Pdf::loadView('pdf.tenant-details', [
+            'received' => $received,
             'tenant' => $tenant,
             'forOwner' => $forOwner,
             'photo' => $this->image($latest('photo'), 420, 'jpeg'),
