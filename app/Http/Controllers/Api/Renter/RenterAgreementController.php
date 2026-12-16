@@ -280,6 +280,7 @@ class RenterAgreementController extends Controller
         $tenant->forceFill([
             'notice_date' => $data['notice_date'],
             'notice_reason' => $data['reason'] ?? null,
+            'notice_given_on' => now()->toDateString(),
             'status' => 'notice_period',
         ])->save();
 

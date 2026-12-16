@@ -183,6 +183,7 @@
                             // the two used every day first, then A to Z
                             ['My Tenants', 'users', 'owner.tenants.index', $r('owner.tenants.*'), $me->hasFeature('tenants')],
                             ['Rent Collection', 'sack-dollar', 'owner.rent.index', $r('owner.rent.*') && !$r('owner.rent.archive'), $me->hasFeature('rent')],
+                            ['Notice Period', 'door-open', 'owner.notice-period.index', $r('owner.notice-period.*'), $me->hasFeature('tenants')],
                             ['Agreements', 'file-lines', 'owner.agreements.index', $r('owner.agreements.*'), $me->hasFeature('agreements')],
                             ['Bill Archive', 'box-archive', 'owner.rent.archive', $r('owner.rent.archive'), $isOwner],
                             ['Complaints', 'screwdriver-wrench', 'owner.complaints.index', $r('owner.complaints.*'), $me->hasFeature('complaints')],

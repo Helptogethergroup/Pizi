@@ -2296,6 +2296,14 @@ class OwnerController extends Controller
             $forfeits = (bool) \App\Models\Tenant::find($id)?->forfeitsDepositIfLeaves();
         }
 
+        // the day notice was given; taking the notice back clears it
+        if (($data['status'] ?? null) === 'notice_period' && $tenant->status !== 'notice_period') {
+            $data['notice_given_on'] = now()->toDateString();
+        }
+        if (($data['status'] ?? null) === 'active' && $tenant->status === 'notice_period') {
+            $data += ['notice_date' => null, 'notice_reason' => null];
+            $data['notice_given_on'] = null;
+        }
         $data['updated_at'] = now();
         DB::table('tenants')->where('id', $id)->update($data);
 

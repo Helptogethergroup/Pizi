@@ -145,7 +145,7 @@
             <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-4">
                 <div class="flex items-center justify-between mb-2">
                     <div class="font-bold text-amber-700"><i class="fa-solid fa-door-open fa-fw"></i> Tenants on notice</div>
-                    <a href="{{ route('owner.tenants.index', ['status' => 'notice_period']) }}" class="text-xs font-bold text-amber-700 underline">See all</a>
+                    <a href="{{ route('owner.notice-period.index') }}" class="text-xs font-bold text-amber-700 underline">See all</a>
                 </div>
                 <div class="space-y-1.5">
                     @foreach($todo['notice'] as $t)

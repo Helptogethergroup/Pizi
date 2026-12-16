@@ -600,6 +600,13 @@ class TenantController extends Controller
         $this->authorize_owner($tenant);
         $request->validate(['status' => 'required|in:active,notice_period,left,blacklisted']);
         $update = ['status' => $request->status];
+        if ($request->status === 'notice_period' && $tenant->status !== 'notice_period') {
+            $update['notice_given_on'] = now()->toDateString();
+        }
+        if ($request->status === 'active' && $tenant->status === 'notice_period') {
+            // notice taken back: the tenant stays
+            $update += ['notice_date' => null, 'notice_reason' => null, 'notice_given_on' => null];
+        }
 
         // Leaving before the lock-in ends: the security deposit is not returned
         $forfeits = $request->status === 'left' && $tenant->forfeitsDepositIfLeaves();

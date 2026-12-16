@@ -20,7 +20,7 @@ class Tenant extends Model
         'aadhaar_number_masked', 'aadhaar_name', 'aadhaar_verified_at',
         'agreement_signed_at', 'agreement_ip',
         'status', 'notes', 'police_verification_status',
-        'notice_date', 'notice_reason',
+        'notice_date', 'notice_reason', 'notice_given_on',
     ];
 
     protected $casts = [
@@ -28,6 +28,7 @@ class Tenant extends Model
         'move_in_date' => 'date',
         'move_out_date' => 'date',
         'notice_date' => 'date',
+        'notice_given_on' => 'date',
         'monthly_rent' => 'decimal:2',
         'security_deposit' => 'decimal:2',
         'security_deposit_paid' => 'decimal:2',

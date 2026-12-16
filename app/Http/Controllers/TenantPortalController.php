@@ -471,6 +471,7 @@ public function agreementDownload($id)
         $tenant->update([
             'notice_date' => $request->notice_date,
             'notice_reason' => $request->reason,
+            'notice_given_on' => now()->toDateString(),
             'status' => 'notice_period',
         ]);
 

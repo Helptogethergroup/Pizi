@@ -25,7 +25,7 @@ class OwnerTodayTasks
 
         $notice = \App\Models\Tenant::whereIn('property_id', $ids)->where('status', 'notice_period')->with('property:id,name')
             ->orderBy('notice_date')->limit(6)->get()->map(function ($t) {
-                $t->last_day = $t->notice_date ? $t->notice_date->copy()->addDays((int) ($t->notice_period_days ?: 30)) : null;
+                $t->last_day = $t->notice_date; // the move-out date the tenant chose
 
                 return $t;
             });
