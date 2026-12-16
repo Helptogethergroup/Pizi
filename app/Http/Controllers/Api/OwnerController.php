@@ -2342,8 +2342,16 @@ class OwnerController extends Controller
             $data += ['notice_date' => null, 'notice_reason' => null];
             $data['notice_given_on'] = null;
         }
+        $movingOut = ($data['status'] ?? null) === 'left' && $tenant->status !== 'left';
+        if ($movingOut && empty($data['move_out_date'])) {
+            $data['move_out_date'] = now()->toDateString();
+        }
         $data['updated_at'] = now();
         DB::table('tenants')->where('id', $id)->update($data);
+        if ($movingOut) {
+            // the bed becomes free (the website does the same when a tenant is marked Left)
+            DB::table('beds')->where('tenant_id', $id)->update(['tenant_id' => null, 'status' => 'vacant', 'occupied_since' => null, 'updated_at' => now()]);
+        }
 
         return $this->ok([
             'message' => $forfeits ? 'Updated. Left before the lock-in ended, so the security deposit is not returned.' : 'Updated',
