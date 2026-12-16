@@ -180,11 +180,12 @@
                             ['Manage Bookings', 'calendar-check', 'owner.bookings.index', $r('owner.bookings.*') && !$r('owner.bookings.create'), $me->hasFeature('tenants')],
                         ],
                         'Tenants & rent' => [
+                            // the two used every day first, then A to Z
+                            ['My Tenants', 'users', 'owner.tenants.index', $r('owner.tenants.*'), $me->hasFeature('tenants')],
+                            ['Rent Collection', 'sack-dollar', 'owner.rent.index', $r('owner.rent.*') && !$r('owner.rent.archive'), $me->hasFeature('rent')],
                             ['Agreements', 'file-lines', 'owner.agreements.index', $r('owner.agreements.*'), $me->hasFeature('agreements')],
                             ['Bill Archive', 'box-archive', 'owner.rent.archive', $r('owner.rent.archive'), $isOwner],
                             ['Complaints', 'screwdriver-wrench', 'owner.complaints.index', $r('owner.complaints.*'), $me->hasFeature('complaints')],
-                            ['My Tenants', 'users', 'owner.tenants.index', $r('owner.tenants.*'), $me->hasFeature('tenants')],
-                            ['Rent Collection', 'sack-dollar', 'owner.rent.index', $r('owner.rent.*') && !$r('owner.rent.archive'), $me->hasFeature('rent')],
                             ['Tenant Notices', 'bullhorn', 'owner.notices.index', $r('owner.notices.*'), true],
                         ],
                         'Leads & credits' => [
