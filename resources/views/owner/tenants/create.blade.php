@@ -10,6 +10,22 @@
 
 <form method="POST" action="{{ route('owner.tenants.store') }}" class="space-y-5 max-w-4xl" id="tenantForm" enctype="multipart/form-data">
     @csrf
+    @if($booking ?? null)
+        @php
+            $bk = $booking;
+            $bkLine = 'Booked on ' . $bk->booked_on->format('d M Y') . ', check-in ' . $bk->check_in_date->format('d M Y')
+                . ($bk->amount_paid > 0 ? '. Paid at booking: Rs ' . number_format($bk->amount_paid) . ' by ' . (\App\Models\Booking::METHODS[$bk->payment_method] ?? $bk->payment_method)
+                    . ($bk->payment_reference ? ' (ref ' . $bk->payment_reference . ')' : '') . ' for ' . strtolower(\App\Models\Booking::PAID_FOR[$bk->paid_for] ?? $bk->paid_for) : '')
+                . ($bk->notes ? '. ' . $bk->notes : '') . '.';
+        @endphp
+        <input type="hidden" name="booking_id" value="{{ $bk->id }}">
+        <input type="hidden" name="notes" value="{{ old('notes', $bkLine) }}">
+        <div class="p-5 rounded-2xl border-2 border-emerald-300 bg-emerald-50/60">
+            <div class="font-display font-bold text-lg text-emerald-800"><i class="fa-solid fa-right-to-bracket fa-fw"></i> Check-in of {{ $bk->name }}</div>
+            <p class="text-sm text-emerald-900/80 mt-1">Filled in from the booking: name, phone, PG{{ $bk->bed_id ? ', the kept bed' : '' }}, rent, security and what was paid. Fill the rest (Aadhaar, photo, address, lock-in, notice) and press <b>Create Tenant</b>. The booking is then marked <b>Checked in</b>.</p>
+            <p class="text-xs text-emerald-900/70 mt-2">{{ $bkLine }}</p>
+        </div>
+    @endif
 
     <div class="bg-white p-6 rounded-2xl border border-ink-100">
         <h2 class="font-display font-bold text-lg mb-4"><i class="fa-solid fa-house fa-fw"></i> Property &amp; Room Assignment</h2>
@@ -437,7 +453,7 @@
             return;
         }
 
-        const url = vacantBedsUrlTemplate.replace('__PROP_ID__', propertyId);
+        const url = vacantBedsUrlTemplate.replace('__PROP_ID__', propertyId)@if($booking ?? null) + '?booking={{ $booking->id }}'@endif;
 
         fetch(url, { headers: { 'Accept': 'application/json' } })
             .then(res => { if (!res.ok) { throw new Error('HTTP ' + res.status); } return res.json(); })
@@ -887,5 +903,62 @@
 </script>
 
 @include('owner.tenants._form-validation')
+
+@if($booking ?? null)
+@php
+    $bk = $booking;
+    $moveIn = $bk->check_in_date->isFuture() ? $bk->check_in_date : now();
+    $fill = [
+        'property_id' => $bk->property_id,
+        'bed_id' => $bk->bed_id,
+        'room_number' => $bk->room_number,
+        'bed_number' => $bk->bed_number,
+        'name' => $bk->name,
+        'phone' => $bk->phone,
+        'email' => $bk->email,
+        'monthly_rent' => $bk->monthly_rent ? (int) round($bk->monthly_rent) : null,
+        'security_deposit' => $bk->security_deposit ? (int) round($bk->security_deposit) : null,
+        'deposit_paid' => $bk->paid_for === 'deposit' && $bk->amount_paid > 0 ? (int) round($bk->amount_paid) : null,
+        'advance_paid' => $bk->paid_for === 'rent' && $bk->amount_paid > 0 ? (int) round($bk->amount_paid) : null,
+        'move_in_date' => $moveIn->format('Y-m-d'),
+    ];
+@endphp
+<script>
+// Check-in from a booking: fill the form with what the tenant gave when booking
+(function () {
+    const f = @json($fill);
+    const set = (name, value) => { const el = document.querySelector('#tenantForm [name="' + name + '"]'); if (el && value !== null && value !== undefined && value !== '') { el.value = value; el.dispatchEvent(new Event('input', { bubbles: true })); } };
+    const pick = (name, value) => { const r = document.querySelector('#tenantForm input[name="' + name + '"][value="' + value + '"]'); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } };
+
+    set('name', f.name); set('phone', f.phone); set('email', f.email); set('move_in_date', f.move_in_date);
+
+    // money: security (or without), what was paid towards it, or the first month's rent as advance
+    if (f.security_deposit) { pick('deposit_mode', 'with'); set('security_deposit', f.security_deposit); set('security_deposit_paid', f.deposit_paid ?? 0); }
+    else { pick('deposit_mode', 'without'); }
+    if (f.advance_paid) {
+        pick('advance_mode', 'with');
+        const months = document.getElementById('advanceMonthsSelect'); if (months) { months.value = '1'; months.dispatchEvent(new Event('change', { bubbles: true })); }
+    }
+
+    // the PG, then the kept bed once the beds list has loaded (or the room typed by hand)
+    const prop = document.getElementById('propertySelect');
+    prop.value = f.property_id; prop.dispatchEvent(new Event('change'));
+    const bed = document.getElementById('bedSelect');
+    let tries = 0;
+    const wait = setInterval(function () {
+        tries++;
+        const ready = !bed.disabled && bed.options.length > 0;
+        if (ready || tries > 50) {
+            clearInterval(wait);
+            if (f.bed_id && bed.querySelector('option[value="' + f.bed_id + '"]')) { bed.value = String(f.bed_id); bed.dispatchEvent(new Event('change')); }
+            else if (f.room_number) { document.getElementById('manualEntryToggle')?.click(); set('room_number', f.room_number); set('bed_number', f.bed_number); }
+            // the agreed rent wins over the bed's list price
+            set('monthly_rent', f.monthly_rent);
+            if (f.advance_paid) { set('advance_rent_amount', f.monthly_rent); set('advance_rent_collected', f.advance_paid); }
+        }
+    }, 100);
+})();
+</script>
+@endif
 
 @endsection

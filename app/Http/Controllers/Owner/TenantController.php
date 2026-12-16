@@ -78,11 +78,25 @@ class TenantController extends Controller
         return view('owner.tenants.index', compact('tenants', 'stats', 'propertyTabs', 'propertyId'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
         $this->checkAccess();
         $properties = Property::whereIn('id', auth()->user()->getManagedPropertyIds())->orderBy('name')->get();
-        return view('owner.tenants.create', compact('properties'));
+        // Check in from a booking: the form opens with what the tenant gave at booking time
+        $booking = $this->openBooking($request->query('booking'));
+
+        return view('owner.tenants.create', compact('properties', 'booking'));
+    }
+
+    /** A booking of one of this person's PGs that is still waiting, or null. */
+    private function openBooking($id): ?\App\Models\Booking
+    {
+        if (!$id) {
+            return null;
+        }
+
+        return \App\Models\Booking::where('id', (int) $id)->where('status', 'booked')
+            ->whereIn('property_id', auth()->user()->getManagedPropertyIds())->with('bed.room')->first();
     }
 
     /**
@@ -191,6 +205,18 @@ class TenantController extends Controller
 
         $data = $this->validateTenant($request);
 
+        // Check-in from a booking: the bed kept for it may be used by this tenant
+        $booking = $this->openBooking($request->input('booking_id'));
+        // if saving fails below, the bed goes back to being kept for the booking
+        $keepAgain = function () use ($booking) {
+            if ($booking && $booking->bed_id) {
+                Bed::where('id', $booking->bed_id)->where('status', 'vacant')->whereNull('tenant_id')->update(['status' => 'reserved']);
+            }
+        };
+        if ($booking && $booking->bed_id && (int) ($data['bed_id'] ?? 0) === (int) $booking->bed_id) {
+            Bed::where('id', $booking->bed_id)->where('status', 'reserved')->whereNull('tenant_id')->update(['status' => 'vacant']);
+        }
+
         // ---- 1. Agar bed select ki hai to usko LOCK karke fetch karo
         //         (race condition se bachne ke liye)
         $bed = null;
@@ -202,6 +228,7 @@ class TenantController extends Controller
                 ->first();
 
             if (!$bed) {
+                $keepAgain();
                 return back()
                     ->withErrors(['bed_id' => 'This bed is no longer available. Please select a different one.'])
                     ->withInput();
@@ -433,7 +460,19 @@ class TenantController extends Controller
                 return $tenant;
             });
         } catch (ValidationException $e) {
+            $keepAgain();
             return back()->withErrors($e->errors())->withInput();
+        } catch (\Throwable $e) {
+            $keepAgain();
+            throw $e;
+        }
+
+        if ($booking) {
+            // the booking is done; a bed it kept but the tenant did not take is freed
+            if ($booking->bed_id && (int) $booking->bed_id !== (int) ($bed?->id ?? 0)) {
+                Bed::where('id', $booking->bed_id)->where('status', 'reserved')->whereNull('tenant_id')->update(['status' => 'vacant']);
+            }
+            $booking->update(['status' => 'checked_in', 'tenant_id' => $tenant->id, 'checked_in_at' => now()]);
         }
 
         // the tenant gets the "download the Pizi app" WhatsApp (after this response, never blocks adding the tenant)
@@ -640,7 +679,7 @@ class TenantController extends Controller
      * AJAX endpoint — property select hote hi is property ke vacant
      * beds ka dropdown populate karne ke liye.
      */
-    public function vacantBeds(Property $property)
+    public function vacantBeds(Property $property, Request $request)
     {
         $this->checkAccess();
 
@@ -648,8 +687,12 @@ class TenantController extends Controller
             abort(403);
         }
 
+        // the bed kept for a booking (reserved) is offered too when that booking is being checked in or edited
+        $booking = $this->openBooking($request->query('booking'));
+        $keptBed = $booking && $booking->property_id === $property->id ? $booking->bed_id : null;
+
         $beds = Bed::where('property_id', $property->id)
-            ->where('status', 'vacant')
+            ->where(fn ($q) => $q->where('status', 'vacant')->when($keptBed, fn ($w) => $w->orWhere(fn ($k) => $k->where('id', $keptBed)->where('status', 'reserved'))))
             ->with('room')
             ->get()
             // room by room in the order people read them (1, 02, 3, 11, 38, F4), beds A, B, C inside each
@@ -659,7 +702,8 @@ class TenantController extends Controller
                 return [
                     'id' => $bed->id,
                     'label' => 'Room ' . $bed->room->room_number . ' — Bed ' . $bed->bed_number
-                        . ($bed->monthly_rent ? ' (₹' . number_format($bed->monthly_rent) . '/mo)' : ''),
+                        . ($bed->monthly_rent ? ' (₹' . number_format($bed->monthly_rent) . '/mo)' : '')
+                        . ($bed->status === 'reserved' ? ' — kept for this booking' : ''),
                     'monthly_rent' => $bed->monthly_rent,
                 ];
             })

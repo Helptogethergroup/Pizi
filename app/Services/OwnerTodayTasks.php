@@ -12,7 +12,7 @@ class OwnerTodayTasks
     {
         $ids = collect($propertyIds)->map(fn ($i) => (int) $i)->all();
         $today = now()->startOfDay();
-        $empty = ['rent' => collect(), 'rent_total' => 0, 'rent_count' => 0, 'notice' => collect(), 'lockin' => collect(), 'kyc' => 0, 'police' => 0, 'complaints' => 0, 'leads' => $leadsWaiting];
+        $empty = ['rent' => collect(), 'rent_total' => 0, 'rent_count' => 0, 'notice' => collect(), 'lockin' => collect(), 'kyc' => 0, 'police' => 0, 'complaints' => 0, 'leads' => $leadsWaiting, 'checkins' => collect()];
         if (!$ids) {
             return $empty;
         }
@@ -45,6 +45,12 @@ class OwnerTodayTasks
             'police' => (clone $live)->where(fn ($q) => $q->whereNull('police_verification_status')->orWhere('police_verification_status', '!=', 'done'))->count(),
             'complaints' => \App\Models\Complaint::whereIn('property_id', $ids)->whereIn('status', ['open', 'assigned', 'in_progress'])->count(),
             'leads' => $leadsWaiting,
+            // bookings whose check-in is in the next 3 days, or already passed
+            'checkins' => \Illuminate\Support\Facades\Schema::hasTable('bookings')
+                ? \App\Models\Booking::whereIn('property_id', $ids)->where('status', 'booked')
+                    ->whereDate('check_in_date', '<=', $today->copy()->addDays(3))
+                    ->with('property:id,name')->orderBy('check_in_date')->limit(6)->get()
+                : collect(),
         ];
     }
 

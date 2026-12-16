@@ -68,6 +68,7 @@
     $u = auth()->user();
     $qa = [
         ['tenants', route('owner.tenants.create'), 'Add tenant', 'fa-user-plus', '#f0627a', '#fff1f3'],
+        ['tenants', route('owner.bookings.create'), 'New booking', 'fa-calendar-plus', '#0ea5e9', '#ecf8ff'],
         ['rent', route('owner.rent.index', ['status' => 'unpaid']), 'Collect rent', 'fa-indian-rupee-sign', '#10a37f', '#ecfaf5'],
         ['rooms', route('owner.rooms.index'), 'Rooms & beds', 'fa-bed', '#3b82f6', '#eef5ff'],
         ['tenants', route('owner.notices.index'), 'Send notice', 'fa-bullhorn', '#f59e0b', '#fff7e6'],
@@ -85,8 +86,8 @@
 
 {{-- Today: what needs the owner now --}}
 @php
-    $nothing = $todo['rent_count'] === 0 && $todo['notice']->isEmpty() && $todo['lockin']->isEmpty() && $todo['kyc'] === 0 && $todo['police'] === 0 && $todo['complaints'] === 0 && $todo['leads'] === 0;
-    $needs = ($todo['rent_count'] > 0 ? 1 : 0) + ($todo['notice']->isNotEmpty() ? 1 : 0) + ($todo['lockin']->isNotEmpty() ? 1 : 0) + ($todo['kyc'] > 0 ? 1 : 0) + ($todo['police'] > 0 ? 1 : 0) + ($todo['complaints'] > 0 ? 1 : 0) + ($todo['leads'] > 0 ? 1 : 0);
+    $nothing = $todo['checkins']->isEmpty() && $todo['rent_count'] === 0 && $todo['notice']->isEmpty() && $todo['lockin']->isEmpty() && $todo['kyc'] === 0 && $todo['police'] === 0 && $todo['complaints'] === 0 && $todo['leads'] === 0;
+    $needs = ($todo['checkins']->isNotEmpty() ? 1 : 0) + ($todo['rent_count'] > 0 ? 1 : 0) + ($todo['notice']->isNotEmpty() ? 1 : 0) + ($todo['lockin']->isNotEmpty() ? 1 : 0) + ($todo['kyc'] > 0 ? 1 : 0) + ($todo['police'] > 0 ? 1 : 0) + ($todo['complaints'] > 0 ? 1 : 0) + ($todo['leads'] > 0 ? 1 : 0);
 @endphp
 <div class="mt-6 rounded-2xl border border-ink-900/10 bg-white overflow-hidden">
     <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-sky-50 to-indigo-50 border-b border-ink-900/5">
@@ -97,6 +98,26 @@
         <p class="p-8 text-center text-ink-900/60"><i class="fa-solid fa-circle-check text-emerald-500 text-2xl block mb-2"></i> Nothing is waiting. Rent is up to date and no tenant needs anything.</p>
     @else
     <div class="p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+        @if($todo['checkins']->isNotEmpty())
+            <div class="rounded-xl border border-sky-200 bg-sky-50/40 p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="font-bold text-sky-700"><i class="fa-solid fa-calendar-check fa-fw"></i> Check-ins coming</div>
+                    <a href="{{ route('owner.bookings.index') }}" class="text-xs font-bold text-sky-700 underline">All bookings</a>
+                </div>
+                <div class="space-y-1.5">
+                    @foreach($todo['checkins'] as $bk)
+                        @php $d = $bk->daysToCheckIn(); @endphp
+                        <div class="flex items-center gap-3 bg-white rounded-lg border border-ink-900/10 px-3 py-2">
+                            <div class="min-w-0 flex-1">
+                                <div class="text-sm font-semibold truncate">{{ $bk->name }}</div>
+                                <div class="text-[11px] text-ink-900/50 truncate">{{ $bk->property?->name }} · {{ $d === 0 ? 'today' : ($d === 1 ? 'tomorrow' : ($d > 1 ? 'in ' . $d . ' days' : abs($d) . ' ' . (abs($d) === 1 ? 'day' : 'days') . ' late')) }}</div>
+                            </div>
+                            <a href="{{ route('owner.bookings.check-in', $bk) }}" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold"><i class="fa-solid fa-right-to-bracket fa-fw"></i> Check in</a>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
         @if($todo['rent_count'] > 0)
             <div class="rounded-xl border border-rose-200 bg-rose-50/40 p-4">
                 <div class="flex items-center justify-between mb-2">
