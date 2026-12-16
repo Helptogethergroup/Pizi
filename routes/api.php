@@ -279,6 +279,17 @@ Route::prefix('owner')->middleware(['role:owner,admin,pg_manager', 'manager.api'
     Route::post('/bed-wallet/order',   [\App\Http\Controllers\Api\OwnerBedWalletController::class, 'order'])->middleware('throttle:20,1');
     Route::post('/bed-wallet/verify',  [\App\Http\Controllers\Api\OwnerBedWalletController::class, 'verify'])->middleware('throttle:20,1');
 
+    // Bookings (book a bed now, check in later) and Notice Period, the same as the website pages
+    Route::get('/bookings',               [\App\Http\Controllers\Api\OwnerBookingController::class, 'index']);
+    Route::post('/bookings',              [\App\Http\Controllers\Api\OwnerBookingController::class, 'store']);
+    Route::get('/bookings/{id}',          [\App\Http\Controllers\Api\OwnerBookingController::class, 'show']);
+    Route::patch('/bookings/{id}',        [\App\Http\Controllers\Api\OwnerBookingController::class, 'update']);
+    Route::post('/bookings/{id}/cancel',  [\App\Http\Controllers\Api\OwnerBookingController::class, 'cancel']);
+    Route::get('/notice-period',                       [\App\Http\Controllers\Api\OwnerBookingController::class, 'notices']);
+    Route::post('/notice-period/{tenantId}',           [\App\Http\Controllers\Api\OwnerBookingController::class, 'noticeSave']);
+    Route::post('/notice-period/{tenantId}/withdraw',  [\App\Http\Controllers\Api\OwnerBookingController::class, 'noticeWithdraw']);
+    Route::post('/notice-period/{tenantId}/terms',     [\App\Http\Controllers\Api\OwnerBookingController::class, 'noticeTerms']);
+
     // Per-tenant ledgers: deposit, checklist, meter readings
     Route::get('/tenants/{id}/deposit',        [OwnerController::class, 'depositShow']);
     Route::post('/tenants/{id}/deposit',       [OwnerController::class, 'depositStore']);

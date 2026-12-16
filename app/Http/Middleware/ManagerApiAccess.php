@@ -53,6 +53,17 @@ class ManagerApiAccess
         'GET owner/tenants' => 'tenants',
         'GET owner/tenants/{id}' => 'tenants',
 
+        // bookings and notice period go with tenants (checking in a booking adds a tenant: owner only, like Add Tenant)
+        'GET owner/bookings' => 'tenants',
+        'POST owner/bookings' => 'tenants',
+        'GET owner/bookings/{id}' => 'tenants',
+        'PATCH owner/bookings/{id}' => 'tenants',
+        'POST owner/bookings/{id}/cancel' => 'tenants',
+        'GET owner/notice-period' => 'tenants',
+        'POST owner/notice-period/{tenantId}' => 'tenants',
+        'POST owner/notice-period/{tenantId}/withdraw' => 'tenants',
+        'POST owner/notice-period/{tenantId}/terms' => 'tenants',
+
         'GET owner/rooms' => 'rooms',
         'GET owner/rooms/{id}' => 'rooms',
 

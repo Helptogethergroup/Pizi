@@ -1893,10 +1893,13 @@ class OwnerController extends Controller
         $owns = DB::table('properties')->where('id', $property)->where('owner_id', $this->ownerId($request))->exists();
         if (!$owns) return $this->notFound();
 
+        $keptBed = $request->filled('booking')
+            ? \App\Models\Booking::where('id', (int) $request->query('booking'))->where('property_id', $property)->where('status', 'booked')->value('bed_id')
+            : null;
         $beds = DB::table('beds as b')
             ->join('rooms as r', 'r.id', '=', 'b.room_id')
             ->where('b.property_id', $property)
-            ->where('b.status', 'vacant')
+            ->where(fn ($q) => $q->where('b.status', 'vacant')->when($keptBed, fn ($w) => $w->orWhere(fn ($k) => $k->where('b.id', $keptBed)->where('b.status', 'reserved'))))
             ->whereNull('b.deleted_at')
             ->whereNull('r.deleted_at')
             ->get(['b.id', 'b.bed_number', 'b.monthly_rent as bed_rent', 'r.room_number', 'r.monthly_rent as room_rent', 'r.security_deposit']);
@@ -2046,7 +2049,42 @@ class OwnerController extends Controller
         ]);
     }
 
+    /**
+     * Add Tenant. With booking_id (check-in from a booking) the bed kept for that booking may be used, and the
+     * booking is marked checked in once the tenant is saved; if saving fails the bed stays kept for the booking.
+     */
     public function tenantStore(Request $request)
+    {
+        $booking = $request->filled('booking_id')
+            ? \App\Models\Booking::where('id', (int) $request->input('booking_id'))->where('status', 'booked')
+                ->whereIn('property_id', $request->user()->getManagedPropertyIds())->first()
+            : null;
+        $kept = $booking && $booking->bed_id
+            && \App\Models\Bed::where('id', $booking->bed_id)->where('status', 'reserved')->whereNull('tenant_id')->update(['status' => 'vacant']) > 0;
+
+        try {
+            $response = $this->tenantStoreNow($request);
+        } catch (\Throwable $e) {
+            if ($kept) {
+                \App\Models\Bed::where('id', $booking->bed_id)->where('status', 'vacant')->whereNull('tenant_id')->update(['status' => 'reserved']);
+            }
+            throw $e;
+        }
+
+        $saved = $response->getStatusCode() === 200 && ($response->getData(true)['success'] ?? false);
+        if ($booking && $saved) {
+            $tenantId = (int) ($response->getData(true)['data']['id'] ?? 0);
+            // a kept bed the tenant did not take becomes free
+            \App\Models\Bed::where('id', $booking->bed_id)->where('status', 'reserved')->whereNull('tenant_id')->update(['status' => 'vacant']);
+            $booking->update(['status' => 'checked_in', 'tenant_id' => $tenantId ?: null, 'checked_in_at' => now()]);
+        } elseif ($kept) {
+            \App\Models\Bed::where('id', $booking->bed_id)->where('status', 'vacant')->whereNull('tenant_id')->update(['status' => 'reserved']);
+        }
+
+        return $response;
+    }
+
+    private function tenantStoreNow(Request $request)
     {
         // Bed Plan: while the plan has ended (wallet not recharged) no new tenant can be added
         if ($message = app(\App\Services\BedBillingService::class)->operateBlock((int) $this->ownerId($request))) {
