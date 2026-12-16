@@ -1,10 +1,10 @@
 @extends('layouts.dashboard')
-@section('title', 'Tenant Notices')
+@section('title', 'Announcements')
 @section('content')
 
 <div class="mb-6">
-    <h1 class="font-display font-black text-3xl">Tenant Notices</h1>
-    <p class="text-ink-900/60 mt-1">Post a notice and your tenants see it in the Pizi tenant app, with a notification on their phone.</p>
+    <h1 class="font-display font-black text-3xl">Announcements to tenants</h1>
+    <p class="text-ink-900/60 mt-1">Post an announcement (water off, rent date, festival, rules) and your tenants see it in the Pizi tenant app, with a notification on their phone.</p>
 </div>
 
 @if(session('success'))<div class="mb-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold">{{ session('success') }}</div>@endif

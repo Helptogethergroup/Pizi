@@ -71,7 +71,7 @@
         ['tenants', route('owner.bookings.create'), 'New booking', 'fa-calendar-plus', '#0ea5e9', '#ecf8ff'],
         ['rent', route('owner.rent.index', ['status' => 'unpaid']), 'Collect rent', 'fa-indian-rupee-sign', '#10a37f', '#ecfaf5'],
         ['rooms', route('owner.rooms.index'), 'Rooms & beds', 'fa-bed', '#3b82f6', '#eef5ff'],
-        ['tenants', route('owner.notices.index'), 'Send notice', 'fa-bullhorn', '#f59e0b', '#fff7e6'],
+        ['tenants', route('owner.notices.index'), 'Announce', 'fa-bullhorn', '#f59e0b', '#fff7e6'],
         ['complaints', route('owner.complaints.index'), 'Complaints', 'fa-screwdriver-wrench', '#ef6a5b', '#fff0ee'],
         ['leads', route('owner.leads.index'), 'Leads', 'fa-bullseye', '#8b5cf6', '#f4f0ff'],
     ];

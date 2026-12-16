@@ -186,7 +186,7 @@
                             ['Agreements', 'file-lines', 'owner.agreements.index', $r('owner.agreements.*'), $me->hasFeature('agreements')],
                             ['Bill Archive', 'box-archive', 'owner.rent.archive', $r('owner.rent.archive'), $isOwner],
                             ['Complaints', 'screwdriver-wrench', 'owner.complaints.index', $r('owner.complaints.*'), $me->hasFeature('complaints')],
-                            ['Tenant Notices', 'bullhorn', 'owner.notices.index', $r('owner.notices.*'), true],
+                            ['Announcements', 'bullhorn', 'owner.notices.index', $r('owner.notices.*'), true],
                         ],
                         'Leads & credits' => [
                             ['Bed Wallet', 'bed', 'owner.bed-wallet', $r('owner.bed-wallet'), $isOwner],
