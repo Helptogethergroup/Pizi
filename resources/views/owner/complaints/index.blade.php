@@ -5,9 +5,8 @@
 <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
     <div>
         <h1 class="font-display font-black text-3xl">Complaints & Maintenance</h1>
-        <p class="text-ink-900/60 mt-1">Track and resolve tenant complaints</p>
+        <p class="text-ink-900/60 mt-1">Complaints raised by your tenants from the Pizi app or their dashboard. Assign, update and resolve them here.</p>
     </div>
-    <a href="{{ route('owner.complaints.create') }}" class="px-5 py-2.5 bg-coral-500 hover:bg-coral-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-coral-500/30">+ New Complaint</a>
 </div>
 
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -65,8 +64,8 @@
 @if($complaints->isEmpty())
     <div class="bg-white p-12 rounded-2xl border border-ink-100 text-center">
         <div class="text-5xl mb-3"><i class="fa-solid fa-screwdriver-wrench fa-fw"></i></div>
-        <p class="text-ink-700 mb-4">No complaints registered yet.</p>
-        <a href="{{ route('owner.complaints.create') }}" class="inline-block px-5 py-3 bg-coral-500 text-white rounded-xl font-bold">+ Register First Complaint</a>
+        <p class="text-ink-700 font-semibold">No complaints yet.</p>
+        <p class="text-sm text-ink-900/60 mt-1">When a tenant raises a complaint from the Pizi app or their dashboard, it shows here.</p>
     </div>
 @else
     <div class="space-y-3">
