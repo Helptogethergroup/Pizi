@@ -17,54 +17,9 @@ class DashboardController extends Controller
         return app(\App\Services\OwnerTodayTasks::class)->make($propertyIds, $leadsWaiting);
     }
 
-    /**
-     * One small report per property for the cards at the top: beds (all, filled, vacant), tenants, rent and deposit
-     * still pending, and tenants whose KYC is not done. A few grouped queries for all properties, not one set each.
-     */
     private function pgReports($propertyIds)
     {
-        $ids = collect($propertyIds)->map(fn ($i) => (int) $i)->all();
-        if (!$ids) {
-            return collect();
-        }
-
-        $beds = \DB::table('beds')->whereIn('property_id', $ids)->whereNull('deleted_at')
-            ->selectRaw('property_id, status, count(*) as c')->groupBy('property_id', 'status')->get()->groupBy('property_id');
-
-        $tenants = \DB::table('tenants')->whereIn('property_id', $ids)->whereIn('status', ['active', 'notice_period'])
-            ->selectRaw("property_id,
-                count(*) as active,
-                sum(status = 'notice_period') as on_notice,
-                sum(coalesce(kyc_status, 'pending') <> 'approved') as kyc_pending,
-                sum(case when security_deposit_paid is not null and security_deposit > security_deposit_paid then security_deposit - security_deposit_paid else 0 end) as deposit_pending")
-            ->groupBy('property_id')->get()->keyBy('property_id');
-
-        $rent = \DB::table('rent_bills')->whereIn('property_id', $ids)->whereNull('deleted_at')->whereIn('status', ['pending', 'partial'])->where('due_amount', '>', 0)
-            ->selectRaw('property_id, sum(due_amount) as due, count(distinct tenant_id) as tenants')
-            ->groupBy('property_id')->get()->keyBy('property_id');
-
-        return Property::whereIn('id', $ids)->with('locality')->orderBy('name')->get()->map(function ($p) use ($beds, $tenants, $rent) {
-            $b = ($beds[$p->id] ?? collect())->pluck('c', 'status');
-            $filled = (int) ($b['occupied'] ?? 0);
-            $vacant = (int) ($b['vacant'] ?? 0);
-            $totalBeds = $filled + $vacant + (int) $b->except(['occupied', 'vacant'])->sum();
-            $t = $tenants[$p->id] ?? null;
-            $r = $rent[$p->id] ?? null;
-
-            return [
-                'property' => $p,
-                'beds' => $totalBeds,
-                'filled' => $filled,
-                'vacant' => $vacant,
-                'occupancy' => $totalBeds ? (int) round($filled * 100 / $totalBeds) : 0,
-                'tenants' => (int) ($t->active ?? 0),
-                'on_notice' => (int) ($t->on_notice ?? 0),
-                'kyc_pending' => (int) ($t->kyc_pending ?? 0),
-                'deposit_pending' => (float) ($t->deposit_pending ?? 0),
-                'rent_pending' => (float) ($r->due ?? 0),
-                'rent_tenants' => (int) ($r->tenants ?? 0),
-            ];
-        });
+        return app(\App\Services\OwnerTodayTasks::class)->pgReports($propertyIds);
     }
 
     public function index()

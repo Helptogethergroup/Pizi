@@ -95,10 +95,15 @@ class OwnerController extends Controller
     {
         $oid = $this->ownerId($request);
         $ids = $this->managedIds($request);
+        // ?pg=ID shows one PG only (one of this person's own PGs; anything else is ignored)
+        $pg = (int) $request->query('pg', 0);
+        if ($pg && (!DB::table('properties')->where('id', $pg)->where('owner_id', $oid)->exists() || ($ids !== null && !in_array($pg, array_map('intval', $ids), true)))) {
+            $pg = 0;
+        }
         // A table that carries property_id: this owner's rows, narrowed to the manager's properties.
-        $t = fn (string $table) => $this->scopeProps(DB::table($table)->where('owner_id', $oid), $request, 'property_id');
-        $props = fn () => $this->scopeProps(DB::table('properties')->where('owner_id', $oid)->whereNull('deleted_at'), $request, 'id');
-        $propIds = fn () => $this->scopeProps(DB::table('properties')->where('owner_id', $oid)->select('id'), $request, 'id');
+        $t = fn (string $table) => $this->scopeProps(DB::table($table)->where('owner_id', $oid), $request, 'property_id')->when($pg, fn ($q) => $q->where('property_id', $pg));
+        $props = fn () => $this->scopeProps(DB::table('properties')->where('owner_id', $oid)->whereNull('deleted_at'), $request, 'id')->when($pg, fn ($q) => $q->where('id', $pg));
+        $propIds = fn () => $this->scopeProps(DB::table('properties')->where('owner_id', $oid)->select('id'), $request, 'id')->when($pg, fn ($q) => $q->where('id', $pg));
 
         $stats = [
             'total_properties'  => $props()->count(),
@@ -159,7 +164,12 @@ class OwnerController extends Controller
         }
 
         // What needs the owner today (same list as the website dashboard)
-        $today = app(\App\Services\OwnerTodayTasks::class)->make($propIds()->pluck('id')->all(), 0);
+        $tasks = app(\App\Services\OwnerTodayTasks::class);
+        $scopeIds = $propIds()->pluck('id')->all();
+        $today = $tasks->make($scopeIds, $recentLocked->count());
+        // the whole list of PGs, for the PG picker (not narrowed by ?pg)
+        $allPgs = $this->scopeProps(DB::table('properties')->where('owner_id', $oid)->whereNull('deleted_at'), $request, 'id')
+            ->orderBy('name')->get(['id', 'name']);
 
         return $this->ok([
             'stats'               => $stats,
@@ -176,7 +186,7 @@ class OwnerController extends Controller
                 ])->values(),
                 'notice'      => $today['notice']->map(fn ($t) => [
                     'tenant_id' => $t->id, 'tenant' => $t->name, 'property' => $t->property?->name,
-                    'last_day' => $t->last_day?->toDateString(),
+                    'room' => $t->room_number, 'last_day' => $t->last_day?->toDateString(),
                 ])->values(),
                 'lockin'      => $today['lockin']->map(fn ($t) => [
                     'tenant_id' => $t->id, 'tenant' => $t->name, 'property' => $t->property?->name,
@@ -185,7 +195,15 @@ class OwnerController extends Controller
                 'kyc'         => (int) $today['kyc'],
                 'police'      => (int) $today['police'],
                 'complaints'  => (int) $today['complaints'],
+                'leads'       => (int) $today['leads'],
             ],
+            'pg'                  => $pg ?: null,
+            'pgs'                 => $allPgs,
+            // "Your PGs at a glance": beds, filled, vacant, occupancy, tenants, rent / deposit / KYC pending
+            'pg_reports'          => $tasks->pgReports($scopeIds)->map(fn ($r) => [
+                'id' => $r['property']->id, 'name' => $r['property']->name,
+                'area' => $r['property']->locality?->name, 'live' => (bool) $r['property']->is_active,
+            ] + \Illuminate\Support\Arr::except($r, ['property']))->values(),
         ]);
     }
 
