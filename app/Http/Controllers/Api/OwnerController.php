@@ -1345,7 +1345,7 @@ class OwnerController extends Controller
     public function credits()
     {
         $packages = DB::table('credit_packages')->where('is_active', 1)->orderBy('credits')->get();
-        return $this->ok($packages);
+        return $this->ok(\App\Support\CleanText::packages($packages));
     }
 
     public function createOrder(Request $request)

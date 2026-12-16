@@ -259,7 +259,7 @@ class AuthV2Controller extends Controller
     public function packages(): JsonResponse
     {
         $packages = \DB::table('credit_packages')->where('is_active', 1)->orderBy('credits')->get();
-        return response()->json(['success' => true, 'data' => $packages]);
+        return response()->json(['success' => true, 'data' => \App\Support\CleanText::packages($packages)]);
     }
 
     public function registerVerify(Request $request): JsonResponse
