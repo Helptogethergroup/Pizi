@@ -30,6 +30,7 @@ class OwnerCheckoutController extends Controller
 
         $rows = $base()->with(['tenant:id,name,phone', 'property:id,name'])
             ->when($tab === 'pending', fn ($x) => $x->where('settlement', '!=', 'settled'))
+            ->when($request->filled('tenant'), fn ($x) => $x->where('tenant_id', (int) $request->query('tenant')))
             ->orderByDesc('checkout_date')->orderByDesc('id')->limit(200)->get();
 
         $tenants = Tenant::whereIn('property_id', $ids)->whereIn('status', ['notice_period', 'active'])
