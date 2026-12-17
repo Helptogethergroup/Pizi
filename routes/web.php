@@ -1082,3 +1082,4 @@ require __DIR__ . '/app_update.php';
 require __DIR__ . '/electricity.php';
 require __DIR__ . '/bookings.php';
 require __DIR__ . '/notice_period.php';
+require __DIR__ . '/checkouts.php';

@@ -9,7 +9,7 @@
 <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
     <div>
         <h1 class="font-display font-black text-3xl">Notice Period</h1>
-        <p class="text-ink-900/60 mt-1">Who is leaving and when, what to settle before they go, and the notice period agreed with every tenant.</p>
+        <p class="text-ink-900/60 mt-1">Who is leaving and when, what to settle before they go, and the notice period agreed with every tenant. Press <b>Checkout</b> when a tenant leaves.</p>
     </div>
     @if($activeTenants->isNotEmpty())
         <button type="button" onclick="document.getElementById('giveNotice').classList.toggle('hidden')" class="px-5 py-3 bg-coral-500 hover:bg-coral-600 text-white rounded-xl font-bold shadow-lg shadow-coral-500/30"><i class="fa-solid fa-door-open fa-fw"></i> Put a tenant on notice</button>
@@ -61,7 +61,7 @@
     <div class="rounded-2xl border border-ink-900/10 p-4 bg-gradient-to-br from-ink-900/[0.04] to-white">
         <div class="text-xs font-bold uppercase tracking-wide text-ink-900/60"><i class="fa-solid fa-clock fa-fw"></i> Date passed, not moved out</div>
         <div class="font-display font-black text-3xl mt-1 {{ $stats['passed'] ? 'text-rose-600' : '' }}">{{ $stats['passed'] }}</div>
-        <div class="text-[11px] text-ink-900/50">mark them Moved out</div>
+        <div class="text-[11px] text-ink-900/50">press Checkout when they leave</div>
     </div>
     <div class="rounded-2xl border border-ink-900/10 p-4 bg-gradient-to-br from-emerald-50 to-white">
         <div class="text-xs font-bold uppercase tracking-wide text-ink-900/60"><i class="fa-solid fa-indian-rupee-sign fa-fw text-emerald-600"></i> Deposit to return</div>
@@ -152,11 +152,7 @@
                                 <button class="col-span-2 px-3 py-2 rounded-lg bg-ink-950 text-cream text-sm font-bold">Save</button>
                             </form>
                         </details>
-                        <form method="POST" action="{{ route('owner.tenants.status', $t) }}" onsubmit="return confirm('{{ $t->forfeits ? 'Lock-in is not over yet. If this tenant leaves now, the security deposit is not returned. ' : '' }}Mark {{ addslashes($t->name) }} as moved out? Their bed becomes free.')">
-                            @csrf @method('PATCH')
-                            <input type="hidden" name="status" value="left">
-                            <button class="px-4 py-2 rounded-xl bg-ink-950 text-cream text-sm font-bold"><i class="fa-solid fa-right-from-bracket fa-fw"></i> Mark moved out</button>
-                        </form>
+                        <a href="{{ route('owner.checkouts.create', $t) }}" class="px-4 py-2 rounded-xl bg-ink-950 text-cream text-sm font-bold"><i class="fa-solid fa-right-from-bracket fa-fw"></i> Checkout</a>
                         <form method="POST" action="{{ route('owner.notice-period.withdraw', $t) }}" class="ml-auto" onsubmit="return confirm('{{ addslashes($t->name) }} is staying? The notice is taken back.')">
                             @csrf
                             <button class="px-4 py-2 rounded-xl border border-emerald-300 text-emerald-700 text-sm font-bold"><i class="fa-solid fa-rotate-left fa-fw"></i> Staying (take notice back)</button>

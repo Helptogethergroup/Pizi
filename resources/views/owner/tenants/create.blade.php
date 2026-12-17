@@ -100,6 +100,13 @@
                 <div class="flex items-end">
                     <p id="depositPending" class="text-sm font-bold px-4 py-3 text-ink-900/50">Pending: ₹0</p>
                 </div>
+                <div class="md:col-span-3">
+                    <label class="text-xs font-bold uppercase text-ink-900/60">Deposit returned within (days after leaving)</label>
+                    <div class="flex items-center gap-2 mt-1">
+                        <input name="deposit_refund_days" type="number" min="0" max="365" value="{{ old('deposit_refund_days') }}" placeholder="e.g. 7" class="w-32 px-4 py-3 rounded-xl border border-ink-200">
+                        <span class="text-sm text-ink-900/60">days. Your own rule: 5, 7, 15 or any number.</span>
+                    </div>
+                </div>
             </div>
             <div>
                 <label class="text-xs font-bold uppercase text-ink-900/60">Move-in Date <span class="text-rose-500">*</span></label>

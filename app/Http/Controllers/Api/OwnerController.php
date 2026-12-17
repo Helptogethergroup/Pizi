@@ -2114,6 +2114,7 @@ class OwnerController extends Controller
             'security_deposit'        => 'nullable|numeric|min:0',
             'security_deposit_status' => 'nullable|in:full,half,pending',
             'security_deposit_paid'   => 'nullable|numeric|min:0',
+            'deposit_refund_days'     => 'nullable|integer|min:0|max:365',
             'deposit_mode'            => 'nullable|in:with,without',
             'advance_rent_months'     => 'nullable|numeric|min:0|max:12',
             'advance_rent_amount'     => 'nullable|numeric|min:0',
@@ -2211,6 +2212,9 @@ class OwnerController extends Controller
             $request->input('deposit_mode') === 'without' ? 'without' : 'with',
             $request->input('security_deposit'), $request->input('security_deposit_paid'), $request->input('security_deposit_status')
         );
+        // in how many days the deposit is returned after the tenant leaves: the owner decides
+        $fields['deposit_refund_days'] = $request->input('deposit_mode') !== 'without' && filled($request->input('deposit_refund_days'))
+            ? (int) $request->input('deposit_refund_days') : null;
 
         // Lock-in period in months (1 to 11); none when 'without lock-in' (or nothing) was sent
         $fields['lock_in_months'] = $request->input('lock_in_mode') === 'with'
@@ -2317,7 +2321,7 @@ class OwnerController extends Controller
         $data = $request->only([
             'name', 'phone', 'email', 'dob', 'gender', 'occupation',
             'company_college', 'address_line', 'city', 'state', 'pincode',
-            'room_number', 'bed_number', 'monthly_rent', 'security_deposit',
+            'room_number', 'bed_number', 'monthly_rent', 'security_deposit', 'deposit_refund_days',
             'move_in_date', 'move_out_date', 'notice_date', 'notice_reason', 'notes', 'status',
             'emergency_name', 'emergency_phone', 'emergency_relation',
         ]);

@@ -175,15 +175,16 @@
                             ['My Properties', 'house', 'owner.properties.index', $r('owner.properties.*') && !$r('owner.properties.create'), $me->hasFeature('properties')],
                             ['Rooms & Beds', 'bed', 'owner.rooms.index', $r('owner.rooms.*'), $me->hasFeature('rooms')],
                         ],
-                        'Bookings' => [
+                        'Check-in & out' => [
                             ['New Booking', 'calendar-plus', 'owner.bookings.create', $r('owner.bookings.create'), $me->hasFeature('tenants')],
                             ['Manage Bookings', 'calendar-check', 'owner.bookings.index', $r('owner.bookings.*') && !$r('owner.bookings.create'), $me->hasFeature('tenants')],
+                            ['Notice Period', 'door-open', 'owner.notice-period.index', $r('owner.notice-period.*'), $me->hasFeature('tenants')],
+                            ['Checkouts', 'right-from-bracket', 'owner.checkouts.index', $r('owner.checkouts.*'), $me->hasFeature('tenants')],
                         ],
                         'Tenants & rent' => [
                             // the two used every day first, then A to Z
                             ['My Tenants', 'users', 'owner.tenants.index', $r('owner.tenants.*'), $me->hasFeature('tenants')],
                             ['Rent Collection', 'sack-dollar', 'owner.rent.index', $r('owner.rent.*') && !$r('owner.rent.archive'), $me->hasFeature('rent')],
-                            ['Notice Period', 'door-open', 'owner.notice-period.index', $r('owner.notice-period.*'), $me->hasFeature('tenants')],
                             ['Agreements', 'file-lines', 'owner.agreements.index', $r('owner.agreements.*'), $me->hasFeature('agreements')],
                             ['Bill Archive', 'box-archive', 'owner.rent.archive', $r('owner.rent.archive'), $isOwner],
                             ['Complaints', 'screwdriver-wrench', 'owner.complaints.index', $r('owner.complaints.*'), $me->hasFeature('complaints')],
@@ -215,7 +216,7 @@
                         @php $hasActive = collect($items)->contains(fn ($i) => $i[3]); @endphp
                         <details class="pz-nav-group mt-1" data-open="{{ $hasActive ? 1 : 0 }}" @if($hasActive) open @endif>
                             <summary class="pz-nav-head flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/10 cursor-pointer select-none text-[13px] font-bold uppercase tracking-wide {{ $hasActive ? 'text-coral-500 bg-cream/5' : 'text-cream' }}">
-                                <i class="fa-solid fa-{{ ['Properties' => 'house', 'Bookings' => 'calendar-check', 'Tenants & rent' => 'users', 'Leads & credits' => 'bullseye', 'Team & more' => 'user-group'][$group] ?? 'folder' }} fa-fw {{ $hasActive ? '' : 'text-cream/70' }}"></i>
+                                <i class="fa-solid fa-{{ ['Properties' => 'house', 'Check-in & out' => 'calendar-check', 'Tenants & rent' => 'users', 'Leads & credits' => 'bullseye', 'Team & more' => 'user-group'][$group] ?? 'folder' }} fa-fw {{ $hasActive ? '' : 'text-cream/70' }}"></i>
                                 <span class="flex-1">{{ $group }}</span>
                                 <i class="fa-solid fa-chevron-down text-[11px] pz-chev transition-transform"></i>
                             </summary>

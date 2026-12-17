@@ -14,7 +14,7 @@ class Tenant extends Model
         'address_line', 'city', 'state', 'pincode',
         'emergency_name', 'emergency_phone', 'emergency_relation',
         'room_number', 'bed_number',
-        'monthly_rent', 'security_deposit', 'security_deposit_paid', 'lock_in_months', 'notice_period_days', 'notice_remark',
+        'monthly_rent', 'security_deposit', 'security_deposit_paid', 'deposit_refund_days', 'lock_in_months', 'notice_period_days', 'notice_remark',
         'move_in_date', 'move_out_date',
         'kyc_status', 'kyc_remarks', 'kyc_reminder_sent_at', 'onboarding_source',
         'aadhaar_number_masked', 'aadhaar_name', 'aadhaar_verified_at',
@@ -138,6 +138,11 @@ class Tenant extends Model
         return $this->bills()->where('month', now()->format('Y-m'))->first();
     }
     
+    public function checkouts()
+    {
+        return $this->hasMany(TenantCheckout::class)->latest("id");
+    }
+
     public function complaints()
     {
         return $this->hasMany(Complaint::class)->latest();

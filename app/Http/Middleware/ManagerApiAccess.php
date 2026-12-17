@@ -63,6 +63,13 @@ class ManagerApiAccess
         'POST owner/notice-period/{tenantId}' => 'tenants',
         'POST owner/notice-period/{tenantId}/withdraw' => 'tenants',
         'POST owner/notice-period/{tenantId}/terms' => 'tenants',
+        'GET owner/checkouts' => 'tenants',
+        'GET owner/checkouts/tenant/{tenantId}' => 'tenants',
+        'POST owner/checkouts/tenant/{tenantId}/otp' => 'tenants',
+        'POST owner/checkouts/tenant/{tenantId}' => 'tenants',
+        'GET owner/checkouts/{id}' => 'tenants',
+        'POST owner/checkouts/{id}/pay' => 'tenants',
+        'GET owner/checkouts/{id}/pdf' => 'tenants',
 
         'GET owner/rooms' => 'rooms',
         'GET owner/rooms/{id}' => 'rooms',

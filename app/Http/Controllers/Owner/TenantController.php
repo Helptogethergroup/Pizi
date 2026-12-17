@@ -326,6 +326,8 @@ class TenantController extends Controller
                     ($data['deposit_mode'] ?? null) === 'without' ? 'without' : 'with',
                     $data['security_deposit'] ?? null, $data['security_deposit_paid'] ?? null, $data['security_deposit_status'] ?? null
                 );
+                // the owner decides in how many days the deposit is returned after the tenant leaves
+                $data['deposit_refund_days'] = ($data['deposit_mode'] ?? null) === 'without' ? null : ($data['deposit_refund_days'] ?? null);
                 // advance rent: the amount due, and how much of it the tenant has paid (the rest stays pending)
                 [$advanceRentMonths, $advanceRentAmount, $advanceRentCollected] = \App\Support\AdvanceRent::resolve(
                     $data['advance_mode'] ?? null, $data['advance_rent_months'] ?? 0,
@@ -599,6 +601,10 @@ class TenantController extends Controller
     {
         $this->authorize_owner($tenant);
         $request->validate(['status' => 'required|in:active,notice_period,left,blacklisted']);
+        // a tenant leaves only through the checkout (room check, final account, the tenant's OTP)
+        if ($request->status === 'left' && $tenant->status !== 'left') {
+            return redirect()->route('owner.checkouts.create', $tenant);
+        }
         $update = ['status' => $request->status];
         if ($request->status === 'notice_period' && $tenant->status !== 'notice_period') {
             $update['notice_given_on'] = now()->toDateString();
@@ -608,38 +614,9 @@ class TenantController extends Controller
             $update += ['notice_date' => null, 'notice_reason' => null, 'notice_given_on' => null];
         }
 
-        // Leaving before the lock-in ends: the security deposit is not returned
-        $forfeits = $request->status === 'left' && $tenant->forfeitsDepositIfLeaves();
-
-        if ($request->status === 'left') {
-            $update['move_out_date'] = now();
-
-            // Auto-free the bed — owner doesn't need to separately go
-            // to Rooms & Beds and unassign it manually.
-            \App\Models\Bed::where('tenant_id', $tenant->id)->update([
-                'tenant_id' => null,
-                'status' => 'vacant',
-                'occupied_since' => null,
-            ]);
-        }
-
         $tenant->update($update);
 
-        if ($request->status === 'left' && $tenant->phone && !$forfeits) {
-            try {
-                app(\App\Services\WhatsAppService::class)->sendTemplate(
-                    $tenant->phone,
-                    'move_out_refund_status',
-                    [$tenant->name, number_format($tenant->security_deposit ?? 0, 0), 7]
-                );
-            } catch (\Exception $e) {
-                \Log::warning('Move-out WhatsApp alert failed: ' . $e->getMessage());
-            }
-        }
-
-        $bedFreedNote = $request->status === 'left' ? ' Bed automatically freed up.' : '';
-        $lockInNote = $forfeits ? ' Left before the lock-in ended on ' . $tenant->lockInEndsOn()->format('d M Y') . ', so the security deposit of ₹' . number_format((float) $tenant->security_deposit) . ' is not returned.' : '';
-        return back()->with('success', '✓ Status updated.' . $bedFreedNote . $lockInNote);
+        return back()->with('success', '✓ Status updated.');
     }
 
 
@@ -755,6 +732,7 @@ class TenantController extends Controller
             'security_deposit' => 'nullable|numeric|min:0',
             'security_deposit_status' => 'nullable|in:full,half,pending',
             'security_deposit_paid' => 'nullable|numeric|min:0',
+            'deposit_refund_days' => 'nullable|integer|min:0|max:365',
             'deposit_mode' => 'nullable|in:with,without',
             'advance_rent_months' => 'nullable|numeric|min:0|max:12',
             'advance_rent_amount' => 'nullable|numeric|min:0',

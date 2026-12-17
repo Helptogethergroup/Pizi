@@ -27,6 +27,9 @@
             <label class="text-xs font-bold uppercase text-ink-900/60">Deposit paid so far (₹)
                 <input name="security_deposit_paid" type="number" min="0" value="{{ $tenant->security_deposit_paid }}" placeholder="Paid so far" class="mt-1 w-full px-4 py-3 rounded-xl border border-ink-200 normal-case font-normal">
             </label>
+            <label class="text-xs font-bold uppercase text-ink-900/60">Deposit returned within (days after leaving)
+                <input name="deposit_refund_days" type="number" min="0" max="365" value="{{ old('deposit_refund_days', $tenant->deposit_refund_days) }}" placeholder="e.g. 7" class="mt-1 w-full px-4 py-3 rounded-xl border border-ink-200 normal-case font-normal">
+            </label>
             <input name="move_in_date" type="date" value="{{ $tenant->move_in_date?->format('Y-m-d') }}" class="px-4 py-3 rounded-xl border border-ink-200">
         </div>
     </div>

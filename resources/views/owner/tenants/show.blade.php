@@ -215,12 +215,18 @@
 
             <div class="bg-white p-5 rounded-2xl border border-ink-100">
                 <h3 class="font-display font-bold mb-3">Change Status</h3>
+                @if($tenant->status === 'left')
+                    @php $lastCheckout = $tenant->checkouts()->first(); @endphp
+                    @if($lastCheckout)<a href="{{ route('owner.checkouts.show', $lastCheckout) }}" class="block w-full text-center mb-3 px-4 py-2.5 bg-ink-950 text-cream rounded-lg text-sm font-bold"><i class="fa-solid fa-receipt fa-fw"></i> View checkout</a>@endif
+                @else
+                    <a href="{{ route('owner.checkouts.create', $tenant) }}" class="block w-full text-center mb-3 px-4 py-2.5 bg-coral-500 hover:bg-coral-600 text-white rounded-lg text-sm font-bold"><i class="fa-solid fa-right-from-bracket fa-fw"></i> Checkout (tenant leaving)</a>
+                @endif
                 <form method="POST" action="{{ route('owner.tenants.status', $tenant) }}">
                     @csrf @method('PATCH')
-                    <select name="status" onchange="if (this.value === 'left' && {{ $tenant->forfeitsDepositIfLeaves() ? 'true' : 'false' }} && !confirm('Lock-in is not over yet. If this tenant leaves now, the security deposit is not returned. Mark as Left?')) { this.value = '{{ $tenant->status }}'; return; } this.form.submit()" class="w-full px-3 py-2.5 rounded-lg border border-ink-200 text-sm">
+                    <select name="status" onchange="this.form.submit()" class="w-full px-3 py-2.5 rounded-lg border border-ink-200 text-sm">
                         <option value="active" @selected($tenant->status==='active')>✓ Active</option>
                         <option value="notice_period" @selected($tenant->status==='notice_period')>Notice Period</option>
-                        <option value="left" @selected($tenant->status==='left')>Left</option>
+                        @if($tenant->status === 'left')<option value="left" selected>Left</option>@endif
                         <option value="blacklisted" @selected($tenant->status==='blacklisted')>Blacklisted</option>
                     </select>
                 </form>

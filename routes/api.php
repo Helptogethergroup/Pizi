@@ -289,6 +289,14 @@ Route::prefix('owner')->middleware(['role:owner,admin,pg_manager', 'manager.api'
     Route::post('/notice-period/{tenantId}',           [\App\Http\Controllers\Api\OwnerBookingController::class, 'noticeSave']);
     Route::post('/notice-period/{tenantId}/withdraw',  [\App\Http\Controllers\Api\OwnerBookingController::class, 'noticeWithdraw']);
     Route::post('/notice-period/{tenantId}/terms',     [\App\Http\Controllers\Api\OwnerBookingController::class, 'noticeTerms']);
+    // Tenant checkout: room check, final account, settlement, the tenant's OTP
+    Route::get('/checkouts',                         [\App\Http\Controllers\Api\OwnerCheckoutController::class, 'index']);
+    Route::get('/checkouts/tenant/{tenantId}',       [\App\Http\Controllers\Api\OwnerCheckoutController::class, 'prepare']);
+    Route::post('/checkouts/tenant/{tenantId}/otp',  [\App\Http\Controllers\Api\OwnerCheckoutController::class, 'sendOtp'])->middleware('throttle:10,1');
+    Route::post('/checkouts/tenant/{tenantId}',      [\App\Http\Controllers\Api\OwnerCheckoutController::class, 'store']);
+    Route::get('/checkouts/{id}',                    [\App\Http\Controllers\Api\OwnerCheckoutController::class, 'show']);
+    Route::post('/checkouts/{id}/pay',               [\App\Http\Controllers\Api\OwnerCheckoutController::class, 'pay']);
+    Route::get('/checkouts/{id}/pdf',                [\App\Http\Controllers\Api\OwnerCheckoutController::class, 'pdf']);
 
     // Per-tenant ledgers: deposit, checklist, meter readings
     Route::get('/tenants/{id}/deposit',        [OwnerController::class, 'depositShow']);
