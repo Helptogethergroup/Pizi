@@ -40,14 +40,13 @@ class SendRentDueReminders extends Command
             $result = $whatsapp->sendTemplate(
                 $bill->tenant->phone,
                 'due_reminder',
-                // ⚠️ Param order not yet verified against the approved "rent_due_reminder"
-                // template body on Meta — check {{1}} {{2}} {{3}}... there before relying on this.
+                // The approved "rent_due_reminder" text has exactly 4 values: name, amount,
+                // month, due date. A fifth one makes Meta refuse the message (error 132000).
                 [
                     $bill->tenant->name,
                     number_format($bill->due_amount, 0),
                     $bill->month_label,
                     $bill->due_date->format('d M Y'),
-                    $bill->message_pay_text,
                 ]
             );
 

@@ -131,6 +131,12 @@ class WhatsAppService
         // Positional: ['Rahul', '5000']            → plain text (numbered vars like {{1}})
         $parameters = [];
         foreach ($params as $key => $value) {
+            // Meta refuses a value that is empty, has a line break or tab, or has more than
+            // 4 spaces in a row (error 131009), e.g. a tenant name typed with a line break.
+            $value = trim((string) preg_replace('/ {5,}/', ' ', (string) preg_replace('/[\r\n\t]+/u', ' ', (string) $value)));
+            if ($value === '') {
+                $value = '-';
+            }
             if (is_string($key)) {
                 // Named variable template
                 $parameters[] = ['type' => 'text', 'parameter_name' => $key, 'text' => (string) $value];
