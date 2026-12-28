@@ -1,34 +1,5 @@
 <?php
 
-Route::get('/debug-properties', function () {
-    return response()->json(
-        \App\Models\Property::select('id', 'name', 'owner_id')->orderBy('id')->get()
-    );
-});
-
-
-Route::get('/check-reviews-table', function() {
-    try {
-        // Check if table exists
-        $exists = \Illuminate\Support\Facades\Schema::hasTable('reviews');
-        
-        // Get columns
-        $columns = $exists ? \Illuminate\Support\Facades\Schema::getColumnListing('reviews') : [];
-        
-        // Check properties table columns
-        $propsHasRatingAvg = \Illuminate\Support\Facades\Schema::hasColumn('properties', 'rating_avg');
-        $propsHasRatingCount = \Illuminate\Support\Facades\Schema::hasColumn('properties', 'rating_count');
-        
-        return response()->json([
-            'reviews_table_exists' => $exists,
-            'reviews_columns' => $columns,
-            'properties_has_rating_avg' => $propsHasRatingAvg,
-            'properties_has_rating_count' => $propsHasRatingCount,
-        ]);
-    } catch (\Exception $e) {
-        return '❌ Error: ' . $e->getMessage();
-    }
-});
 
 
 
@@ -44,12 +15,6 @@ Route::get('/check-reviews-table', function() {
 
 
 
-Route::get('/pizi-debug-sector21-2026', function () {
-    $locality = \App\Models\Locality::where('id', 43)
-        ->withCount(['properties' => fn ($q) => $q->where('properties.is_active', true)->where('properties.is_verified', true)])
-        ->first();
-    return "Sector 21 (locality id 43) live count: " . $locality->properties_count;
-});
 
 
 
@@ -58,20 +23,6 @@ Route::get('/pizi-debug-sector21-2026', function () {
 
 
 
-// 🔍 DEBUG: List all admin routes
-Route::get('/debug-admin-routes', function () {
-    $routes = collect(\Route::getRoutes())->filter(function($r) {
-        return str_starts_with($r->uri(), 'admin/');
-    })->map(function($r) {
-        return [
-            'method' => implode('|', $r->methods()),
-            'uri' => $r->uri(),
-            'name' => $r->getName(),
-        ];
-    })->values();
-    
-    return response()->json($routes);
-});
 
 
 
@@ -758,11 +709,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
     Route::post('/reviews/{review}/status', [AdminReviewController::class, 'updateStatus'])->name('reviews.status');
     Route::post('/reviews/bulk', [AdminReviewController::class, 'bulk'])->name('reviews.bulk');
-});
 
-
-
-Route::get('/pizi-clear-2026', function () {
+    // Cache + OPcache clear after a deploy. Admin login only: /admin/pizi-clear-2026
+    Route::get('/pizi-clear-2026', function () {
     \Illuminate\Support\Facades\Artisan::call('clear-compiled');
     \Illuminate\Support\Facades\Artisan::call('optimize:clear');
     \Illuminate\Support\Facades\Artisan::call('view:clear');
@@ -777,35 +726,7 @@ Route::get('/pizi-clear-2026', function () {
 
     $exists = \Illuminate\Support\Facades\Route::has('reviews.store') ? 'YES ✅' : 'NO ❌';
     return 'Cache cleared. OPcache: ' . $opcacheStatus . '. reviews.store route ready: ' . $exists;
-});
-
-Route::get('/pizi-send-rent-reminders-2026', function () {
-    \Illuminate\Support\Facades\Artisan::call('rent:send-due-reminders', [
-        '--days' => request('days', 3),
-    ]);
-    return \Illuminate\Support\Facades\Artisan::output();
-});
-
-
-Route::get('/pizi-generate-monthly-bills-2026', function () {
-    \Illuminate\Support\Facades\Artisan::call('rent:generate-monthly', [
-        '--due-day' => request('due_day', 5),
-    ]);
-    return \Illuminate\Support\Facades\Artisan::output();
-});
-
-Route::get('/pizi-send-kyc-reminders-2026', function () {
-    \Illuminate\Support\Facades\Artisan::call('kyc:send-pending-reminders', [
-        '--days' => request('days', 3),
-    ]);
-    return \Illuminate\Support\Facades\Artisan::output();
-});
-
-Route::get('/pizi-send-pg-reminders-2026', function () {
-    \Illuminate\Support\Facades\Artisan::call('owner:send-pg-reminder', [
-        '--days' => request('days', 1),
-    ]);
-    return \Illuminate\Support\Facades\Artisan::output();
+    })->name('pizi-clear');
 });
 
 
@@ -879,28 +800,6 @@ Route::get('/tenant/agreement/return', [\App\Http\Controllers\Api\Renter\RenterA
 Route::get('/tenant/digilocker/return', [\App\Http\Controllers\Api\Renter\RenterKycController::class, 'landing'])
     ->middleware('throttle:30,1')->name('renter.digilocker.return');
 
-Route::get('/debug-journey/{userId}', function ($userId) {
-    $user = \App\Models\User::find($userId);
-    if (!$user) return 'User not found';
-
-    $byUserId = \DB::table('leads')->where('user_id', $user->id)->pluck('id', 'phone');
-
-    $normalizedPhone = preg_replace('/[^0-9]/', '', $user->phone ?? '');
-    $last10 = strlen($normalizedPhone) >= 10 ? substr($normalizedPhone, -10) : $normalizedPhone;
-
-    $byPhone = \DB::table('leads')
-        ->whereRaw('RIGHT(REPLACE(REPLACE(phone, "+91", ""), " ", ""), 10) = ?', [$last10])
-        ->get(['id', 'name', 'phone', 'user_id', 'call_status', 'called_at']);
-
-    return response()->json([
-        'tenant_user_id'      => $user->id,
-        'tenant_name'         => $user->name,
-        'tenant_phone_raw'    => $user->phone,
-        'tenant_phone_last10' => $last10,
-        'leads_by_user_id'    => $byUserId,
-        'leads_by_phone'      => $byPhone,
-    ], 200, [], JSON_PRETTY_PRINT);
-});
 
 
 
