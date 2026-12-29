@@ -93,6 +93,7 @@
                 <div>
                     <label class="text-xs font-bold uppercase text-ink-900/60">New Password *</label>
                     <input type="password" name="password" required minlength="8" class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-900/15 focus:border-coral-500 outline-none">
+                    @include('partials.password-rules')
                 </div>
                 <div>
                     <label class="text-xs font-bold uppercase text-ink-900/60">Confirm Password *</label>

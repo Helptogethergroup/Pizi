@@ -288,7 +288,7 @@ class AdminController extends Controller
             'name' => 'required|string',
             'email' => 'required|email|unique:users,email',
             'phone' => 'required|string|unique:users,phone',
-            'password' => 'required|min:8|max:200',
+            'password' => ['required', 'string', 'max:200', \App\Support\StrongPassword::rule()],
             'role' => 'required|string',
         ]);
 

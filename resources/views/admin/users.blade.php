@@ -150,6 +150,7 @@
                 </div>
                 <input name="password" type="password" required placeholder="Password" minlength="8"
                     class="w-full px-4 py-3 rounded-xl border border-ink-900/15">
+                @include('partials.password-rules')
                 <button class="w-full py-3 bg-coral-500 text-white rounded-xl font-bold">Create</button>
             </form>
         </div>

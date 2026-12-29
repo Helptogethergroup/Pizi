@@ -199,7 +199,7 @@ class AuthV2Controller extends Controller
             'name' => 'required|string|min:2|max:120',
             'phone' => 'required|string|max:20',
             'email' => 'nullable|email|max:150',
-            'password' => ['required', 'string', 'min:8', 'max:200', 'regex:/[A-Za-z]/', 'regex:/[0-9]/'],
+            'password' => ['required', 'string', 'max:200', \App\Support\StrongPassword::rule()],
             'device_id' => 'required|string|max:100',
         ]);
         if ($data instanceof JsonResponse) {
@@ -431,7 +431,7 @@ class AuthV2Controller extends Controller
     public function setPassword(Request $request): JsonResponse
     {
         $data = $this->validated($request, [
-            'new_password' => ['required', 'string', 'min:10', 'max:200', 'regex:/[a-z]/', 'regex:/[A-Z]/', 'regex:/[0-9]/'],
+            'new_password' => ['required', 'string', 'max:200', \App\Support\StrongPassword::rule(10)],
         ]);
         if ($data instanceof JsonResponse) {
             return $data;
@@ -462,7 +462,7 @@ class AuthV2Controller extends Controller
     {
         $data = $this->validated($request, [
             'current_password' => 'required|string|max:200',
-            'new_password' => ['required', 'string', 'min:10', 'max:200', 'regex:/[a-z]/', 'regex:/[A-Z]/', 'regex:/[0-9]/'],
+            'new_password' => ['required', 'string', 'max:200', \App\Support\StrongPassword::rule(10)],
         ]);
         if ($data instanceof JsonResponse) {
             return $data;

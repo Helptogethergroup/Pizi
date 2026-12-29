@@ -89,6 +89,7 @@
                     <label class="block text-sm font-medium text-ink-900/70 mb-1.5">New Password</label>
                     <input type="password" name="new_password" minlength="8" required
                            class="w-full px-4 py-2.5 border border-ink-900/15 rounded-lg focus:outline-none focus:ring-2 focus:ring-coral-500">
+                    @include('partials.password-rules', ['input' => '[name="new_password"]'])
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-ink-900/70 mb-1.5">Confirm New Password</label>

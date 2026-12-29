@@ -21,8 +21,9 @@
             <input type="email" name="email" required value="{{ old('email', $email) }}" readonly
                    class="w-full px-4 py-3 rounded-xl border border-ink-900/15 outline-none bg-ink-900/5 text-ink-900/60">
 
-            <input type="password" name="password" required placeholder="New password"
+            <input type="password" name="password" required minlength="8" placeholder="New password"
                    class="w-full px-4 py-3 rounded-xl border border-ink-900/15 outline-none focus:border-coral-500">
+            @include('partials.password-rules')
 
             <input type="password" name="password_confirmation" required placeholder="Confirm password"
                    class="w-full px-4 py-3 rounded-xl border border-ink-900/15 outline-none focus:border-coral-500">

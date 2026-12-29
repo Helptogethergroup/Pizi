@@ -304,6 +304,7 @@
             <input name="phone" required placeholder="Phone" class="w-full px-4 py-3 rounded-xl border border-ink-900/15">
             <input name="password" type="password" required placeholder="Password" minlength="8"
                 class="w-full px-4 py-3 rounded-xl border border-ink-900/15">
+            @include('partials.password-rules')
 
             <div>
                 <label class="block text-xs font-bold uppercase text-ink-900/50 mb-1">Leads this telecaller handles</label>

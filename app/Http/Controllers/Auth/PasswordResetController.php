@@ -77,7 +77,7 @@ class PasswordResetController extends Controller
         $request->validate([
             'email' => 'required|email|exists:users,email',
             'token' => 'required',
-            'password' => 'required|min:8|confirmed',
+            'password' => ['required', 'confirmed', 'max:200', \App\Support\StrongPassword::rule()],
         ]);
 
         $passwordReset = DB::table('password_reset_tokens')

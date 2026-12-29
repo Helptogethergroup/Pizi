@@ -85,6 +85,7 @@
                         <div>
                             <input type="password" id="password" name="password" required minlength="8" placeholder="Password" 
                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-coral-500">
+                            @include('partials.password-rules', ['input' => '#password'])
                         </div>
 
                         <button type="button" onclick="handleRegister()" id="reg-btn" disabled 

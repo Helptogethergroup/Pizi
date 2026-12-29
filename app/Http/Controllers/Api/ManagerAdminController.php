@@ -87,7 +87,7 @@ class ManagerAdminController extends Controller
             'name' => 'required|string|max:120',
             'email' => 'required|email|unique:users,email',
             'phone' => 'required|string|max:15',
-            'password' => 'required|string|min:8|regex:/[A-Za-z]/|regex:/[0-9]/',
+            'password' => ['required', 'string', 'max:200', \App\Support\StrongPassword::rule()],
             'property_ids' => 'required|array|min:1',
             'property_ids.*' => 'integer',
             'features' => 'nullable|array',
@@ -142,7 +142,7 @@ class ManagerAdminController extends Controller
             'property_ids.*' => 'integer',
             'features' => 'nullable|array',
             'features.*' => Rule::in(array_keys(PgManagerController::AVAILABLE_FEATURES)),
-            'password' => 'nullable|string|min:8|regex:/[A-Za-z]/|regex:/[0-9]/',
+            'password' => ['nullable', 'string', 'max:200', \App\Support\StrongPassword::rule()],
         ]);
 
         $propertyIds = Property::where('owner_id', $owner->id)->whereIn('id', $data['property_ids'] ?? [])->pluck('id');

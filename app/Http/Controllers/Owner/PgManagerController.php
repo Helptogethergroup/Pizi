@@ -52,7 +52,7 @@ class PgManagerController extends Controller
             'name' => 'required|string|max:120',
             'email' => 'required|email|unique:users,email',
             'phone' => 'required|string|max:15',
-            'password' => 'required|string|min:8|max:200',
+            'password' => ['required', 'string', 'max:200', \App\Support\StrongPassword::rule()],
             'property_ids' => 'required|array|min:1',
             'property_ids.*' => 'exists:properties,id',
             'features' => 'nullable|array',

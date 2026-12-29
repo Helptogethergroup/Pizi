@@ -40,7 +40,7 @@ class UserController extends Controller
             'email' => 'required|email|unique:users,email',
             'phone' => 'required|string|max:15',
             'role' => 'required|in:telecaller,field_executive,owner,tenant,seo_manager,admin',
-            'password' => 'required|string|min:8|max:200',
+            'password' => ['required', 'string', 'max:200', \App\Support\StrongPassword::rule()],
             'lead_specialization' => 'nullable|in:both,tenant,owner',
             'daily_call_target' => 'nullable|integer|min:1|max:500',
         ]);
@@ -118,7 +118,7 @@ class UserController extends Controller
     public function resetPassword(Request $request, User $user)
     {
         $data = $request->validate([
-            'new_password' => 'required|string|min:8|max:200',
+            'new_password' => ['required', 'string', 'max:200', \App\Support\StrongPassword::rule()],
         ]);
 
         $user->update(['password' => Hash::make($data['new_password'])]);

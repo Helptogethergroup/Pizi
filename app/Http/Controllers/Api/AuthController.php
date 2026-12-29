@@ -160,7 +160,7 @@ public function login(Request $request)
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'phone' => 'required|digits:10|unique:users,phone',
-            'password' => 'required|string|min:8|max:200',
+            'password' => ['required', 'string', 'max:200', \App\Support\StrongPassword::rule()],
             // Staff roles (telecaller, admin, ...) are only ever given by an admin, and a tenant is added
             // by their PG owner. Before, anyone could sign up here as a telecaller and read the leads.
             'role' => 'required|in:guest,owner,user'
@@ -287,7 +287,7 @@ public function otpVerify(Request $request)
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'password' => 'required|string|min:8|max:200',
+            'password' => ['required', 'string', 'max:200', \App\Support\StrongPassword::rule()],
             'role' => 'required|in:guest,owner,user',
             'otp_token' => 'required|string',
         ]);

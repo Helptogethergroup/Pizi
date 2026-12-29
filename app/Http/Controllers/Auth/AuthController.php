@@ -66,7 +66,7 @@ class AuthController extends Controller
                 'name' => 'required|string|max:120',
                 'email' => 'required|email|unique:users,email',
                 'phone' => 'required|string|max:15',
-                'password' => ['required', 'confirmed', Password::min(8), 'max:200'],
+                'password' => ['required', 'confirmed', 'max:200', \App\Support\StrongPassword::rule()],
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json([
@@ -79,7 +79,7 @@ class AuthController extends Controller
             'name' => 'required|string|max:120',
             'email' => 'required|email|unique:users,email',
             'phone' => 'required|string|max:15',
-            'password' => ['required', 'confirmed', Password::min(8), 'max:200'],
+            'password' => ['required', 'confirmed', 'max:200', \App\Support\StrongPassword::rule()],
         ]);
     }
 
