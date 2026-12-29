@@ -14,10 +14,9 @@ return [
         // (e.g. http://localhost:8081). Leave unset in production.
         array_map('trim', explode(',', (string) env('CORS_EXTRA_ORIGINS', '')))
     ))),
-    'allowed_origins_patterns' => [
-        '#^https://.*\.vercel\.app$#',
-        '#^https://.*\.netlify\.app$#',
-    ],
+    // No wildcard hosts: anyone can make a site on *.vercel.app or *.netlify.app. A new front end
+    // goes in CORS_EXTRA_ORIGINS (comma-separated full addresses) in the env file instead.
+    'allowed_origins_patterns' => [],
     'allowed_headers' => ['*'],
     'exposed_headers' => [],
     'max_age' => 0,
