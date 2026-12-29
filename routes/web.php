@@ -410,6 +410,8 @@ Route::middleware(['auth', 'role:telecaller,admin'])->prefix('telecaller')->name
 /* ---------- ADMIN ---------- */
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
+    // every owner with PGs, packages, credits, leads and tenants; ?export=csv downloads it
+    Route::get('/owner-report', [\App\Http\Controllers\Admin\OwnerReportController::class, 'index'])->name('owner-report');
 
      Route::post('/admin/tenants/{tenant}/approve-kyc', [\App\Http\Controllers\Admin\TenantController::class, 'approveKyc'])->name('admin.tenants.approve-kyc');
     Route::get('/properties', [\App\Http\Controllers\Admin\PropertyController::class, 'index'])->name('properties.index');

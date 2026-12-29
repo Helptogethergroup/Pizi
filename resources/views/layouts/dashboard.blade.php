@@ -129,6 +129,7 @@
                         'People' => [
                             ['Field Tracker', 'car', route('admin.field-tracker.index'), $r('admin.field-tracker.*'), 0],
                             ['Login Activity', 'clock-rotate-left', route('admin.users.activity'), $r('admin.users.activity'), 0],
+                            ['Owner report', 'file-invoice', route('admin.owner-report'), $r('admin.owner-report'), 0],
                             ['Users', 'users', route('admin.users.index'), $r('admin.users.*') && !$r('admin.users.activity'), 0],
                         ],
                         'Website & app' => [
@@ -312,6 +313,9 @@
 
         {{-- DESKTOP TOP HEADER --}}
         <header class="hidden md:flex bg-white border-b border-ink-900/10 px-6 py-3 items-center justify-end gap-4">
+            @if(auth()->user()->role === 'admin')
+                @include('admin.partials.top-strip')
+            @endif
             <div id="notifBell" class="relative">
                 <button onclick="toggleNotifPanel()" class="relative p-2 hover:bg-ink-900/5 rounded-lg">
                     <span class="text-2xl"><i class="fa-solid fa-bell fa-fw"></i></span>
