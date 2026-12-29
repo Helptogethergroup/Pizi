@@ -25,9 +25,8 @@ class TenantDocument extends Model
 
     public function getUrlAttribute(): string
     {
-        return str_starts_with($this->file_path, 'http')
-            ? $this->file_path
-            : asset('storage/' . $this->file_path);
+        // a one-hour signed link: these folders refuse direct /storage links (see PrivateFiles)
+        return (string) \App\Support\PrivateFiles::url($this->file_path);
     }
 
     public function getTypeLabelAttribute(): string

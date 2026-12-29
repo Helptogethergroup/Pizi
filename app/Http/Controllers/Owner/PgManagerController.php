@@ -52,7 +52,7 @@ class PgManagerController extends Controller
             'name' => 'required|string|max:120',
             'email' => 'required|email|unique:users,email',
             'phone' => 'required|string|max:15',
-            'password' => 'required|string|min:6',
+            'password' => 'required|string|min:8|max:200',
             'property_ids' => 'required|array|min:1',
             'property_ids.*' => 'exists:properties,id',
             'features' => 'nullable|array',

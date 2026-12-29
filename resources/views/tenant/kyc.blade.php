@@ -115,7 +115,7 @@
                     {{-- Preview + delete --}}
                     <div class="rounded-xl border border-ink-900/10 overflow-hidden mb-3 bg-cream">
                         @php
-                            $url = asset('storage/' . $doc->file_path);
+                            $url = $doc->url;
                             $isImg = preg_match('/\.(jpe?g|png|webp|gif)$/i', $doc->file_path);
                         @endphp
                         @if($isImg)

@@ -77,7 +77,7 @@
             <form method="POST" action="{{ route('admin.users.resetPassword', $user) }}" class="flex flex-col sm:flex-row gap-3">
                 @csrf
                 @method('PATCH')
-                <input type="password" name="new_password" required minlength="6" placeholder="New password (min 6 chars)"
+                <input type="password" name="new_password" required minlength="8" placeholder="New password (min 8 chars)"
                        class="flex-1 min-w-0 px-4 py-2.5 border border-ink-900/15 rounded-lg">
                 <button class="px-6 py-2.5 bg-ink-950 text-cream rounded-lg font-bold text-sm whitespace-nowrap">Reset password</button>
             </form>

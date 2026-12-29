@@ -30,7 +30,7 @@
             @endif
 
             <div class="prose prose-lg mt-10 text-ink-900/85 leading-relaxed max-w-none">
-                {!! $blog->content !!}
+                {!! \App\Support\SafeHtml::clean($blog->content) !!}
             </div>
 
             {{-- Share --}}

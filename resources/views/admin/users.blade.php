@@ -148,7 +148,7 @@
                         <option value="owner">Owner leads only</option>
                     </select>
                 </div>
-                <input name="password" type="password" required placeholder="Password" minlength="6"
+                <input name="password" type="password" required placeholder="Password" minlength="8"
                     class="w-full px-4 py-3 rounded-xl border border-ink-900/15">
                 <button class="w-full py-3 bg-coral-500 text-white rounded-xl font-bold">Create</button>
             </form>

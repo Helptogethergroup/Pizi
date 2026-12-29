@@ -20,6 +20,9 @@ use Illuminate\Support\Facades\Log;
  *   3. META_LEADS_PAGE_ACCESS_TOKEN in .env — a Page Access Token with
  *      `leads_retrieval` permission (from Business Suite, NOT the
  *      WhatsApp Cloud API token used elsewhere in this app)
+ *   4. (optional, safer) META_LEADS_APP_SECRET in .env — the App Secret of the Meta app
+ *      the webhook is set up on (App settings → Basic). When it is set, a call that Meta
+ *      did not sign with it (X-Hub-Signature-256) is refused. Unset = not checked.
  *
  * Every lead arrives generic/unclassified — source is tagged 'meta_ads'
  * and the telecaller who picks it up decides owner vs. tenant on the call.
@@ -31,11 +34,15 @@ class MetaLeadWebhookController extends Controller
      */
     public function verify(Request $request)
     {
+        // an empty token must never match (before, with no token set, anyone could make pizi.in
+        // send back any text as a page); the answer is plain text, never HTML
+        $token = (string) config('ads_leads.meta_verify_token');
         if (
-            $request->query('hub_mode') === 'subscribe'
-            && $request->query('hub_verify_token') === config('ads_leads.meta_verify_token')
+            $token !== ''
+            && $request->query('hub_mode') === 'subscribe'
+            && hash_equals($token, (string) $request->query('hub_verify_token'))
         ) {
-            return response($request->query('hub_challenge'), 200);
+            return response((string) $request->query('hub_challenge'), 200)->header('Content-Type', 'text/plain; charset=UTF-8');
         }
 
         return response('Forbidden', 403);
@@ -46,6 +53,16 @@ class MetaLeadWebhookController extends Controller
      */
     public function handle(Request $request)
     {
+        $secret = (string) config('ads_leads.meta_app_secret');
+        if ($secret !== '') {
+            $expected = 'sha256=' . hash_hmac('sha256', $request->getContent(), $secret);
+            if (!hash_equals($expected, (string) $request->header('X-Hub-Signature-256'))) {
+                Log::warning('Meta lead webhook: signature does not match META_LEADS_APP_SECRET, ignored', ['ip' => $request->ip()]);
+
+                return response('Invalid signature', 403);
+            }
+        }
+
         $payload = $request->all();
         Log::info('Meta lead webhook received', $payload);
 
@@ -57,9 +74,13 @@ class MetaLeadWebhookController extends Controller
                     continue;
                 }
 
-                $leadgenId = $change['value']['leadgen_id'] ?? null;
-                $formId = $change['value']['form_id'] ?? null;
-                if ($leadgenId) {
+                // Meta ids are digits only; anything else is not a real lead and must not reach the Graph URL
+                $leadgenId = (string) ($change['value']['leadgen_id'] ?? '');
+                $formId = isset($change['value']['form_id']) ? (string) $change['value']['form_id'] : null;
+                if ($formId !== null && !ctype_digit($formId)) {
+                    $formId = null;
+                }
+                if ($leadgenId !== '' && ctype_digit($leadgenId)) {
                     $this->importLead($leadgenId, $formId);
                 }
             }

@@ -309,6 +309,9 @@ class PublicController extends Controller
     {
         if (!Schema::hasTable('blogs')) return $this->notFound();
         $blog = DB::table('blogs')->where('slug', $slug)->where('is_published', 1)->first();
+        if ($blog) {
+            $blog->content = \App\Support\SafeHtml::clean($blog->content); // posts saved before the clean-up too
+        }
         return $blog ? $this->ok($blog) : $this->notFound();
     }
 

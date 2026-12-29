@@ -31,6 +31,12 @@ class Blog extends Model
         });
     }
 
+    /** Blog HTML is cleaned on every save (see App\Support\SafeHtml). */
+    public function setContentAttribute($value): void
+    {
+        $this->attributes['content'] = \App\Support\SafeHtml::clean($value);
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';

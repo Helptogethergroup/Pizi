@@ -229,8 +229,8 @@ details.pz-faq[open] .pz-faq-icon { transform: rotate(45deg); }
                             </div>
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-[#4B4438] mb-1.5">Password (min 6) *</label>
-                            <input type="password" name="password" required minlength="6" placeholder="••••••••"
+                            <label class="block text-sm font-medium text-[#4B4438] mb-1.5">Password (min 8) *</label>
+                            <input type="password" name="password" required minlength="8" placeholder="••••••••"
                                 class="w-full px-4 py-3 border border-[#DCD2BF] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF6551] text-sm">
                         </div>
                         <div>
@@ -665,12 +665,12 @@ details.pz-faq[open] .pz-faq-icon { transform: rotate(45deg); }
 </div>
 
                         <div>
-                            <label class="block text-sm font-medium text-[#4B4438] mb-2">Password (min 6) *</label>
+                            <label class="block text-sm font-medium text-[#4B4438] mb-2">Password (min 8) *</label>
                             <input
                                 type="password"
                                 name="password"
                                 required
-                                minlength="6"
+                                minlength="8"
                                 placeholder="••••••••"
                                 class="w-full px-4 py-3 border border-[#DCD2BF] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF6551] focus:border-transparent"
                             >

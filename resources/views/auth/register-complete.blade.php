@@ -43,7 +43,7 @@
 
                 <div>
                     <label class="text-xs font-bold uppercase text-ink-900/60">Password *</label>
-                    <input name="password" type="password" required minlength="6" placeholder="At least 6 characters" class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-200">
+                    <input name="password" type="password" required minlength="8" placeholder="At least 8 characters" class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-200">
                 </div>
 
                 <div>

@@ -25,7 +25,7 @@
             <div class="bg-white p-5 sm:p-6 rounded-2xl border border-ink-900/10">
                 <label class="text-xs font-bold uppercase text-ink-900/60">Content *</label>
                 <p class="text-xs text-ink-900/50 mt-1 mb-2">Type/paste normally — headings, bold, links etc. are added automatically, no HTML needed.</p>
-                <div id="contentEditor">{!! old('content', $blog->content ?? '') !!}</div>
+                <div id="contentEditor">{!! \App\Support\SafeHtml::clean(old('content', $blog->content ?? '')) !!}</div>
                 <textarea name="content" id="contentInput" required class="hidden">{{ old('content', $blog->content ?? '') }}</textarea>
             </div>
 

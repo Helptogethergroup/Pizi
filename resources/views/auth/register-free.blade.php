@@ -38,12 +38,12 @@
                 <input type="tel" id="phone" required maxlength="10" class="w-full mt-1 px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-coral-500">
             </div>
             <div>
-                <label class="text-sm font-semibold text-gray-700">Password (min 6) *</label>
-                <input type="password" id="password" required minlength="6" class="w-full mt-1 px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-coral-500">
+                <label class="text-sm font-semibold text-gray-700">Password (min 8) *</label>
+                <input type="password" id="password" required minlength="8" class="w-full mt-1 px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-coral-500">
             </div>
             <div>
                 <label class="text-sm font-semibold text-gray-700">Confirm Password *</label>
-                <input type="password" id="password_confirmation" required minlength="6" class="w-full mt-1 px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-coral-500">
+                <input type="password" id="password_confirmation" required minlength="8" class="w-full mt-1 px-4 py-3 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-coral-500">
             </div>
 
             <button type="button" onclick="submitFreeReg()" id="free-btn"

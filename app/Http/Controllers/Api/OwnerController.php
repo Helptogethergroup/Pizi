@@ -2040,7 +2040,7 @@ class OwnerController extends Controller
         $documents = DB::table('tenant_documents')->where('tenant_id', $id)->get();
         $tenant['documents']  = $documents->map(function ($d) {
             $d = (array) $d;
-            $d['url'] = $this->resolveUrl($d['file_path'] ?? null);
+            $d['url'] = \App\Support\PrivateFiles::url($d['file_path'] ?? null); // signed, one hour
             return (object) $d;
         })->values();
         // the same three documents the website counts towards "% complete"
@@ -3123,6 +3123,7 @@ class OwnerController extends Controller
         if ($validator->fails()) return response()->json(['success' => false, 'errors' => $validator->errors()], 422);
 
         $data = $request->only(['title', 'excerpt', 'content', 'meta_title', 'meta_description']);
+        $data['content'] = \App\Support\SafeHtml::clean($data['content'] ?? ''); // any owner can publish: no scripts
         $data['is_published'] = $request->boolean('is_published');
         $data['author_id']    = $this->ownerId($request);
         $data['slug']         = Str::slug($request->title) . '-' . Str::random(6);
@@ -3147,6 +3148,9 @@ class OwnerController extends Controller
         // Only touch fields actually sent — sending just {"title": "..."} must
         // not blank out content/excerpt/etc like the old shared saveBlog() did.
         $data = $request->only(['title', 'excerpt', 'content', 'meta_title', 'meta_description']);
+        if (array_key_exists('content', $data)) {
+            $data['content'] = \App\Support\SafeHtml::clean($data['content']); // any owner can publish: no scripts
+        }
         if ($request->has('is_published')) {
             $data['is_published'] = $request->boolean('is_published');
             $data['published_at'] = $data['is_published'] ? ($blog->published_at ?? now()) : null;

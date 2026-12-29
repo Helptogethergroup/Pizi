@@ -87,12 +87,12 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-ink-900/70 mb-1.5">New Password</label>
-                    <input type="password" name="new_password" minlength="6" required
+                    <input type="password" name="new_password" minlength="8" required
                            class="w-full px-4 py-2.5 border border-ink-900/15 rounded-lg focus:outline-none focus:ring-2 focus:ring-coral-500">
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-ink-900/70 mb-1.5">Confirm New Password</label>
-                    <input type="password" name="new_password_confirmation" minlength="6" required
+                    <input type="password" name="new_password_confirmation" minlength="8" required
                            class="w-full px-4 py-2.5 border border-ink-900/15 rounded-lg focus:outline-none focus:ring-2 focus:ring-coral-500">
                 </div>
             </div>

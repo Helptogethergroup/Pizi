@@ -42,7 +42,7 @@ public function updatePassword(Request $request)
         $user = auth()->user();
         $request->validate([
             'current_password' => 'required',
-            'new_password' => 'required|min:6|confirmed',
+            'new_password' => 'required|min:8|max:200|confirmed',
         ]);
         if (!Hash::check($request->current_password, $user->password)) {
             return back()->withErrors(['current_password' => 'Current password is incorrect.']);

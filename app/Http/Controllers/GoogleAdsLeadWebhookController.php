@@ -30,7 +30,7 @@ class GoogleAdsLeadWebhookController extends Controller
         Log::info('Google Ads lead webhook received', $payload);
 
         $expectedKey = config('ads_leads.google_webhook_key');
-        if (empty($expectedKey) || ($payload['google_key'] ?? null) !== $expectedKey) {
+        if (empty($expectedKey) || !hash_equals((string) $expectedKey, (string) ($payload['google_key'] ?? ''))) {
             Log::warning('Google Ads lead webhook rejected — key mismatch');
             return response('Forbidden', 403);
         }

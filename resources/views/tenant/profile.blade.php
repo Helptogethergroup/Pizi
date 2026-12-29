@@ -92,11 +92,11 @@
                 <div></div>
                 <div>
                     <label class="text-xs font-bold uppercase text-ink-900/60">New Password *</label>
-                    <input type="password" name="password" required minlength="6" class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-900/15 focus:border-coral-500 outline-none">
+                    <input type="password" name="password" required minlength="8" class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-900/15 focus:border-coral-500 outline-none">
                 </div>
                 <div>
                     <label class="text-xs font-bold uppercase text-ink-900/60">Confirm Password *</label>
-                    <input type="password" name="password_confirmation" required minlength="6" class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-900/15 focus:border-coral-500 outline-none">
+                    <input type="password" name="password_confirmation" required minlength="8" class="w-full mt-1 px-4 py-3 rounded-xl border border-ink-900/15 focus:border-coral-500 outline-none">
                 </div>
             </div>
             <button type="submit" class="px-8 py-3 bg-ink-950 hover:bg-ink-900 text-white rounded-xl font-bold">

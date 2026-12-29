@@ -980,6 +980,13 @@ Route::get('/invoices/{invoice}/signed-download', [\App\Http\Controllers\Invoice
     ->middleware('signed')
     ->name('invoices.download.signed');
 
+// A tenant's KYC paper, photo, signature or police document, for a one-hour signed link only
+// (see App\Support\PrivateFiles). The folders themselves refuse direct /storage links.
+Route::get('/secure-file/{path}', [\App\Http\Controllers\SecureFileController::class, 'show'])
+    ->where('path', '.*')
+    ->middleware(['signed:relative', 'throttle:600,1'])
+    ->name('secure.file');
+
 // Bed Plan (Bed Wallet, monthly bed price, admin control)
 require __DIR__ . '/bed_wallet.php';
 

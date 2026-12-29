@@ -144,7 +144,7 @@ class TenantPortalController extends Controller
 
         $request->validate([
             'email' => 'required|email|unique:users,email,' . $user->id,
-            'password' => 'required|min:6|confirmed',
+            'password' => 'required|min:8|max:200|confirmed',
         ]);
 
         $user->update([

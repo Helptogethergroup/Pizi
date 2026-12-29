@@ -288,7 +288,7 @@ class AdminController extends Controller
             'name' => 'required|string',
             'email' => 'required|email|unique:users,email',
             'phone' => 'required|string|unique:users,phone',
-            'password' => 'required|min:6',
+            'password' => 'required|min:8|max:200',
             'role' => 'required|string',
         ]);
 
@@ -442,7 +442,7 @@ class AdminController extends Controller
         $data = [
             'title' => $request->title,
             'excerpt' => $request->excerpt,
-            'content' => $request->content,
+            'content' => \App\Support\SafeHtml::clean($request->content),
             'meta_title' => $request->meta_title,
             'meta_description' => $request->meta_description,
             'is_published' => $request->boolean('is_published') ? 1 : 0,

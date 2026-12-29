@@ -302,7 +302,7 @@
             <input name="name" required placeholder="Full name" class="w-full px-4 py-3 rounded-xl border border-ink-900/15">
             <input name="email" type="email" required placeholder="Email" class="w-full px-4 py-3 rounded-xl border border-ink-900/15">
             <input name="phone" required placeholder="Phone" class="w-full px-4 py-3 rounded-xl border border-ink-900/15">
-            <input name="password" type="password" required placeholder="Password" minlength="6"
+            <input name="password" type="password" required placeholder="Password" minlength="8"
                 class="w-full px-4 py-3 rounded-xl border border-ink-900/15">
 
             <div>

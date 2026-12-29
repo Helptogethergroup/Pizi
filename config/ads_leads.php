@@ -12,6 +12,9 @@ return [
     // token used elsewhere in this app.
     'meta_page_access_token' => env('META_LEADS_PAGE_ACCESS_TOKEN'),
 
+    // App Secret of the Meta app the leads webhook is set up on: when set, unsigned calls are refused
+    'meta_app_secret' => env('META_LEADS_APP_SECRET'),
+
     'meta_api_version' => env('META_LEADS_API_VERSION', 'v20.0'),
 
     // ── Google Ads Lead Form Extensions ─────────────────────────────────

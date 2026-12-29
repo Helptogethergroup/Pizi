@@ -209,7 +209,7 @@ class OtpController extends Controller
    {
         $data = $request->validate([
             'name' => 'required|string|max:200',
-            'password' => 'required|string|min:6',
+            'password' => 'required|string|min:8|max:200',
             'role' => 'nullable|in:guest,owner',
         ]);
 

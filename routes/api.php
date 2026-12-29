@@ -523,6 +523,6 @@ Route::post('/leads', [LeadController::class, 'store'])->middleware('throttle:pi
 // Security is via the verify token (Meta) / shared key (Google), not
 // Laravel auth. Sits under /api so it skips CSRF (api group has none).
 Route::get('/webhooks/meta-leads', [\App\Http\Controllers\MetaLeadWebhookController::class, 'verify']);
-Route::post('/webhooks/meta-leads', [\App\Http\Controllers\MetaLeadWebhookController::class, 'handle']);
-Route::post('/webhooks/google-ads-leads', [\App\Http\Controllers\GoogleAdsLeadWebhookController::class, 'handle']);
+Route::post('/webhooks/meta-leads', [\App\Http\Controllers\MetaLeadWebhookController::class, 'handle'])->middleware('throttle:300,1');
+Route::post('/webhooks/google-ads-leads', [\App\Http\Controllers\GoogleAdsLeadWebhookController::class, 'handle'])->middleware('throttle:300,1');
 
