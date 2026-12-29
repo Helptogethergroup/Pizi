@@ -10,11 +10,7 @@ use Illuminate\Http\Request;
 class OwnerReviewController extends Controller
 {
     /**
-     * Reviews on the logged-in owner's properties.
-     *
-     * NOTE: assumes properties.user_id = owner.
-     * Agar tera owner column alag hai (e.g. owner_id) to neeche
-     * 'user_id' ko apne column se replace kar dena.
+     * Reviews on the logged-in owner's properties (properties.owner_id).
      */
     public function index(Request $request)
     {
@@ -41,7 +37,7 @@ class OwnerReviewController extends Controller
     public function respond(Request $request, Review $review)
     {
         $ownsIt = Property::where('id', $review->property_id)
-            ->where('user_id', auth()->id())
+            ->where('owner_id', auth()->id())
             ->exists();
 
         abort_unless($ownsIt, 403);
