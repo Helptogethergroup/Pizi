@@ -45,36 +45,14 @@ public function index(Request $request)
 
 public function verify(Property $property)
 {
-    $property->is_verified = !$property->is_verified;
-    $property->verified_at = $property->is_verified ? now() : null;
-    // is_active ko touch nahi karna — verify/unverify sirf verification
-    // badge control kare, property ko site se hide na kare
-    $property->save();
-
-    // Owner app: inbox + push, independent of WhatsApp.
-    if ($property->is_verified && $property->owner) {
-        try {
-            $property->owner->notify(new \App\Notifications\PropertyVerified($property->name, $property->id));
-        } catch (\Throwable $e) {
-            \Log::warning('Property verified app notification failed: ' . $e->getMessage());
-        }
-    }
-
-    // Sirf verify hone par bhejo — unverify par nahi
-    if ($property->is_verified && $property->owner && $property->owner->phone) {
-        try {
-            app(\App\Services\WhatsAppService::class)->sendTemplate(
-                $property->owner->phone,
-                'property_verified_alert',
-                [
-                    $property->owner->name,
-                    $property->name,
-                    rtrim(config('app.url'), '/') . '/pg/' . $property->slug,
-                ]
-            );
-        } catch (\Exception $e) {
-            \Log::warning('Property verified WhatsApp alert failed: ' . $e->getMessage());
-        }
+    if ($property->is_verified) {
+        // unverify: only the badge goes, the PG stays on the site
+        $property->is_verified = false;
+        $property->verified_at = null;
+        $property->save();
+    } else {
+        // verify + tell the owner (app inbox, push, WhatsApp)
+        \App\Support\PropertyVerification::approve($property);
     }
 
     return back()->with('success', 'Verification status updated.');

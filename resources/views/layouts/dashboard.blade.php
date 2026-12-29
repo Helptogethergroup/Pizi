@@ -139,6 +139,10 @@
                     ];
                 @endphp
                 <a href="{{ route('admin.dashboard') }}" data-nav="dashboard" class="pz-nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ $r('admin.dashboard') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-chart-column fa-fw"></i> Dashboard</a>
+                @php
+                    try { $wqBadge = (int) (\App\Services\AdminWorkQueue::summary()['leads_over_3_days'] ?? 0); } catch (\Throwable $e) { $wqBadge = 0; }
+                @endphp
+                <a href="{{ route('admin.work-queue') }}" data-nav="work queue leads verify owners call" class="pz-nav-link flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ $r('admin.work-queue*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-list-check fa-fw"></i> Work queue @if($wqBadge > 0)<span class="ml-auto text-xs bg-rose-500 text-white rounded-full px-2 py-0.5" title="Leads not called for over 3 days">{{ $wqBadge > 999 ? '999+' : $wqBadge }}</span>@endif</a>
                 @foreach($adminMenu as $group => $items)
                     @php
                         $hasActive = collect($items)->contains(fn ($i) => $i[3]);
@@ -336,6 +340,9 @@
 
         @if(session('success'))
             <div class="m-4 md:m-6 bg-emerald-50 border border-emerald-200 text-emerald-900 px-4 py-3 rounded-xl text-sm">{{ session('success') }}</div>
+        @endif
+        @if(session('error'))
+            <div class="m-4 md:m-6 bg-rose-50 border border-rose-200 text-rose-900 px-4 py-3 rounded-xl text-sm">{{ session('error') }}</div>
         @endif
         @if($errors->any())
             <div class="m-4 md:m-6 bg-rose-50 border border-rose-200 text-rose-900 px-4 py-3 rounded-xl text-sm">

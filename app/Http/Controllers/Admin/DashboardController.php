@@ -22,6 +22,13 @@ class DashboardController extends Controller
         // leads with no good owner match: places to bring in new PG owners
         $unmatchedLeads = app(LeadMatchingService::class)->unmatchedLeads(30);
 
-        return view('admin.dashboard', compact('s', 'recentLeads', 'latestOwners', 'topOwners', 'unmatchedLeads'));
+        try {
+            $wq = \App\Services\AdminWorkQueue::summary();
+        } catch (\Throwable $e) {
+            report($e);
+            $wq = null;
+        }
+
+        return view('admin.dashboard', compact('s', 'recentLeads', 'latestOwners', 'topOwners', 'unmatchedLeads', 'wq'));
     }
 }

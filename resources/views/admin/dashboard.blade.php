@@ -67,6 +67,30 @@
         </div>
     </section>
 
+    {{-- what needs doing today --}}
+    @if($wq)
+        <section class="adb-panel" style="margin-top: 16px">
+            <div class="adb-panel-head">
+                <h2>Needs attention</h2>
+                <a class="adb-link" href="{{ route('admin.work-queue') }}">Open work queue →</a>
+            </div>
+            <div class="adb-split" style="margin-top: 0">
+                @foreach([
+                    [route('admin.work-queue', ['tab' => 'leads']), 'Leads not called, 3+ days', $wq['leads_over_3_days'], number_format($wq['leads_untouched']) . ' not called in all · ' . number_format($wq['leads_nobody']) . ' with nobody', '#b42318'],
+                    [route('admin.work-queue', ['tab' => 'properties']), 'PGs waiting for verification', $wq['props_waiting'], number_format($wq['props_ready']) . ' ready to verify now', '#d97706'],
+                    [route('admin.work-queue', ['tab' => 'owners', 'list' => 'unpaid']), 'Payments not finished', $wq['owners']['unpaid'], 'last ' . \App\Services\AdminWorkQueue::UNPAID_DAYS . ' days · call them to help', '#7c3aed'],
+                    [route('admin.work-queue', ['tab' => 'owners', 'list' => 'low_credits']), 'Credits running out', $wq['owners']['low_credits'], number_format($wq['owners']['no_pg']) . ' new owners have no PG yet', '#059669'],
+                ] as [$href, $label, $count, $hint, $color])
+                    <a href="{{ $href }}" class="adb-split-tile" style="--sc: {{ $color }}">
+                        <span>{{ $label }}</span>
+                        <strong>{{ number_format($count) }}</strong>
+                        <em>{{ $hint }}</em>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     {{-- the eight numbers --}}
     <div class="adb-grid">
         @foreach($cards as [$key, $label, $icon, $value, $sub, $change, $note, $href])

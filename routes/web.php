@@ -412,6 +412,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
     // every owner with PGs, packages, credits, leads and tenants; ?export=csv downloads it
     Route::get('/owner-report', [\App\Http\Controllers\Admin\OwnerReportController::class, 'index'])->name('owner-report');
+    // work queue: leads nobody called, PGs to verify, owners to call
+    Route::get('/work-queue', [\App\Http\Controllers\Admin\WorkQueueController::class, 'index'])->name('work-queue');
+    Route::post('/work-queue/share-leads', [\App\Http\Controllers\Admin\WorkQueueController::class, 'shareLeads'])->name('work-queue.share-leads');
+    Route::post('/work-queue/verify', [\App\Http\Controllers\Admin\WorkQueueController::class, 'verifyProperties'])->name('work-queue.verify-many');
+    Route::post('/work-queue/verify/{property}', [\App\Http\Controllers\Admin\WorkQueueController::class, 'verifyProperty'])->name('work-queue.verify');
+    Route::post('/work-queue/owners-to-telecaller', [\App\Http\Controllers\Admin\WorkQueueController::class, 'ownersToTelecaller'])->name('work-queue.owners-to-telecaller');
 
      Route::post('/admin/tenants/{tenant}/approve-kyc', [\App\Http\Controllers\Admin\TenantController::class, 'approveKyc'])->name('admin.tenants.approve-kyc');
     Route::get('/properties', [\App\Http\Controllers\Admin\PropertyController::class, 'index'])->name('properties.index');
