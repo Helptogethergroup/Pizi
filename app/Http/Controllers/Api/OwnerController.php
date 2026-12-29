@@ -820,6 +820,13 @@ class OwnerController extends Controller
         $property = DB::table('properties')->where('id', $id)->where('owner_id', $this->ownerId($request))->first();
         if (!$property) return $this->notFound();
 
+        // Pictures only (no SVG): any other file in public storage could run as code or script.
+        $request->validate([
+            'image' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:5120',
+            'images' => 'nullable|array',
+            'images.*' => 'file|mimes:jpg,jpeg,png,webp|max:5120',
+        ]);
+
         if ($request->hasFile('images')) {
             $saved = $this->storeGalleryImages($request, $id);
             if (!$saved) {
@@ -1410,11 +1417,25 @@ class OwnerController extends Controller
         }
 
         $oid = $this->ownerId($request);
-        $order = DB::table('credit_packages')->where('id', $request->package_id)->first();
-        if (!$order) return $this->notFound();
-
-        $totalCredits = $order->credits + ($order->bonus_credits ?? 0);
         $paymentRef = $request->razorpay_payment_id;
+
+        // The package and the amount come from the order Razorpay holds (not from package_id in the
+        // request), and one payment adds credits only once. See CreditPurchaseCheck.
+        try {
+            $credited = app(\App\Services\CreditPurchaseCheck::class)->creditOnce(
+                $razorpay, $request->razorpay_order_id, $paymentRef, (int) $oid,
+                fn ($order) => $this->addPurchasedCredits((int) $oid, $order, $paymentRef)
+            );
+        } catch (\RuntimeException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        }
+
+        return $this->ok(['message' => $credited ? 'Credits added' : 'Credits were already added for this payment']);
+    }
+
+    private function addPurchasedCredits(int $oid, object $order, string $paymentRef): void
+    {
+        $totalCredits = $order->credits + ($order->bonus_credits ?? 0);
 
         DB::transaction(function () use ($oid, $order, $totalCredits, $paymentRef) {
             $wallet = DB::table('wallets')->where('user_id', $oid)->first();
@@ -1444,8 +1465,6 @@ class OwnerController extends Controller
                 'created_at' => now(), 'updated_at' => now(),
             ]);
         });
-
-        return $this->ok(['message' => 'Credits added']);
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -3112,6 +3131,7 @@ class OwnerController extends Controller
         $data['updated_at']   = now();
 
         if ($request->hasFile('cover_image')) {
+            $request->validate(['cover_image' => 'file|mimes:jpg,jpeg,png,webp|max:5120']);
             $data['cover_image'] = $request->file('cover_image')->store('blogs', 'public');
         }
 
@@ -3132,6 +3152,7 @@ class OwnerController extends Controller
             $data['published_at'] = $data['is_published'] ? ($blog->published_at ?? now()) : null;
         }
         if ($request->hasFile('cover_image')) {
+            $request->validate(['cover_image' => 'file|mimes:jpg,jpeg,png,webp|max:5120']);
             $data['cover_image'] = $request->file('cover_image')->store('blogs', 'public');
         }
         $data['updated_at'] = now();

@@ -71,7 +71,7 @@ class VisitController extends Controller
         $this->authorize_owner($visit);
 
         $request->validate([
-            'media.*' => 'required|file|max:10240',
+            'media.*' => 'required|file|mimes:jpg,jpeg,png,webp,heic,mp4,mov,3gp|max:10240',
             'caption' => 'nullable|string|max:200',
             'lat' => 'nullable|numeric',
             'lng' => 'nullable|numeric',

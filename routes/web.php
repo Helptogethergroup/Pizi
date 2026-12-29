@@ -172,8 +172,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about', [HomeController::class, 'about'])->name('about');
 Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
-Route::post('/contact', [HomeController::class, 'contactSubmit'])->name('contact.submit');
-Route::post('/newsletter', [HomeController::class, 'newsletterSubscribe'])->name('newsletter.subscribe');
+Route::post('/contact', [HomeController::class, 'contactSubmit'])->middleware('throttle:pizi-form')->name('contact.submit');
+Route::post('/newsletter', [HomeController::class, 'newsletterSubscribe'])->middleware('throttle:pizi-form')->name('newsletter.subscribe');
 
 Route::get('/search', [PropertyController::class, 'search'])->name('search');
 Route::get('/search/suggestions', [PropertyController::class, 'suggest'])->name('search.suggestions');
@@ -186,7 +186,7 @@ Route::get('/pg/{slug}', [PropertyController::class, 'show'])->name('property.sh
 Route::get('/landmarks', [\App\Http\Controllers\LandmarkController::class, 'index'])->name('landmarks.index');
 Route::get('/pg-near-{slug}', [\App\Http\Controllers\LandmarkController::class, 'show'])->name('landmark.show');
 
-Route::post('/leads', [LeadController::class, 'store'])->name('leads.store');
+Route::post('/leads', [LeadController::class, 'store'])->middleware('throttle:pizi-form')->name('leads.store');
 
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
@@ -199,24 +199,24 @@ Route::get('/pay/{bill_number}/failed', [\App\Http\Controllers\PublicPaymentCont
 /* ---------- AUTH ---------- */
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:pizi-login');
     Route::get('/auth/google/redirect', [\App\Http\Controllers\Auth\GoogleAuthController::class, 'redirect'])->name('google.redirect');
     Route::get('/auth/google/callback', [\App\Http\Controllers\Auth\GoogleAuthController::class, 'callback'])->name('google.callback');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:pizi-register');
     
 Route::get('/register-free', function () {
     return view('auth.register-free');
 })->name('register.free');
 
-Route::post('/register/send-otp',   [AuthController::class, 'registerSendOtp'])->name('register.sendotp');
-Route::post('/register/verify-otp', [AuthController::class, 'registerVerifyOtp'])->name('register.verifyotp');
+Route::post('/register/send-otp',   [AuthController::class, 'registerSendOtp'])->middleware('throttle:pizi-otp-send')->name('register.sendotp');
+Route::post('/register/verify-otp', [AuthController::class, 'registerVerifyOtp'])->middleware('throttle:pizi-otp-verify')->name('register.verifyotp');
     
     // ✅ PASSWORD RESET
     Route::get('/forgot-password', [App\Http\Controllers\Auth\PasswordResetController::class, 'request'])->name('password.request');
-    Route::post('/forgot-password', [App\Http\Controllers\Auth\PasswordResetController::class, 'email'])->name('password.email');
+    Route::post('/forgot-password', [App\Http\Controllers\Auth\PasswordResetController::class, 'email'])->middleware('throttle:pizi-password-reset')->name('password.email');
     Route::get('/reset-password/{token}', [App\Http\Controllers\Auth\PasswordResetController::class, 'show'])->name('password.reset');
-    Route::post('/reset-password', [App\Http\Controllers\Auth\PasswordResetController::class, 'update'])->name('password.update');
+    Route::post('/reset-password', [App\Http\Controllers\Auth\PasswordResetController::class, 'update'])->middleware('throttle:pizi-login')->name('password.update');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
@@ -362,7 +362,7 @@ Route::post('/guide/dismiss', [\App\Http\Controllers\Owner\GuideController::clas
         Route::get('/leads/{lead}', [\App\Http\Controllers\Owner\LeadController::class, 'show'])->name('leads.show');
         Route::post('/leads/{lead}/unlock', [\App\Http\Controllers\Owner\LeadController::class, 'unlock'])->name('leads.unlock');
         Route::post('/leads/{lead}/report', [\App\Http\Controllers\Owner\LeadController::class, 'report'])->name('leads.report');
-        Route::post('/leads/{lead}/report-junk', [\App\Http\Controllers\Owner\LeadController::class, 'reportJunk'])->name('leads.reportJunk');
+        Route::post('/leads/{lead}/report-junk', [\App\Http\Controllers\Owner\LeadController::class, 'reportJunk'])->middleware('throttle:20,1440')->name('leads.reportJunk'); // hides the lead from all owners: 20 a day
         Route::patch('/leads/{lead}/status', [\App\Http\Controllers\Owner\LeadController::class, 'updateStatus'])->name('leads.updateStatus');
         Route::patch('/leads/{lead}/inquiry-type', [\App\Http\Controllers\Owner\LeadController::class, 'updateInquiryType'])->name('leads.updateInquiryType');
         Route::post('/leads/{lead}/remark', [\App\Http\Controllers\Owner\LeadController::class, 'addRemark'])->name('leads.addRemark');
@@ -661,23 +661,23 @@ Route::middleware('auth')->group(function () {
 Route::middleware('guest')->group(function () {
     // OTP Login
     Route::get('/otp-login', [\App\Http\Controllers\OtpController::class, 'showLoginForm'])->name('otp.login');
-    Route::post('/otp/send', [\App\Http\Controllers\OtpController::class, 'sendOtp'])->name('otp.send');
+    Route::post('/otp/send', [\App\Http\Controllers\OtpController::class, 'sendOtp'])->middleware('throttle:pizi-otp-send')->name('otp.send');
     
     // OTP Verify
     Route::get('/otp/verify', [\App\Http\Controllers\OtpController::class, 'showVerifyForm'])->name('otp.verify.show');
-    Route::post('/otp/verify', [\App\Http\Controllers\OtpController::class, 'verifyOtp'])->name('otp.verify');
-    Route::post('/otp/resend', [\App\Http\Controllers\OtpController::class, 'resendOtp'])->name('otp.resend');
+    Route::post('/otp/verify', [\App\Http\Controllers\OtpController::class, 'verifyOtp'])->middleware('throttle:pizi-otp-verify')->name('otp.verify');
+    Route::post('/otp/resend', [\App\Http\Controllers\OtpController::class, 'resendOtp'])->middleware('throttle:pizi-otp-send')->name('otp.resend');
     
     // Register complete (after OTP verified)
     Route::get('/register/complete', [\App\Http\Controllers\OtpController::class, 'showRegisterComplete'])->name('register.complete');
-    Route::post('/register/complete', [\App\Http\Controllers\OtpController::class, 'completeRegister'])->name('register.complete.submit');
+    Route::post('/register/complete', [\App\Http\Controllers\OtpController::class, 'completeRegister'])->middleware('throttle:pizi-register')->name('register.complete.submit');
 });
 
 
 
 
 // ===== REVIEWS =====
-Route::post('/property/{property}/review', [\App\Http\Controllers\ReviewController::class, 'store'])->name('property.reviews.store');
+Route::post('/property/{property}/review', [\App\Http\Controllers\ReviewController::class, 'store'])->middleware('throttle:pizi-form')->name('property.reviews.store');
 
 // Owner reviews
 Route::middleware(['auth', 'role:owner,admin'])->prefix('owner')->name('owner.')->group(function () {
@@ -695,8 +695,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 });
 
 
-Route::post('/reviews', [ReviewWebController::class, 'store'])->name('reviews.store');
-Route::post('/reviews/{review}/helpful', [ReviewWebController::class, 'helpful'])->name('reviews.helpful');
+Route::post('/reviews', [ReviewWebController::class, 'store'])->middleware('throttle:pizi-form')->name('reviews.store');
+Route::post('/reviews/{review}/helpful', [ReviewWebController::class, 'helpful'])->middleware('throttle:pizi-form')->name('reviews.helpful');
 
 Route::middleware(['auth', 'role:owner,admin'])->prefix('owner')->name('owner.')->group(function () {
     Route::get('/reviews', [OwnerReviewController::class, 'index'])->name('reviews.index');
@@ -834,7 +834,7 @@ Route::post('/api/properties-by-universities', [App\Http\Controllers\UniversityP
 
 
 // ---- CHAT API ROUTES ----
-Route::prefix('chat')->group(function () {
+Route::prefix('chat')->middleware('throttle:pizi-chat')->group(function () {
     Route::post('/start', [ChatController::class, 'startChat']);
     Route::post('/send', [ChatController::class, 'sendMessage']);
     Route::get('/history', [ChatController::class, 'getHistory']);
@@ -904,51 +904,58 @@ Route::post('/owner/verify-payment', function(Request $request) {
             'razorpay_signature' => $request->razorpay_signature
         ];
 
-        $razorpay->utility->verifyPaymentSignature($attributes);
-
-      // Payment verified - add credits
         $user = auth()->user();
-
         if (!$user) {
             return response()->json(['success' => false, 'message' => 'Session expired, please login again'], 401);
         }
 
-        $package = DB::table('credit_packages')->find($request->package_id ?? null);
-        $creditsToAdd = $package ? ((int) $package->credits + (int) $package->bonus_credits) : 5500;
+        $razorpay->utility->verifyPaymentSignature($attributes);
 
-        \Log::info('VERIFY PAYMENT DEBUG', [
-            'user_id' => $user->id,
-            'package_id' => $request->package_id,
-            'credits' => $creditsToAdd,
-        ]);
+        // The package and the amount come from the order Razorpay holds, never from the request,
+        // and one payment adds credits only once (see CreditPurchaseCheck).
+        $package = null;
+        $credited = app(\App\Services\CreditPurchaseCheck::class)->creditOnce(
+            $razorpay,
+            (string) $request->razorpay_order_id,
+            (string) $request->razorpay_payment_id,
+            (int) $user->id,
+            function ($paid) use ($request, $user, &$package) {
+                $package = $paid;
+                $creditsToAdd = (int) $paid->credits + (int) ($paid->bonus_credits ?? 0);
 
-        DB::table('payments')->insert([
-            'user_id' => $user->id,
-            'credit_package_id' => $package->id ?? null,
-            'amount_inr' => $package->price_inr ?? 0,
-            'credits_to_add' => $creditsToAdd,
-            'razorpay_order_id' => $request->razorpay_order_id,
-            'razorpay_payment_id' => $request->razorpay_payment_id,
-            'razorpay_signature' => $request->razorpay_signature,
-            'status' => 'paid',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+                DB::table('payments')->insert([
+                    'user_id' => $user->id,
+                    'credit_package_id' => $paid->id,
+                    'amount_inr' => $paid->price_inr,
+                    'credits_to_add' => $creditsToAdd,
+                    'razorpay_order_id' => $request->razorpay_order_id,
+                    'razorpay_payment_id' => $request->razorpay_payment_id,
+                    'razorpay_signature' => $request->razorpay_signature,
+                    'status' => 'paid',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
 
-       app(\App\Services\WalletService::class)->credit(
-            $user,
-            (int) $creditsToAdd,
-            'purchase',
-            $request->razorpay_payment_id,
-            'Package purchased: ' . ($package->name ?? 'Unknown')
+                app(\App\Services\WalletService::class)->credit(
+                    $user,
+                    $creditsToAdd,
+                    'purchase',
+                    $request->razorpay_payment_id,
+                    'Package purchased: ' . $paid->name
+                );
+            }
         );
+
+        if (!$credited) {
+            return response()->json(['success' => true, 'message' => 'Payment already added to your wallet']);
+        }
 
         // 🧾 Auto-generate GST invoice + send it to the owner's WhatsApp.
         try {
             $invoiceService = app(\App\Services\InvoiceService::class);
             $invoice = $invoiceService->generate([
                 'owner' => $user,
-                'credit_package_id' => $package->id ?? null,
+                'credit_package_id' => $package->id,
                 'title' => $package->name ?? 'Credit Package',
                 'total_amount' => $package->price_inr ?? 0,
                 'type' => 'auto',

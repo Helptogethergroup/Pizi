@@ -30,13 +30,13 @@ Route::get('/', fn() => response()->json([
 
 // ============ AUTH ============
 Route::prefix('auth')->group(function () {
-    Route::post('/login', [AuthController::class, 'login']);
-    Route::post('/login/password', [AuthController::class, 'loginWithPassword']);
-    Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/otp/send', [AuthController::class, 'otpSend']);
-    Route::post('/otp/verify', [AuthController::class, 'otpVerify']);
-    Route::post('/otp/resend', [AuthController::class, 'otpResend']);
-    Route::post('/register/complete', [AuthController::class, 'registerComplete']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:pizi-otp-send');
+    Route::post('/login/password', [AuthController::class, 'loginWithPassword'])->middleware('throttle:pizi-login');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:pizi-register');
+    Route::post('/otp/send', [AuthController::class, 'otpSend'])->middleware('throttle:pizi-otp-send');
+    Route::post('/otp/verify', [AuthController::class, 'otpVerify'])->middleware('throttle:pizi-otp-verify');
+    Route::post('/otp/resend', [AuthController::class, 'otpResend'])->middleware('throttle:pizi-otp-send');
+    Route::post('/register/complete', [AuthController::class, 'registerComplete'])->middleware('throttle:pizi-otp-verify');
 
     Route::middleware('pizi.auth')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);
@@ -146,8 +146,8 @@ Route::prefix('public')->group(function () {
     Route::get('/blogs', [PublicController::class, 'blogIndex']);
     Route::get('/blogs/{slug}', [PublicController::class, 'blogShow']);
     Route::get('/sitemap', [PublicController::class, 'sitemap']);
-    Route::post('/contact', [PublicController::class, 'contact']);
-    Route::post('/leads', [PublicController::class, 'leadStore']);
+    Route::post('/contact', [PublicController::class, 'contact'])->middleware('throttle:pizi-form');
+    Route::post('/leads', [PublicController::class, 'leadStore'])->middleware('throttle:pizi-form');
 });
 
 // ============ MASTER DATA (public) ============
@@ -263,7 +263,7 @@ Route::prefix('owner')->middleware(['role:owner,admin,pg_manager', 'manager.api'
     Route::patch('/leads/{id}/status', [OwnerController::class, 'leadUpdateStatus']);
     Route::post('/leads/{id}/remark', [OwnerController::class, 'leadAddRemark']);
     Route::get('/leads/{id}/timeline', [OwnerController::class, 'leadTimeline']);
-    Route::post('/leads/{id}/report-junk', [OwnerController::class, 'leadReportJunk']);
+    Route::post('/leads/{id}/report-junk', [OwnerController::class, 'leadReportJunk'])->middleware('throttle:20,1440'); // hides the lead from all owners: 20 a day
 
     // Wallet / Credits
     Route::get('/wallet',          [OwnerController::class, 'wallet']);
@@ -444,7 +444,7 @@ Route::prefix('owner')->middleware(['role:owner,admin,pg_manager', 'manager.api'
     });
 });
 
-Route::prefix('chat')->group(function () {
+Route::prefix('chat')->middleware('throttle:pizi-chat')->group(function () {
     Route::post('/start', [ChatController::class, 'startChat']);
     Route::post('/send', function (Illuminate\Http\Request $request) {
     $request->validate([
@@ -516,7 +516,7 @@ Route::middleware(['web', 'auth', 'role:admin,telecaller'])->group(function () {
 // Public — the property enquiry widget / lead-capture form posts a new
 // lead without being logged in. Left open by design (no PII is exposed,
 // only accepts new data).
-Route::post('/leads', [LeadController::class, 'store']);
+Route::post('/leads', [LeadController::class, 'store'])->middleware('throttle:pizi-form');
 
 // ── Ad-platform lead webhooks (Meta + Google Ads) ────────────────────
 // Public, unauthenticated by design — external platforms call these.

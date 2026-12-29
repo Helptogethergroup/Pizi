@@ -31,8 +31,22 @@ $app = Application::configure(basePath: dirname(__DIR__))
         // CRITICAL: Clean output before any response
         $middleware->append(\App\Http\Middleware\CleanOutput::class);
         $middleware->append(\App\Http\Middleware\NoIndexOutsideLive::class);
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
+        // Too many tries (the throttle:pizi-* limits in AppServiceProvider): a plain message, on the
+        // same page for a website form, as JSON for the apps and for fetch() calls.
+        $exceptions->render(function (\Illuminate\Http\Exceptions\ThrottleRequestsException $e, $request) {
+            $wait = max(1, (int) ($e->getHeaders()['Retry-After'] ?? 60));
+            $message = 'Too many tries. Please wait ' . ($wait >= 120 ? (int) ceil($wait / 60) . ' minutes' : $wait . ' seconds') . ' and try again.';
+            if ($request->is('api/*') || $request->expectsJson() || $request->isJson()) {
+                return response()->json(['success' => false, 'message' => $message, 'code' => 'rate_limited'], 429, $e->getHeaders());
+            }
+            $field = collect(['email', 'identifier', 'phone', 'otp'])->first(fn ($k) => $request->has($k)) ?? 'email';
+
+            return back()->withInput($request->except(['password', 'password_confirmation', 'otp', '_token']))->withErrors([$field => $message]);
+        });
+
         $exceptions->render(function (\Throwable $e, $request) {
             if ($request->is('api/*')) {
                 $status = 500;

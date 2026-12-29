@@ -35,6 +35,7 @@ class SeoController extends Controller
         $data['updated_at'] = now();
 
         if ($request->hasFile('og_image')) {
+            $request->validate(['og_image' => 'file|mimes:jpg,jpeg,png,webp|max:2048']);
             $data['og_image'] = $request->file('og_image')->store('seo', 'public');
         }
 

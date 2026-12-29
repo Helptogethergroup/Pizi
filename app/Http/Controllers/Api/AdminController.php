@@ -183,6 +183,13 @@ class AdminController extends Controller
             $id = DB::table('properties')->insertGetId($data);
         }
 
+        // Pictures only (no SVG): any other file in public storage could run as code or script.
+        $request->validate([
+            'cover_image' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:5120',
+            'images' => 'nullable|array',
+            'images.*' => 'file|mimes:jpg,jpeg,png,webp|max:5120',
+        ]);
+
         // Cover image
         if ($request->hasFile('cover_image')) {
             $path = $request->file('cover_image')->store('properties/covers', 'public');
@@ -443,6 +450,7 @@ class AdminController extends Controller
         ];
 
         if ($request->hasFile('cover_image')) {
+            $request->validate(['cover_image' => 'file|mimes:jpg,jpeg,png,webp|max:5120']);
             $data['cover_image'] = $request->file('cover_image')->store('blogs', 'public');
         }
 

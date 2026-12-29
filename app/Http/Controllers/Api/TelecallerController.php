@@ -59,9 +59,23 @@ class TelecallerController extends Controller
         return $this->ok($q->orderBy('leads.created_at', 'desc')->limit(100)->get());
     }
 
+    /**
+     * A telecaller only sees and changes the leads given to them; an admin sees every lead.
+     * Before, any telecaller account could read or edit any lead (name, phone) by its id.
+     */
+    private function myLeads(Request $request)
+    {
+        $q = DB::table('leads');
+        if ($request->user()->role !== 'admin') {
+            $q->where('leads.assigned_to', $request->user()->id);
+        }
+
+        return $q;
+    }
+
     public function leadShow(Request $request, $id)
     {
-        $lead = DB::table('leads')
+        $lead = $this->myLeads($request)
             ->leftJoin('properties', 'leads.property_id', '=', 'properties.id')
             ->where('leads.id', $id)
             ->select('leads.*', 'properties.name as property_name')
@@ -74,13 +88,14 @@ class TelecallerController extends Controller
         $data = $request->only(['status', 'notes', 'next_followup_at', 'preferred_city', 'preferred_locality',
             'preferred_gender', 'move_in_date', 'budget_min', 'budget_max']);
         $data['updated_at'] = now();
+        if (!$this->myLeads($request)->where('leads.id', $id)->exists()) return $this->notFound();
         DB::table('leads')->where('id', $id)->update($data);
         return $this->ok(['message' => 'Saved']);
     }
 
     public function matchingProperties(Request $request, $id)
     {
-        $lead = DB::table('leads')->where('id', $id)->first();
+        $lead = $this->myLeads($request)->where('leads.id', $id)->first();
         if (!$lead) return $this->notFound();
 
         $q = DB::table('properties')->whereNull('deleted_at')->where('is_active', 1);
@@ -99,6 +114,8 @@ class TelecallerController extends Controller
 
     public function scheduleVisit(Request $request, $id)
     {
+        if (!$this->myLeads($request)->where('leads.id', $id)->exists()) return $this->notFound();
+
         DB::table('visits')->insert([
             'lead_id' => $id,
             'property_id' => $request->property_id,

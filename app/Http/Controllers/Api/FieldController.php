@@ -108,8 +108,23 @@ class FieldController extends Controller
         return $this->ok($visit);
     }
 
+    /**
+     * A field executive only changes their own visits; an admin may change any.
+     * Before, any field executive could start, complete, verify or add files to any visit by its id.
+     */
+    private function ownsVisit(Request $request, $id): bool
+    {
+        $q = DB::table('visits')->where('id', $id);
+        if ($request->user()->role !== 'admin') {
+            $q->where('field_executive_id', $request->user()->id);
+        }
+
+        return $q->exists();
+    }
+
     public function visitStart(Request $request, $id)
     {
+        if (!$this->ownsVisit($request, $id)) return $this->notFound();
         DB::table('visits')->where('id', $id)->update([
             'status' => 'in_progress',
             'started_at' => now(),
@@ -123,6 +138,7 @@ class FieldController extends Controller
 
     public function visitComplete(Request $request, $id)
     {
+        if (!$this->ownsVisit($request, $id)) return $this->notFound();
         DB::table('visits')->where('id', $id)->update([
             'status' => 'completed',
             'completed_at' => now(),
@@ -135,6 +151,7 @@ class FieldController extends Controller
 
     public function visitVerify(Request $request, $id)
     {
+        if (!$this->ownsVisit($request, $id)) return $this->notFound();
         DB::table('visits')->where('id', $id)->update([
             'address_verified' => $request->boolean('address_verified') ? 1 : 0,
             'amenities_verified' => $request->boolean('amenities_verified') ? 1 : 0,
@@ -148,6 +165,12 @@ class FieldController extends Controller
 
     public function visitMedia(Request $request, $id)
     {
+        if (!$this->ownsVisit($request, $id)) return $this->notFound();
+        // Photos and videos only: a file of any other kind (a .php script, say) must never land in public storage.
+        $request->validate([
+            'media' => 'nullable|array|max:20',
+            'media.*' => 'file|mimes:jpg,jpeg,png,webp,heic,mp4,mov,3gp|max:51200',
+        ]);
         if ($request->hasFile('media')) {
             foreach ($request->file('media') as $file) {
                 $path = $file->store('visits/' . $id, 'public');

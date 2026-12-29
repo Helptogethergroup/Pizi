@@ -680,6 +680,9 @@ public function agreementDownload($id)
         $types = ['aadhaar_front', 'aadhaar_back', 'pan', 'photo', 'id_card', 'address_proof'];
         $count = 0;
 
+        // A picture or a PDF only: any other file in public storage could run as code.
+        $request->validate(array_fill_keys($types, 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:2048'));
+
         foreach ($types as $type) {
             if ($request->hasFile($type)) {
                 $file = $request->file($type);

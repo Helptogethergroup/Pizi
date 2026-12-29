@@ -161,7 +161,9 @@ public function login(Request $request)
             'email' => 'required|email|unique:users,email',
             'phone' => 'required|digits:10|unique:users,phone',
             'password' => 'required|string|min:6',
-            'role' => 'required|in:guest,owner,user,tenant,telecaller'
+            // Staff roles (telecaller, admin, ...) are only ever given by an admin, and a tenant is added
+            // by their PG owner. Before, anyone could sign up here as a telecaller and read the leads.
+            'role' => 'required|in:guest,owner,user'
         ]);
 
         // Create user
@@ -204,7 +206,7 @@ public function login(Request $request)
         $request->validate(['identifier' => 'required|string']);
 
         $identifier = trim($request->identifier);
-        $otp = (string) rand(100000, 999999);
+        $otp = (string) random_int(100000, 999999);
 
         // Cache OTP for 10 mins — used when the identifier doesn't belong to an
         // existing user yet (registration flow), checked in otpVerify() below.
