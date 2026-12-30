@@ -307,7 +307,7 @@ function toggleAdminManualUniversity() {
                             <option value="{{ $l->id }}">{{ $l->name }} ({{ ucfirst($l->type) }})</option>
                         @endforeach
                     </select>
-                    <input name="landmark_distance[]" type="number" step="0.1" min="0" placeholder="Distance (km)"
+                    <input name="landmark_distance[]" type="number" step="0.1" min="0" placeholder="Distance in km (optional)"
                            class="w-full sm:w-40 px-3 py-2.5 rounded-lg border border-ink-900/15 text-sm">
                     <button type="button" onclick="this.closest('.landmark-row').remove()"
                             class="px-3 py-2.5 rounded-lg border border-rose-200 text-rose-600 text-sm shrink-0">✕ Remove</button>

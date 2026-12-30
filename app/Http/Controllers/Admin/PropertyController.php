@@ -304,14 +304,14 @@ private function unknownColumn(\Illuminate\Database\QueryException $e): ?string
     {
         if (!$request->has('landmark_id')) return;
 
-        $ids = $request->input('landmark_id', []);
-        $distances = $request->input('landmark_distance', []);
-        $sync = [];
+        $ids = (array) $request->input('landmark_id', []);
+        $distances = (array) $request->input('landmark_distance', []);
+        $pairs = [];
         foreach ($ids as $i => $id) {
-            if (!$id) continue;
-            $sync[$id] = ['distance_km' => $distances[$i] ?? null];
+            $pairs[] = [$id, $distances[$i] ?? null];
         }
-        $property->landmarks()->sync($sync);
+        // empty distance: worked out from the map pins (see PropertyLandmarks)
+        \App\Support\PropertyLandmarks::save($property, $pairs);
     }
 
     public function toggle(Property $property)

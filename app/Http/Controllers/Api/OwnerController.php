@@ -704,17 +704,15 @@ class OwnerController extends Controller
     {
         if (!$request->has('landmarks')) return;
 
-        DB::table('property_landmarks')->where('property_id', $propertyId)->delete();
-        $rows = collect($request->landmarks ?? [])
-            ->filter(fn ($l) => !empty($l['landmark_id']))
-            ->map(fn ($l) => [
-                'property_id' => $propertyId,
-                'landmark_id' => $l['landmark_id'],
-                'distance_km' => $l['distance_km'] ?? null,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ])->toArray();
-        if ($rows) DB::table('property_landmarks')->insert($rows);
+        $property = \App\Models\Property::find($propertyId);
+        if (!$property) return;
+
+        // empty distance: worked out from the map pins; old rows are only
+        // replaced when the new ones save (see PropertyLandmarks)
+        $pairs = collect((array) ($request->landmarks ?? []))
+            ->map(fn ($l) => is_array($l) ? [$l['landmark_id'] ?? null, $l['distance_km'] ?? null] : [null, null])
+            ->all();
+        \App\Support\PropertyLandmarks::save($property, $pairs);
     }
 
     public function propertyUpdate(Request $request, $id)
