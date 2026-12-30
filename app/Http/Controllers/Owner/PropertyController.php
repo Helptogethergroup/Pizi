@@ -254,16 +254,9 @@ public function update(Request $request, Property $property)
         }
 
         // Auto-generate unique slug if name changed
+        // (deleted PGs keep their slug, so they are checked too)
         if ($data['name'] !== $property->name) {
-            $slug = \Illuminate\Support\Str::slug($data['name']);
-            $originalSlug = $slug;
-            $counter = 1;
-            
-            while (Property::where('slug', $slug)->where('id', '!=', $property->id)->exists()) {
-                $slug = $originalSlug . '-' . $counter;
-                $counter++;
-            }
-            $data['slug'] = $slug;
+            $data['slug'] = Property::generateSlug($data['name'], $property->id);
         }
 
         if ($request->hasFile('cover_image')) {

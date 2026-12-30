@@ -55,12 +55,17 @@ class Property extends Model
         });
     }
 
-    public static function generateSlug(string $name): string
+    /**
+     * A slug no other PG has. Deleted PGs count too: the database keeps their
+     * slug and will not take it twice. $ignoreId is the PG being renamed.
+     */
+    public static function generateSlug(string $name, ?int $ignoreId = null): string
     {
-        $base = Str::slug($name);
+        $base = Str::slug($name) ?: 'pg';
         $slug = $base;
         $i = 1;
-        while (static::where('slug', $slug)->exists()) {
+        while (static::withTrashed()->where('slug', $slug)
+            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
             $slug = $base . '-' . $i++;
         }
         return $slug;
