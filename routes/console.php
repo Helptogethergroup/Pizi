@@ -34,3 +34,6 @@ Schedule::command('visits:send-reminders --minutes=30')->everyFifteenMinutes();
 Schedule::command('owner:notify-moveouts --days=3')->dailyAt('09:30');
 Schedule::command('owner:notify-leads-waiting --days=3')->dailyAt('12:30');
 Schedule::command('owner:send-monthly-summary')->monthlyOn(1, '09:00');
+
+// WhatsApp delivery reports are kept for 60 days
+Schedule::call(fn () => \App\Services\WhatsAppDelivery::prune())->name('whatsapp-delivery-prune')->dailyAt('03:40')->withoutOverlapping();

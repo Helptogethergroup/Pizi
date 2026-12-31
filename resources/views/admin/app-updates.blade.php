@@ -9,14 +9,17 @@
     <div class="mt-4 bg-rose-50 border border-rose-200 text-rose-900 px-4 py-3 rounded-xl text-sm">{{ session('error') }}</div>
 @endif
 
+@include('admin.partials.whatsapp-delivery', ['d' => $waDelivery, 'catalog' => $waCatalog])
+
 <h2 class="font-display font-black text-2xl mt-10 mb-1">All WhatsApp messages: on or off</h2>
 <p class="text-ink-900/60 text-sm">Only the ticked messages are sent. A message that is <strong>off</strong> is never sent, from anywhere in the website or the apps. Whatever is on goes to a person <strong>at most once a day</strong>: a reminder or nudge once a day whatever it says, any other message never twice if it says the same thing.</p>
 
 <form method="POST" action="{{ route('admin.app-updates.save-messages') }}" class="mt-6 bg-white rounded-2xl border border-ink-900/10 overflow-hidden">
     @csrf
+    <div class="overflow-x-auto">
     <table class="w-full text-sm">
         <thead class="bg-ink-900/5 text-left text-ink-900/60 text-xs uppercase">
-            <tr><th class="px-5 py-3 w-16">Send</th><th>Message</th><th>Goes to</th><th>Kind</th><th class="text-right">Today</th><th class="text-right pr-5">7 days</th></tr>
+            <tr><th class="px-5 py-3 w-16">Send</th><th>Message</th><th>Goes to</th><th>Kind</th><th class="text-right">Today</th><th class="text-right">7 days</th><th class="text-right">Reached</th><th class="text-right pr-5">Failed</th></tr>
         </thead>
         <tbody>
         @foreach($waCatalog as $key => [$label, $who, $kind])
@@ -27,14 +30,18 @@
                 <td>{{ $who }}</td>
                 <td><span class="px-2 py-0.5 rounded-full text-xs font-bold {{ $kindStyle }}">{{ $kind === 'promo' ? 'promotion' : $kind }}</span></td>
                 <td class="text-right">{{ $waToday[$key] ?? 0 }}</td>
-                <td class="text-right pr-5">{{ $waWeek[$key] ?? 0 }}</td>
+                <td class="text-right">{{ $waWeek[$key] ?? 0 }}</td>
+                @php $dt = $waDelivery['by_template'][$key] ?? null; @endphp
+                <td class="text-right tabular-nums">{{ $dt ? $dt['delivered'] : '–' }}</td>
+                <td class="text-right pr-5 tabular-nums {{ $dt && $dt['failed'] ? 'text-rose-700 font-bold' : '' }}">{{ $dt ? $dt['failed'] : '–' }}</td>
             </tr>
         @endforeach
         </tbody>
     </table>
+    </div>
     <div class="p-5 border-t border-ink-900/10 flex flex-wrap items-center gap-4">
         <button class="px-5 py-2.5 bg-coral-500 hover:bg-coral-600 text-white rounded-xl font-bold text-sm">Save</button>
-        <span class="text-xs text-ink-900/50">The counts are messages sent since this list was added. A <em>promotion</em> asks someone to do something for us; Meta charges these as costly marketing messages, so they start switched off.</span>
+        <span class="text-xs text-ink-900/50">The counts are messages sent since this list was added. <em>Reached</em> and <em>Failed</em> are Meta's delivery reports for the last 7 days. A <em>promotion</em> asks someone to do something for us; Meta charges these as costly marketing messages, so they start switched off.</span>
     </div>
 </form>
 

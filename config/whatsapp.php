@@ -8,6 +8,11 @@ return [
     'waba_id' => env('WHATSAPP_WABA_ID'),
     'api_version' => env('WHATSAPP_API_VERSION', 'v20.0'),
 
+    // Delivery reports (WhatsAppWebhookController): the verify token typed into Meta's webhook screen, and the
+    // App Secret of the Meta app "Pizi" so only calls Meta signed are taken. Both live in the env file only.
+    'webhook_verify_token' => env('WHATSAPP_WEBHOOK_VERIFY_TOKEN'),
+    'app_secret' => env('WHATSAPP_APP_SECRET'),
+
     // Set true only after the "Pay Now" button URL in Meta Business Manager is
     // edited to Dynamic (https://pizi.in/pay/{{1}}) and re-approved.
     'button_is_dynamic' => env('WHATSAPP_BUTTON_IS_DYNAMIC', false),

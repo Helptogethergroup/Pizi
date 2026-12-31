@@ -199,6 +199,8 @@ class WhatsAppService
                 ]);
 
                 if ($response->successful()) {
+                    WhatsAppDelivery::accepted($phone, $templateKey, $response->json('messages.0.id'));
+
                     return ['ok' => true, 'response' => $response->json()];
                 }
                 if ((int) $response->json('error.code') !== 132001 || !isset($names[$i + 1])) {
@@ -296,6 +298,8 @@ class WhatsAppService
             ]);
 
             if ($response->successful()) {
+                WhatsAppDelivery::accepted($phone, $templateKey, $response->json('messages.0.id'));
+
                 return ['ok' => true, 'response' => $response->json()];
             }
 

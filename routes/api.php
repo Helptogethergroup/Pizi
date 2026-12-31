@@ -525,4 +525,7 @@ Route::post('/leads', [LeadController::class, 'store'])->middleware('throttle:pi
 Route::get('/webhooks/meta-leads', [\App\Http\Controllers\MetaLeadWebhookController::class, 'verify']);
 Route::post('/webhooks/meta-leads', [\App\Http\Controllers\MetaLeadWebhookController::class, 'handle'])->middleware('throttle:300,1');
 Route::post('/webhooks/google-ads-leads', [\App\Http\Controllers\GoogleAdsLeadWebhookController::class, 'handle'])->middleware('throttle:300,1');
+// WhatsApp delivery reports from Meta (delivered / read / failed); bursts follow every batch of reminders
+Route::get('/webhooks/whatsapp', [\App\Http\Controllers\WhatsAppWebhookController::class, 'verify']);
+Route::post('/webhooks/whatsapp', [\App\Http\Controllers\WhatsAppWebhookController::class, 'handle'])->middleware('throttle:3000,1');
 

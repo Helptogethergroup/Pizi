@@ -32,6 +32,7 @@ class AppUpdateController extends Controller
             'waOff' => \App\Services\WhatsAppService::offList(),
             'waToday' => $sentToday,
             'waWeek' => $sentWeek,
+            'waDelivery' => \App\Services\WhatsAppDelivery::summary(7),
             'counts' => $this->updates->counts(),
             'tenantInviteOn' => \App\Services\TenantAppInviteService::enabled(),
             'tenantInvitesSent' => (int) DB::table('tenant_app_invites')->where('status', 'sent')->count(),
