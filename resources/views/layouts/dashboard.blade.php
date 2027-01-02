@@ -135,6 +135,7 @@
                         'Website & app' => [
                             ['App Messages', 'mobile-screen', route('admin.app-updates'), $r('admin.app-updates*'), 0],
                             ['Blogs', 'pen-to-square', route('admin.blogs.index'), $r('admin.blogs.*'), 0],
+                            ['Area pages', 'map-location-dot', route('seo.areas.index'), $r('seo.areas.*'), 0],
                         ],
                     ];
                 @endphp
@@ -250,6 +251,7 @@
             @elseif($role === 'seo_manager')
                 <a href="{{ route('seo.dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('seo.dashboard') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-chart-column fa-fw"></i> SEO Dashboard</a>
                 <a href="{{ route('seo.settings.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('seo.settings.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-magnifying-glass fa-fw"></i> SEO Pages</a>
+                <a href="{{ route('seo.areas.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('seo.areas.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-map-location-dot fa-fw"></i> Area pages</a>
                 <a href="{{ route('seo.blogs.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-cream/5 {{ request()->routeIs('seo.blogs.*') ? 'bg-cream/10 text-coral-500' : '' }}"><i class="fa-solid fa-pen-to-square fa-fw"></i> Blogs</a>
             @endif
             

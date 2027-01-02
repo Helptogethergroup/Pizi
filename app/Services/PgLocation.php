@@ -163,7 +163,7 @@ class PgLocation
     }
 
     /** The middle of the (believable) pins of each locality. */
-    private function pinsByLocality(): array
+    public function pinsByLocality(): array
     {
         return Property::active()->with(['city', 'locality'])->whereNotNull('locality_id')
             ->whereBetween('latitude', [6, 38])->whereBetween('longitude', [68, 98])->get()

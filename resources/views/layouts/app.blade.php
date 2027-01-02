@@ -438,10 +438,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                 <h4 class="font-display font-bold text-cream text-lg flex items-center gap-2"><i class="fa-solid fa-magnifying-glass text-coral-400"></i> Popular searches</h4>
                 <div class="mt-4 flex flex-wrap gap-2 text-xs">
                     @foreach([
-                        ['Girls PG in Delhi', ['city' => 'delhi', 'gender' => 'female']],
-                        ['Boys PG in Delhi', ['city' => 'delhi', 'gender' => 'male']],
-                        ['Girls PG in Noida', ['city' => 'noida', 'gender' => 'female']],
-                        ['Boys PG in Noida', ['city' => 'noida', 'gender' => 'male']],
+                        ['Girls PG in Delhi', route('city.girls', 'delhi')],
+                        ['Boys PG in Delhi', route('city.boys', 'delhi')],
+                        ['Girls PG in Noida', route('city.girls', 'noida')],
+                        ['Boys PG in Noida', route('city.boys', 'noida')],
+                        ['PG in Gurgaon', route('city.show', 'gurgaon')],
+                        ['PG by area', route('areas.index')],
                         ['PG under ₹8,000', ['budget_max' => 8000]],
                         ['PG under ₹10,000', ['budget_max' => 10000]],
                         ['PG under ₹15,000', ['budget_max' => 15000]],
@@ -450,7 +452,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                         ['Co-living', ['type' => 'coliving']],
                         ['Hostels', ['type' => 'hostel']],
                     ] as [$pzLabel, $pzParams])
-                        <a href="{{ route('search', $pzParams) }}" class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-cream/70 hover:bg-coral-500 hover:border-coral-500 hover:text-white hover:-translate-y-0.5 transition">{{ $pzLabel }}</a>
+                        <a href="{{ is_string($pzParams) ? $pzParams : route('search', $pzParams) }}" class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-cream/70 hover:bg-coral-500 hover:border-coral-500 hover:text-white hover:-translate-y-0.5 transition">{{ $pzLabel }}</a>
                     @endforeach
                     <a href="{{ route('universities.index') }}" class="px-3 py-1.5 rounded-full bg-white/5 border border-white/10 text-cream/70 hover:bg-coral-500 hover:border-coral-500 hover:text-white hover:-translate-y-0.5 transition">PGs near universities</a>
                 </div>

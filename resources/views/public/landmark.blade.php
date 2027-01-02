@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $landmark->meta_title ?: 'PG near ' . $landmark->name . ' | PGFind')
+@section('title', $landmark->meta_title ?: 'PG near ' . $landmark->name . ' | Pizi')
 @section('meta_description', $landmark->meta_description)
 
 @section('schema')

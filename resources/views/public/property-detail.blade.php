@@ -73,7 +73,8 @@
             <a href="{{ route('city.show', $property->city?->slug ?? 'delhi') }}" class="hover:text-coral-600 whitespace-nowrap">{{ $property->city?->name ?? 'Delhi' }}</a>
             @if($property->locality)
                 <span class="text-ink-300">›</span>
-                <a href="{{ route('locality.show', [$property->city?->slug ?? 'delhi', $property->locality->slug]) }}" class="hover:text-coral-600 whitespace-nowrap">{{ $property->locality->name }}</a>
+                {{-- straight to the area page the locality belongs to, with no redirect on the way --}}
+                <a href="{{ app(\App\Services\AreaPages::class)->localityUrl($property->locality, $property->city) }}" class="hover:text-coral-600 whitespace-nowrap">{{ $property->locality->name }}</a>
             @endif
             <span class="text-ink-300">›</span>
             <span class="text-ink-950 font-semibold truncate">{{ $property->name }}</span>

@@ -91,33 +91,14 @@ class PropertyController extends Controller
         $city = City::where('slug', $slug)->where('is_active', true)->firstOrFail();
         $request->merge(['city' => $city->slug]);
         $properties = $this->filteredQuery($request)->paginate(12)->withQueryString();
-     $localities = Locality::where('city_id', $city->id)
-    ->where('is_active', true)
-    ->withCount(['properties' => fn ($q) => $q->where('properties.is_active', true)])
-    ->orderBy('name')->get();
-        return view('public.city', compact('city', 'properties', 'localities'));
-    }
+        // the city's area pages with PGs (the area pages live in AreaPageController)
+        $pages = app(\App\Services\AreaPages::class);
+        $areas = $pages->cityAreas($city);
+        $genderPages = collect(\App\Services\AreaPages::GENDERS)
+            ->filter(fn ($label, $g) => $pages->cityIndexable($city->id, $g))
+            ->map(fn ($label, $g) => ['label' => "{$label} PG in {$city->name}", 'url' => $pages->url($city->slug, null, $g)]);
 
-    /**
-     * SEO-friendly locality page.
-     * URL: /pg-in-{city_slug}/{locality_slug}
-     */
-    public function locality(string $citySlug, string $localitySlug, Request $request)
-    {
-        $city = City::where('slug', $citySlug)->firstOrFail();
-        $locality = Locality::where('city_id', $city->id)
-            ->where('slug', $localitySlug)
-            ->where('is_active', true)
-            ->firstOrFail();
-
-        $request->merge([
-            'city' => $city->slug,
-            'locality' => $locality->slug,
-        ]);
-
-        $properties = $this->filteredQuery($request)->paginate(12)->withQueryString();
-
-        return view('public.locality', compact('city', 'locality', 'properties'));
+        return view('public.city', compact('city', 'properties', 'areas', 'genderPages'));
     }
 
     /**
@@ -216,15 +197,21 @@ class PropertyController extends Controller
     {
         // only cities and areas that have a live PG: empty pages stay out of Google's list
         $cities = City::where('is_active', true)->withListings()->get();
-        $localities = Locality::where('is_active', true)
+        $pages = app(\App\Services\AreaPages::class);
+        // an owner's locality is listed only when it is not part of one of our area pages (those redirect there)
+        $localities = $pages->legacyIndexable(Locality::where('is_active', true)
             ->whereHas('properties', fn ($p) => $p->where('properties.is_active', true))
-            ->with('city')->get();
+            ->with('city')->get());
+        $areas = $pages->allIndexable()->flatten(1);
+        $cityGender = $cities->flatMap(fn ($c) => collect(\App\Services\AreaPages::GENDERS)
+            ->keys()->filter(fn ($g) => $pages->cityIndexable($c->id, $g))
+            ->map(fn ($g) => $pages->url($c->slug, null, $g)))->values();
         $properties = Property::active()->select('slug', 'updated_at')->get();
         $blogs = \App\Models\Blog::published()->select('slug', 'updated_at')->get();
         $landmarks = \App\Models\Landmark::where('is_active', true)->select('slug', 'updated_at')->get();
 
         return response()
-            ->view('public.sitemap', compact('cities', 'localities', 'properties', 'blogs','landmarks'))
+            ->view('public.sitemap', compact('cities', 'localities', 'properties', 'blogs', 'landmarks', 'areas', 'cityGender'))
             ->header('Content-Type', 'application/xml');
     }
     

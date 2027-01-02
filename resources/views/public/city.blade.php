@@ -20,16 +20,25 @@
 </section>
 
 <section class="max-w-7xl mx-auto px-4 lg:px-8 py-12">
-    @if($localities->count())
+    @if($genderPages->isNotEmpty())
+        <div class="mb-8 flex flex-wrap gap-2">
+            @foreach($genderPages as $gp)
+                <a href="{{ $gp['url'] }}" class="px-4 py-2 bg-ink-950 text-cream rounded-full text-sm font-bold hover:bg-coral-500 transition">{{ $gp['label'] }} →</a>
+            @endforeach
+        </div>
+    @endif
+
+    @if($areas->count())
         <div class="mb-12">
-            <h2 class="font-display font-bold text-2xl mb-4">Popular localities in {{ $city->name }}</h2>
+            <h2 class="font-display font-bold text-2xl mb-4">Popular areas in {{ $city->name }}</h2>
             <div class="flex flex-wrap gap-2">
-                @foreach($localities as $loc)
-                    <a href="{{ route('locality.show', [$city->slug, $loc->slug]) }}"
+                @foreach($areas as $row)
+                    <a href="{{ $row['url'] }}"
                        class="px-4 py-2 bg-white border border-ink-900/10 rounded-full text-sm font-medium hover:border-coral-500 hover:text-coral-600">
-                        {{ $loc->name }} <span class="text-ink-900/40">({{ $loc->properties_count }})</span>
+                        PG in {{ $row['area']->name }}@if($row['count']) <span class="text-ink-900/40">({{ $row['count'] }})</span>@endif
                     </a>
                 @endforeach
+                <a href="{{ route('areas.index') }}" class="px-4 py-2 rounded-full text-sm font-bold text-coral-600 hover:underline">All locations →</a>
             </div>
         </div>
     @endif

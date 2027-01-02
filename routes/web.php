@@ -180,7 +180,13 @@ Route::get('/search/suggestions', [PropertyController::class, 'suggest'])->name(
 
 // SEO-friendly URLs
 Route::get('/pg-in-{city}', [PropertyController::class, 'city'])->name('city.show');
-Route::get('/pg-in-{city}/{locality}', [PropertyController::class, 'locality'])->name('locality.show');
+Route::get('/pg-in-{city}/{locality}', [\App\Http\Controllers\AreaPageController::class, 'show'])->name('locality.show');
+// Local area pages: Boys PG / Girls PG in a city or an area, and the list of all areas
+Route::get('/boys-pg-in-{city}', [\App\Http\Controllers\AreaPageController::class, 'cityBoys'])->name('city.boys');
+Route::get('/girls-pg-in-{city}', [\App\Http\Controllers\AreaPageController::class, 'cityGirls'])->name('city.girls');
+Route::get('/boys-pg-in-{city}/{area}', [\App\Http\Controllers\AreaPageController::class, 'boys'])->name('area.boys');
+Route::get('/girls-pg-in-{city}/{area}', [\App\Http\Controllers\AreaPageController::class, 'girls'])->name('area.girls');
+Route::get('/pg-locations', [\App\Http\Controllers\AreaPageController::class, 'index'])->name('areas.index');
 Route::get('/pg/{slug}', [PropertyController::class, 'show'])->name('property.show');
 // Landmark-based SEO pages
 Route::get('/landmarks', [\App\Http\Controllers\LandmarkController::class, 'index'])->name('landmarks.index');
@@ -603,6 +609,13 @@ Route::middleware(['auth', 'role:seo_manager,admin'])
         Route::patch('/blogs/{blog}', [\App\Http\Controllers\Seo\BlogController::class, 'update'])->name('blogs.update');
         Route::patch('/blogs/{blog}/toggle', [\App\Http\Controllers\Seo\BlogController::class, 'togglePublish'])->name('blogs.toggle');
         Route::delete('/blogs/{blog}', [\App\Http\Controllers\Seo\BlogController::class, 'destroy'])->name('blogs.destroy');
+
+        // Local area pages (PG / Boys PG / Girls PG in an area)
+        Route::get('/areas', [\App\Http\Controllers\Seo\AreaController::class, 'index'])->name('areas.index');
+        Route::get('/areas/create', [\App\Http\Controllers\Seo\AreaController::class, 'create'])->name('areas.create');
+        Route::post('/areas', [\App\Http\Controllers\Seo\AreaController::class, 'store'])->name('areas.store');
+        Route::get('/areas/{area}/edit', [\App\Http\Controllers\Seo\AreaController::class, 'edit'])->name('areas.edit');
+        Route::patch('/areas/{area}', [\App\Http\Controllers\Seo\AreaController::class, 'update'])->name('areas.update');
     });
 // ============ NOTIFICATIONS ============
 Route::middleware('auth')->group(function () {

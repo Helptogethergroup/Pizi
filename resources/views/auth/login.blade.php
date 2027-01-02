@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Login — PGFind')
+@section('title', 'Login — Pizi')
 @section('content')
 
 @php

@@ -7,6 +7,19 @@
     @foreach($cities as $c)
         <url><loc>{{ route('city.show', $c->slug) }}</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
     @endforeach
+    @foreach($cityGender as $u)
+        <url><loc>{{ $u }}</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
+    @endforeach
+    <url><loc>{{ route('areas.index') }}</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+    @foreach($areas as $row)
+        <url><loc>{{ route('locality.show', [$row['area']->city->slug, $row['area']->slug]) }}</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+        @if($row['boys'])
+            <url><loc>{{ route('area.boys', [$row['area']->city->slug, $row['area']->slug]) }}</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+        @endif
+        @if($row['girls'])
+            <url><loc>{{ route('area.girls', [$row['area']->city->slug, $row['area']->slug]) }}</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+        @endif
+    @endforeach
     @foreach($localities as $l)
         <url><loc>{{ route('locality.show', [$l->city->slug, $l->slug]) }}</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
     @endforeach

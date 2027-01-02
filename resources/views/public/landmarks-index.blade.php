@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'PGs Near Popular Landmarks in Delhi NCR | PGFind')
+@section('title', 'PGs Near Popular Landmarks in Delhi NCR | Pizi')
 @section('meta_description', 'Find PGs near top universities, colleges, IT parks, and metros in Delhi NCR. Sorted by distance.')
 
 @section('content')
