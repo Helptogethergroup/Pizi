@@ -138,10 +138,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                         @foreach($navCities as $c)
                             <a href="{{ route('city.show', $c['slug']) }}" class="flex items-center gap-2 px-3 py-2 rounded-xl text-sm hover:bg-coral-50 hover:text-coral-600 transition"><i class="fa-solid fa-location-dot fa-fw"></i> {{ $c['name'] }}</a>
                         @endforeach
+                        <a href="{{ route('areas.index') }}" class="col-span-3 mt-1 border-t border-ink-900/10 flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold text-coral-600 hover:bg-coral-50 transition"><i class="fa-solid fa-map-location-dot fa-fw"></i> All PG locations, area-wise →</a>
                     </div>
                 </div>
             </div>
             <a href="{{ route('universities.index') }}" class="px-3 py-2 rounded-lg hover:bg-coral-50 hover:text-coral-600 transition whitespace-nowrap"><i class="fa-solid fa-graduation-cap fa-fw"></i> Near Universities</a>
+            {{-- on a small laptop screen the link is in the Cities menu instead, so the header still fits --}}
+            <a href="{{ route('areas.index') }}" class="hidden xl:inline-block px-3 py-2 rounded-lg hover:bg-coral-50 hover:text-coral-600 transition whitespace-nowrap {{ request()->routeIs('areas.index') ? 'text-coral-600' : '' }}"><i class="fa-solid fa-location-dot fa-fw"></i> PG Locations</a>
            <a href="{{ route('blog.index') }}" class="px-3 py-2 rounded-lg hover:bg-coral-50 hover:text-coral-600 transition whitespace-nowrap">Blog</a>
 <a href="{{ route('about') }}" class="hidden xl:inline-block px-3 py-2 rounded-lg hover:bg-coral-50 hover:text-coral-600 transition whitespace-nowrap">About</a>
 <button type="button" onclick="openContactPopup()" class="hidden xl:inline-block px-3 py-2 rounded-lg hover:bg-coral-50 hover:text-coral-600 transition whitespace-nowrap">Contact</button>
@@ -296,6 +299,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                 
                 <a href="{{ route('universities.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-ink-900 hover:bg-coral-50 hover:text-coral-600 font-medium"><i class="fa-solid fa-graduation-cap fa-fw"></i> PGs near Universities</a>
                 
+                <a href="{{ route('areas.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-ink-900 hover:bg-coral-50 hover:text-coral-600 font-medium"><i class="fa-solid fa-location-dot fa-fw"></i> PG Locations</a>
                 <a href="{{ route('blog.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-ink-900 hover:bg-coral-50 hover:text-coral-600 font-medium"><i class="fa-solid fa-pen-to-square fa-fw"></i> Blog</a>
                 <a href="{{ route('about') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-ink-900 hover:bg-coral-50 hover:text-coral-600 font-medium"><i class="fa-solid fa-circle-info fa-fw"></i> About Us</a>
                 
