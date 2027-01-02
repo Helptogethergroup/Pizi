@@ -148,7 +148,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
            <a href="{{ route('blog.index') }}" class="px-3 py-2 rounded-lg hover:bg-coral-50 hover:text-coral-600 transition whitespace-nowrap">Blog</a>
 <a href="{{ route('about') }}" class="hidden xl:inline-block px-3 py-2 rounded-lg hover:bg-coral-50 hover:text-coral-600 transition whitespace-nowrap">About</a>
 <button type="button" onclick="openContactPopup()" class="hidden xl:inline-block px-3 py-2 rounded-lg hover:bg-coral-50 hover:text-coral-600 transition whitespace-nowrap">Contact</button>
-<button type="button" onclick="toggleChat()" class="hidden min-[1340px]:inline-block px-3 py-2 rounded-lg hover:bg-coral-50 hover:text-coral-600 transition whitespace-nowrap"><i class="fa-solid fa-comment-dots fa-fw"></i> AI Chat</button>
+{{-- AI Chat is also the round button at the bottom of every page, so the bar shows it only when there is room --}}
+<button type="button" onclick="toggleChat()" class="hidden min-[1760px]:inline-block px-3 py-2 rounded-lg hover:bg-coral-50 hover:text-coral-600 transition whitespace-nowrap"><i class="fa-solid fa-comment-dots fa-fw"></i> AI Chat</button>
         </nav>
 
              {{-- RIGHT: Phone box + Desktop buttons + Mobile hamburger --}}
@@ -159,7 +160,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <a id="pzHeaderVisit" href="{{ route('home') }}#pzVisit" class="hidden xl:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-coral-500 hover:bg-coral-600 text-white text-sm font-bold shadow-md shadow-coral-500/30 hover:-translate-y-0.5 transition whitespace-nowrap"><i class="fa-solid fa-calendar-check"></i> Book visit</a>
 
             {{-- Prominent phone box --}}
-            <a href="tel:{{ $phone }}" class="hidden lg:flex xl:hidden 2xl:flex items-center gap-2 px-3 py-1.5 rounded-xl border-2 border-coral-500/30 hover:border-coral-500 hover:bg-coral-50 transition">
+            <a href="tel:{{ $phone }}" class="hidden lg:flex xl:hidden min-[1600px]:flex items-center gap-2 px-3 py-1.5 rounded-xl border-2 border-coral-500/30 hover:border-coral-500 hover:bg-coral-50 transition">
                 <span class="w-8 h-8 rounded-lg bg-coral-500 text-white flex items-center justify-center text-sm flex-shrink-0"><i class="fa-solid fa-phone fa-fw"></i></span>
                 <span class="leading-tight">
                     <span class="block text-[10px] text-ink-900/50 font-semibold uppercase tracking-wide">Call us</span>

@@ -47,7 +47,20 @@ class AreaPages
 
     public static function forget(): void
     {
-        Cache::forget(self::CACHE_KEY);
+        Cache::forget(self::CACHE_KEY . ':' . self::fingerprint());
+    }
+
+    /**
+     * A short code that changes whenever anything the area list is built from changes: a PG going live
+     * or coming down, moving, changing boys/girls or locality, or an area being edited. It is part of the
+     * cache key, so the pages show a change at once, whichever screen or app made it. View counts are left out.
+     */
+    private static function fingerprint(): string
+    {
+        $pg = Property::active()->toBase()->selectRaw('COUNT(*) n, SUM(id) ids, SUM(ROUND(COALESCE(latitude, 0) * 100000)) lat, SUM(ROUND(COALESCE(longitude, 0) * 100000)) lng, SUM(COALESCE(locality_id, 0) * id) loc, SUM(city_id * id) city, SUM(CASE gender WHEN \'male\' THEN id WHEN \'female\' THEN id * 7 ELSE id * 13 END) gender')->first();
+        $areas = SeoArea::toBase()->selectRaw('COUNT(*) n, MAX(updated_at) at')->first();
+
+        return md5(json_encode([$pg, $areas]));
     }
 
     /* ==================================================================== public pages */
@@ -598,7 +611,7 @@ class AreaPages
      */
     private function index(): array
     {
-        return $this->index ??= Cache::remember(self::CACHE_KEY, self::CACHE_SECONDS, fn () => $this->build());
+        return $this->index ??= Cache::remember(self::CACHE_KEY . ':' . self::fingerprint(), self::CACHE_SECONDS, fn () => $this->build());
     }
 
     private function build(): array
